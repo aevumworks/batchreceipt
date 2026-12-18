@@ -76,6 +76,16 @@ The two inputs become `input-0001.srt` and `input-0002.srt`. The source mapping 
 
 We tested the upstream CLI parser and real TXT, SRT, and VTT writes with simulated transcription: three complete deliveries and three runs with the second output missing. No model was loaded for these tests.
 
+## Check a muxed subtitle track
+
+Use [the read-only subtitle receipt example](examples/subtitle_receipt.cjs) with Node.js and FFmpeg to compare one embedded MKV track with the approved UTF-8 SRT:
+
+```sh
+node examples/subtitle_receipt.cjs 0 approved.srt final.mkv
+```
+
+`0` means the first subtitle track, not stream zero of the whole video. Exit 0 means the cue text and timing match; exit 1 is a mismatch; exit 2 means the comparison could not be made. In the FFmpeg replay, the matching track passed despite different raw SRT bytes, and the checker detected an exchanged episode, a 100 ms offset, and a missing cue. It does not validate translation quality, OCR image subtitles, or check on-screen styling.
+
 ## Reproduce the evidence
 
 ```sh
