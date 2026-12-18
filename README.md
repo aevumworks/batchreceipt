@@ -1,8 +1,14 @@
 # BatchReceipt
 
+[![Cross-platform tests](https://github.com/aevumworks/batchreceipt/actions/workflows/test.yml/badge.svg)](https://github.com/aevumworks/batchreceipt/actions/workflows/test.yml)
+
 **Exit zero is not a delivery receipt.** BatchReceipt checks which outputs one existing batch command actually delivered for each input, without making you move jobs into another workflow engine.
 
 If two recordings would write to the same destination, it rejects the contract before running the producer. When a batch writes only two out of three reports, it emits the failed input ID and the exact missing path, not just "job failed".
+
+## 30 秒试用
+
+批量命令退出码是 0，不代表每个输入都有产物。下面的例子故意漏掉 `b.json`：BatchReceipt 会保留成功的 `a.json`，同时在 JSON 回执里列出 `b` 需要重跑。无需安装依赖。
 
 ## Run this demo
 
