@@ -63,6 +63,19 @@ TTX already exits 1. BatchReceipt preserves that failure and adds the exact inco
 
 We also replayed the same batch at upstream commit `23d415fd5ef1` and at the open [FontTools #4513](https://github.com/fonttools/fonttools/pull/4513) head `bc6a76e8ca62`. The proposed cleanup changed the failed collection output from **empty to missing**. The untouched last job still left an empty reservation. Replacing only `ttx.py` in the upstream snapshot with the proposed version reproduced this difference. Both versions returned exit 1 and BatchReceipt named the same two retry candidates. The producer fix and the per-input receipt address different problems.
 
+## Real CLI example: same-name audio files
+
+On a machine with MLX Whisper and a local model, [use the MLX adapter](examples/mlx_receipt.py) to keep recordings from different folders from overwriting each other:
+
+```sh
+python3 examples/mlx_receipt.py --stage new-output --model /path/to/local-model \
+  --format srt folder-a/meeting.wav folder-b/meeting.wav
+```
+
+The two inputs become `input-0001.srt` and `input-0002.srt`. The source mapping is printed to stderr. If only the second output is missing, the JSON receipt names `input-0002` for retry. This is one CLI invocation per input, so the model may load more than once. A nonempty output does not prove transcript accuracy.
+
+We tested the upstream CLI parser and real TXT, SRT, and VTT writes with simulated transcription: three complete deliveries and three runs with the second output missing. No model was loaded for these tests.
+
 ## Reproduce the evidence
 
 ```sh
