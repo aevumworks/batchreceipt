@@ -59,7 +59,9 @@ Observed on FontTools 4.61.1:
 | Font collection | Empty output, needs correction |
 | Last font | Empty output, not reached in this run |
 
-TTX already exits 1. BatchReceipt preserves that failure and adds the exact incomplete subset: `collection` and `last`. All three output paths existed, so a check for presence alone would miss the distinction. [FontTools #4513](https://github.com/fonttools/fonttools/pull/4513) proposes producer-side cleanup; this example doesn't replace or submit that fix. It also doesn't use nonempty as proof that arbitrary TTX is valid.
+TTX already exits 1. BatchReceipt preserves that failure and adds the exact incomplete subset: `collection` and `last`. All three output paths existed, so a check for presence alone would miss the distinction. A nonempty file is not proof that arbitrary TTX is valid.
+
+We also replayed the same batch at upstream commit `23d415fd5ef1` and at the open [FontTools #4513](https://github.com/fonttools/fonttools/pull/4513) head `bc6a76e8ca62`. The proposed cleanup changed the failed collection output from **empty to missing**. The untouched last job still left an empty reservation. Replacing only `ttx.py` in the upstream snapshot with the proposed version reproduced this difference. Both versions returned exit 1 and BatchReceipt named the same two retry candidates. The producer fix and the per-input receipt address different problems.
 
 ## Reproduce the evidence
 

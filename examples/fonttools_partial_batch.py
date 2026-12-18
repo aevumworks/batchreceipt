@@ -29,6 +29,26 @@ def make_font(path: Path, name: str) -> None:
     builder.save(path)
 
 
+def matches_replay(wrapper_exit: int, receipt: dict, fonttools_version: str) -> bool:
+    inputs = receipt.get("inputs", [])
+    if not (
+        wrapper_exit == 1
+        and receipt.get("producer_exit") not in (None, 0)
+        and [(row["id"], row["ok"]) for row in inputs]
+        == [("first", True), ("collection", False), ("last", False)]
+        and receipt.get("retry_candidates") == ["collection", "last"]
+    ):
+        return False
+    statuses = [row["artifacts"][0]["status"] for row in inputs]
+    if fonttools_version == "4.61.1":
+        return statuses == ["ok", "empty", "empty"]
+    return (
+        statuses[0] == "ok"
+        and statuses[1] in {"empty", "missing"}
+        and statuses[2] in {"empty", "missing"}
+    )
+
+
 def main() -> int:
     with tempfile.TemporaryDirectory(prefix="batchreceipt-ttx-") as work:
         root = Path(work)
@@ -60,10 +80,7 @@ def main() -> int:
         receipt = json.loads(outcome.stdout)
         print(f"FontTools {fontTools.__version__}; BatchReceipt exit {outcome.returncode}")
         print(json.dumps(receipt, indent=2))
-        first_result, middle_result, last_result = receipt["inputs"]
-        if not (outcome.returncode == 1 and receipt["producer_exit"] not in (None, 0)
-                and first_result["ok"] and not middle_result["ok"]
-                and last_result["id"] == "last" and "collection" in receipt["retry_candidates"]):
+        if not matches_replay(outcome.returncode, receipt, fontTools.__version__):
             print(outcome.stderr, file=sys.stderr)
             return 1
         return 0
