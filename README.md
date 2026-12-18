@@ -47,6 +47,20 @@ The JSON receipt is on stdout and producer output goes to stderr. Exit **0** req
 
 The stage directory must be new. Identical bytes on successive successful runs are valid; a previous run's output cannot satisfy checks in a reused stage. BatchReceipt does not sandbox the producer; use only commands you trust. It does not judge transcript accuracy, infer provenance from a filename, or prove that JSON identifiers weren't fabricated by the producer.
 
+## Real CLI example: three font exports, one delivered
+
+[Run the FontTools replay](examples/fonttools_partial_batch.py) with Python and FontTools installed (`python3 examples/fonttools_partial_batch.py`). It creates its own toy fonts, runs offline, and uses a temporary directory. The batch asks TTX to export the name tables of two individual fonts and a font collection in between. The collection intentionally omits the required font number.
+
+Observed on FontTools 4.61.1:
+
+| Input | Declared result |
+| --- | --- |
+| First font | Delivered, 1,315 bytes |
+| Font collection | Empty output, needs correction |
+| Last font | Empty output, not reached in this run |
+
+TTX already exits 1. BatchReceipt preserves that failure and adds the exact incomplete subset: `collection` and `last`. All three output paths existed, so a check for presence alone would miss the distinction. [FontTools #4513](https://github.com/fonttools/fonttools/pull/4513) proposes producer-side cleanup; this example doesn't replace or submit that fix. It also doesn't use nonempty as proof that arbitrary TTX is valid.
+
 ## Reproduce the evidence
 
 ```sh
