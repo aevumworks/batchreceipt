@@ -1,0 +1,176 @@
+"""Run an existing batch CLI and verify its declared artifacts per input."""
+import argparse
+import json
+import ntpath
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+
+class ContractError(ValueError):
+    pass
+
+
+def unique_object(pairs):
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ContractError(f"duplicate JSON key: {key!r}")
+        obj[key] = value
+    return obj
+
+
+def bad_constant(value):
+    raise ContractError(f"non-JSON number: {value}")
+
+
+def read_json(path):
+    with path.open(encoding="utf-8") as stream:
+        return json.load(stream, object_pairs_hook=unique_object,
+                         parse_constant=bad_constant)
+
+
+def output_parts(value):
+    if not isinstance(value, str):
+        raise ContractError("artifact path must be a string")
+    parts = value.split("/")
+    forbidden = set('<>:"\\|?*')
+    reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {
+        f"{kind}{suffix}" for kind in ("COM", "LPT")
+        for suffix in "123456789¹²³"
+    }
+    if any(not part or part in {".", ".."} or part.endswith((".", " "))
+           or part.split(".")[0].upper() in reserved
+           or any(c in forbidden or ord(c) < 32 for c in part)
+           for part in parts) or ntpath.isabs(value):
+        raise ContractError(f"artifact path must be portable and relative: {value!r}")
+    return tuple(parts)
+
+
+def load_contract(path):
+    data = read_json(path)
+    if (not isinstance(data, dict) or set(data) != {"version", "inputs"}
+            or type(data["version"]) is not int or data["version"] != 1
+            or not isinstance(data["inputs"], list) or not data["inputs"]):
+        raise ContractError("expected a version 1 contract with nonempty inputs")
+    ids, targets = set(), {}
+    for item in data["inputs"]:
+        if (not isinstance(item, dict) or set(item) != {"id", "artifacts"}
+                or not isinstance(item["id"], str) or not item["id"].strip()
+                or not isinstance(item["artifacts"], list) or not item["artifacts"]):
+            raise ContractError("each input needs an id and at least one artifact")
+        ident = item["id"]
+        if ident in ids:
+            raise ContractError(f"duplicate input id: {ident!r}")
+        ids.add(ident)
+        for art in item["artifacts"]:
+            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key"}
+                    or "path" not in art or art.get("kind", "file") not in
+                    ("file", "nonempty", "json")):
+                raise ContractError(f"invalid artifact for {ident!r}")
+            key = art.get("identity_key")
+            if "identity_key" in art and (art.get("kind") != "json"
+                                         or not isinstance(key, str) or not key):
+                raise ContractError("identity_key requires kind=json and a nonempty key")
+            parts = tuple(part.casefold() for part in output_parts(art["path"]))
+            if parts in targets:
+                raise ContractError(f"output collision: {ident!r} and {targets[parts]!r}"
+                                    f" both target {art['path']!r}")
+            targets[parts] = ident
+    for parts in targets:
+        for length in range(1, len(parts)):
+            if parts[:length] in targets:
+                raise ContractError(f"file/directory collision: {'/'.join(parts)!r}")
+    return data["inputs"]
+
+
+def inspect_artifact(stage, art, ident):
+    path = stage
+    for part in output_parts(art["path"]):
+        path = path / part
+        if path.is_symlink():
+            return "symlink", None
+    try:
+        if not path.exists():
+            return "missing", None
+        if not path.is_file():
+            return "not_regular_file", None
+        size = path.stat().st_size
+        kind = art.get("kind", "file")
+        if kind == "nonempty" and not size:
+            return "empty", size
+        if kind == "json":
+            try:
+                value = read_json(path)
+            except (UnicodeError, ValueError, RecursionError):
+                return "invalid_json", size
+            if "identity_key" in art:
+                if not isinstance(value, dict) or value.get(art["identity_key"]) != ident:
+                    return "wrong_identity", size
+        return "ok", size
+    except OSError:
+        return "unreadable", None
+
+
+def run_contract(inputs, stage, command):
+    if not command or not any("{out}" in arg for arg in command):
+        raise ContractError("command must include the {out} output-directory placeholder")
+    stage = stage.absolute()
+    stage.mkdir(exist_ok=False)
+    root_identity = stage.stat()
+    argv = [arg.replace("{out}", str(stage)) for arg in command]
+    launch_error = None
+    try:
+        proc = subprocess.run(argv, stdout=sys.stderr, check=False)
+        exit_code = proc.returncode
+    except OSError as exc:
+        launch_error = exc.__class__.__name__
+        exit_code = None
+    try:
+        stage_ok = (not stage.is_symlink() and stage.is_dir()
+                    and os.path.samestat(root_identity, stage.stat()))
+    except OSError:
+        stage_ok = False
+    rows = []
+    for item in inputs:
+        ident = item["id"]
+        artifacts = []
+        for art in item["artifacts"]:
+            status, size = (inspect_artifact(stage, art, ident) if stage_ok
+                            else ("stage_replaced", None))
+            artifacts.append({"path": art["path"], "status": status, "bytes": size,
+                              "identity_checked": status == "ok" and "identity_key" in art})
+        rows.append({"id": ident, "ok": all(a["status"] == "ok" for a in artifacts),
+                     "artifacts": artifacts})
+    retry = [r["id"] for r in rows if not r["ok"]]
+    result = {"version": 1, "ok": exit_code == 0 and not retry,
+              "producer_exit": exit_code, "launch_error": launch_error,
+              "inputs": rows, "retry_candidates": retry}
+    return result
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--contract", required=True, type=Path)
+    parser.add_argument("--stage", required=True, type=Path,
+                        help="new output directory; its parent must exist")
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args in (["--help"], ["-h"]):
+        parser.parse_args(args)
+    if "--" not in args:
+        parser.error("separate the producer command with --")
+    split = args.index("--")
+    options = parser.parse_args(args[:split])
+    try:
+        result = run_contract(load_contract(options.contract), options.stage, args[split + 1:])
+    except (OSError, ValueError, RecursionError) as exc:
+        print(json.dumps({"version": 1, "ok": False, "preflight_error": str(exc)},
+                         ensure_ascii=True))
+        return 2
+    print(json.dumps(result, ensure_ascii=True))
+    return 0 if result["ok"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

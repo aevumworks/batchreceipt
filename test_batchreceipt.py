@@ -1,0 +1,137 @@
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = Path(__file__).resolve().parent
+PROGRAM = HERE / "batchreceipt.py"
+PRODUCER = HERE / "fixture.py"
+
+
+def inputs(kind="json"):
+    return [{"id": x, "artifacts": [
+        {"path": x + ".json", "kind": kind, **({"identity_key": "id"} if kind == "json" else {})}
+    ]} for x in ("a", "b")]
+
+
+class BatchTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="batchreceipt ")
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.stage = self.root / "本轮 output"
+        self.contract = self.root / "contract.json"
+
+    def call(self, mode="good", spec=None, command=None, present=True):
+        self.contract.write_text(json.dumps(
+            {"version": 1, "inputs": inputs() if spec is None else spec}
+        ), encoding="utf-8")
+        args = [sys.executable, str(PROGRAM), "--contract", str(self.contract),
+                "--stage", str(self.stage), "--"]
+        if command is None:
+            command = [sys.executable, str(PRODUCER)]
+            if present:
+                command += ["{out}", mode]
+        p = subprocess.run(args + command, capture_output=True, text=True, check=False)
+        return p.returncode, json.loads(p.stdout)
+
+    def test_gold(self):
+        code, r = self.call()
+        self.assertEqual(code, 0)
+        self.assertTrue(r["ok"])
+        self.assertTrue(r["inputs"][1]["artifacts"][0]["identity_checked"])
+
+    def test_missing(self):
+        code, r = self.call("none")
+        self.assertEqual((code, r["producer_exit"], r["retry_candidates"]), (1, 0, ["a", "b"]))
+
+    def test_partial(self):
+        code, r = self.call("partial")
+        self.assertEqual((code, r["retry_candidates"]), (1, ["b"]))
+
+    def test_truncated(self):
+        code, r = self.call("invalid")
+        self.assertEqual((code, r["inputs"][1]["artifacts"][0]["status"]), (1, "invalid_json"))
+
+    def test_duplicate_keys(self):
+        code, r = self.call("duplicate-key")
+        self.assertEqual((code, r["inputs"][1]["artifacts"][0]["status"]), (1, "invalid_json"))
+
+    def test_swapped(self):
+        code, r = self.call("swap")
+        self.assertEqual((code, r["retry_candidates"]), (1, ["a", "b"]))
+        self.assertEqual(r["inputs"][1]["artifacts"][0]["status"], "wrong_identity")
+
+    def test_writer_failed_despite_artifacts(self):
+        code, r = self.call("failed")
+        self.assertEqual((code, r["producer_exit"], r["retry_candidates"]), (1, 7, []))
+
+    def test_preexisting_directory_is_refused_even_if_outputs_exist(self):
+        self.stage.mkdir()
+        (self.stage / "a.json").write_text('{"id":"a"}', encoding="utf-8")
+        (self.stage / "b.json").write_text('{"id":"b"}', encoding="utf-8")
+        code, r = self.call()
+        self.assertEqual(code, 2)
+        self.assertIn("preflight_error", r)
+        self.assertEqual((self.stage / "a.json").read_text(encoding="utf-8"), '{"id":"a"}')
+
+    def test_collision_detected_before_spawn(self):
+        spec = inputs()
+        spec[1]["artifacts"][0]["path"] = "A.JSON"
+        self.assertEqual(self.call(spec=spec)[0], 2)
+        self.assertFalse(self.stage.exists())
+
+    def test_path_conflict(self):
+        spec = inputs()
+        spec[1]["artifacts"][0]["path"] = "a.json/b.json"
+        self.assertEqual(self.call(spec=spec)[0], 2)
+
+    def test_portable_paths(self):
+        for path in ("../outside", "C:out", "//server/dir", "report/COM1.txt", "out."):
+            with self.subTest(path=path):
+                spec = inputs()
+                spec[0]["artifacts"][0]["path"] = path
+                self.assertEqual(self.call(spec=spec)[0], 2)
+
+    def test_explicitly_allowed_empty(self):
+        code, r = self.call("empty", spec=inputs("file")[:1])
+        self.assertEqual((code, r["inputs"][0]["artifacts"][0]["bytes"]), (0, 0))
+
+    def test_empty_rejected_if_required(self):
+        code, r = self.call("empty", spec=inputs("nonempty")[:1])
+        self.assertEqual((code, r["inputs"][0]["artifacts"][0]["status"]), (1, "empty"))
+
+    def test_artifact_must_be_file(self):
+        code, r = self.call("directory", spec=inputs("file")[:1])
+        self.assertEqual((code, r["inputs"][0]["artifacts"][0]["status"]), (1, "not_regular_file"))
+
+    def test_requires_explicit_stage_argument(self):
+        self.assertEqual(self.call(present=False)[0], 2)
+        self.assertFalse(self.stage.exists())
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg not installed")
+    def test_real_ffmpeg_strict_cannot_see_undeclared_to_tool_output(self):
+        spec = [{"id": x, "artifacts": [{"path": x + ".wav", "kind": "nonempty"}]}
+                for x in ("present", "missing")]
+        command = ["ffmpeg", "-v", "error", "-xerror", "-abort_on", "empty_output",
+                   "-f", "lavfi", "-i", "anullsrc=r=8000:cl=mono", "-t", "0.05",
+                   "{out}/present.wav"]
+        code, r = self.call(spec=spec, command=command)
+        self.assertEqual((code, r["producer_exit"], r["retry_candidates"]),
+                         (1, 0, ["missing"]))
+
+    @unittest.skipUnless(shutil.which("ffmpeg"), "FFmpeg not installed")
+    def test_real_ffmpeg(self):
+        spec = [{"id": "generated", "artifacts": [{"path": "clip.wav", "kind": "nonempty"}]}]
+        command = ["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
+                   "anullsrc=r=8000:cl=mono", "-t", "0.05", "{out}/clip.wav"]
+        code, r = self.call(spec=spec, command=command)
+        self.assertEqual((code, r["producer_exit"]), (0, 0))
+        self.assertGreater(r["inputs"][0]["artifacts"][0]["bytes"], 44)
+
+
+if __name__ == "__main__":
+    unittest.main()

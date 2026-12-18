@@ -1,2 +1,55 @@
-# batchreceipt
-Verify batch CLI outputs per input. Catch silent partial results and collisions; emit a JSON receipt.
+# BatchReceipt
+
+**Exit zero is not a delivery receipt.** BatchReceipt checks which outputs one existing batch command actually delivered for each input, without making you move jobs into another workflow engine.
+
+If two recordings would write to the same destination, it rejects the contract before running the producer. When a batch writes only two out of three reports, it emits the failed input ID and the exact missing path, not just "job failed".
+
+## Run this demo
+
+Python 3.10+; no packages or service accounts needed.
+
+```sh
+python3 batchreceipt.py --contract example.json --stage demo-out -- python3 fixture.py "{out}" partial
+```
+
+This reports `a` delivered, `b.json` missing, and `retry_candidates: ["b"]`. BatchReceipt exits 1 even though the producer exits 0. Inspection is non-destructive: the successful artifact stays in `demo-out`. Use a **new** directory name for every run.
+
+## Point it at your CLI
+
+Supply explicit output paths (relative to the new stage) and replace your tool's output directory with `{out}`. Commands run as explicit argument vectors, not through an implicit shell. For example, an existing Whisper batch may be run using its ordinary `--output_dir "{out}"` argument. The contract must name the actual paths the tool would use: BatchReceipt does not guess the tool's naming scheme. This is especially useful for batches assembled dynamically by a script.
+
+```json
+{
+  "version": 1,
+  "inputs": [
+    {"id": "recording-A", "artifacts": [
+      {"path": "recording-A.srt", "kind": "nonempty"}
+    ]},
+    {"id": "recording-B", "artifacts": [
+      {"path": "recording-B.srt", "kind": "file"}
+    ]}
+  ]
+}
+```
+
+- `file` (default) requires a regular file and permits empty content. Use it if silence can legitimately produce an empty transcript.
+- `nonempty` requires at least one byte. It does not validate an SRT or PDF.
+- `json` requires parseable UTF-8 JSON. Add `"identity_key": "input_id"` to require a top-level JSON value equal to the declared input ID. Use this only when the producer (or an independent metadata check in your own workflow) provides that identifier.
+- Portable paths are slash-separated. Collision checks are intentionally conservative and case-insensitive, including on Linux. The listed files are required; any extra files are left alone, not checked.
+
+The JSON receipt is on stdout and producer output goes to stderr. Exit **0** requires both a zero producer exit and all declared checks passing; **1** means the producer or a declared check failed; **2** means invocation or preflight failed. Retry candidates identify inadequate declared artifacts, not a guarantee that rerunning those IDs is sufficient (for example, the producer may fail after writing all files). BatchReceipt does not automatically retry or publish anything.
+
+The stage directory must be new. Identical bytes on successive successful runs are valid; a previous run's output cannot satisfy checks in a reused stage. BatchReceipt does not sandbox the producer; use only commands you trust. It does not judge transcript accuracy, infer provenance from a filename, or prove that JSON identifiers weren't fabricated by the producer.
+
+## Reproduce the evidence
+
+```sh
+python3 -m unittest -v
+python3 benchmark.py
+```
+
+The fixed nine-case synthetic matrix includes two valid controls and seven negative controls. Exit-only accepted 6 of the 7 invalid cases; exit plus expected-path existence accepted 4; the declared BatchReceipt policy accepted 0. All three accepted both valid cases. These are chosen test cases, **not** estimated failure rates. A shell script implementing the same checks should agree with BatchReceipt. The test suite also exercises a real FFmpeg 7.x invocation if FFmpeg is installed.
+
+Motivating reports: [Whisper returns success without an output](https://github.com/openai/whisper/pull/2959), [Whisper overwrites equal output names](https://github.com/openai/whisper/pull/2942), and [LibreOffice returns zero without a PDF in one restricted execution environment](https://github.com/anthropics/claude-code/issues/79373). [FFmpeg already offers native empty-output checks](https://ffmpeg.org/ffmpeg.html); use those when appropriate. [Snakemake](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html) and [Nextflow](https://training.nextflow.io/latest/side_quests/debugging/) provide output checks in a workflow. The narrower goal here is a per-input artifact receipt around an existing command.
+
+MIT licensed.

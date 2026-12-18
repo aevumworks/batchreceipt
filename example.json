@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "inputs": [
+    {
+      "id": "a",
+      "artifacts": [
+        {
+          "path": "a.json",
+          "kind": "json",
+          "identity_key": "id"
+        }
+      ]
+    },
+    {
+      "id": "b",
+      "artifacts": [
+        {
+          "path": "b.json",
+          "kind": "json",
+          "identity_key": "id"
+        }
+      ]
+    }
+  ]
+}
