@@ -57,3 +57,32 @@ python -m unittest discover -s examples -p test_dxf_line_receipt.py -v
 The actual file replay also verifies that file hashes stay unchanged
 and that a missing units variable or a block-member handle is refused.
 The integration tests are skipped if ezdxf is not installed.
+
+## A fictional batch: file delivery is not content acceptance
+
+With the same optional dependency, run the combined replay:
+
+```sh
+python examples/dxf_batch_replay.py
+```
+
+The producer writes four DXFs and intentionally omits a fifth. All four
+existing files are nonempty, and the producer exits 0. The ordinary
+BatchReceipt file contract catches only the missing file. An independent
+declared known line check then distinguishes the wrong unit and the
+unknown unit from the two valid controls.
+
+| Fixture | File receipt | Selected line receipt |
+| --- | --- | --- |
+| a_mm | present | matches |
+| b_wrong_default | present | mismatch |
+| c_m | present | matches |
+| d_unitless | present | unavailable |
+| e_missing | missing | not checked |
+
+The combined review list is b_wrong_default, d_unitless, e_missing.
+Only e_missing is a **file** retry candidate. The two line controls
+do not prove full document correctness; the other cases call for review,
+not automatic conversion or retries. Everything is generated in a
+temporary directory, file hashes stay unchanged during inspection,
+and the example exits successfully only if the fictional results agree.
