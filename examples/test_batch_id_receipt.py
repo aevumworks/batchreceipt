@@ -105,3 +105,11 @@ class BatchIDReceiptTests(unittest.TestCase):
         requests = self.write("requests", [{"custom_id": "a", "url": "/v1/embeddings"}])
         with self.assertRaises(ValueError):
             reconcile(requests, require_responses_completed=True)
+
+    def test_scale_replay_small_fixture(self):
+        from examples.batch_id_scale_replay import replay
+        report = replay(20)
+        self.assertEqual(report["valid"]["succeeded_count"], 20)
+        self.assertEqual(report["same_count_wrong"]["succeeded_count"], 17)
+        self.assertEqual(report["mixed"]["succeeded_count"], 17)
+        self.assertTrue(report["mixed"]["accounted"])

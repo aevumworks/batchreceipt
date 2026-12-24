@@ -69,3 +69,32 @@ HTTP-level check. The strict check accepts only the completed one and
 returns exit 1. This tests the local contract, not a claim that the
 service produced those particular envelopes. It still does not assess
 answer correctness, retrieve remote state, or rerun requests.
+
+## Local maximum-count replay
+
+The official Batch guide lists a per-batch limit of 50,000 requests.
+To establish a bounded practical workload rather than extrapolate the
+three-record tests, this replay generates 50,000 fictional requests
+and exercises the actual local receipt CLI, with three complete files
+or file sets. No request is submitted to a service.
+
+```sh
+python -m examples.batch_id_scale_replay
+```
+
+Actual Python 3.12 local run with strict Responses completion enabled:
+
+| Generated case | Rows observed | Accepted successful envelopes | Accounted | Exit | CLI wall time |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Reverse-order results | 50,000 | 50,000 | Yes | 0 | 0.658 s |
+| Same count, duplicate and unexpected replace two IDs | 50,000 | 49,997 | No | 1 | 0.658 s |
+| Two recorded failures and one incomplete response | 50,000 | 49,997 | Yes | 1 | 0.812 s |
+
+The incorrect-ID case precisely identifies two unobserved requests,
+one duplicated request and one unexpected ID. The mixed case identifies
+two failures and one incomplete body state. The timing includes local
+process launch, reading, reconciliation and JSON result serialization;
+not the creation of input files, network, model inference, or realistic
+large response bodies. It is a single controlled local run, not a
+throughput guarantee for full-size paid batches. A small-count replay
+is part of the regression suite.
