@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import math
 import ntpath
 import os
 from pathlib import Path
@@ -184,17 +185,24 @@ def inspect_artifact(stage, art, ident):
         return "unreadable", None
 
 
-def run_contract(inputs, stage, command):
+def run_contract(inputs, stage, command, *, timeout_seconds=None):
     if not command or not any("{out}" in arg for arg in command):
         raise ContractError("command must include the {out} output-directory placeholder")
+    if timeout_seconds is not None and (not math.isfinite(timeout_seconds)
+                                        or not 0 < timeout_seconds <= 86400):
+        raise ContractError("timeout seconds must be finite, positive and at most 86400")
     stage = stage.absolute()
     stage.mkdir(exist_ok=False)
     root_identity = stage.stat()
     argv = [arg.replace("{out}", str(stage)) for arg in command]
     launch_error = None
+    timed_out = False
     try:
-        proc = subprocess.run(argv, stdout=sys.stderr, check=False)
+        proc = subprocess.run(argv, stdout=sys.stderr, check=False, timeout=timeout_seconds)
         exit_code = proc.returncode
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        exit_code = None
     except OSError as exc:
         launch_error = exc.__class__.__name__
         exit_code = None
@@ -218,6 +226,8 @@ def run_contract(inputs, stage, command):
     result = {"version": 1, "ok": exit_code == 0 and not retry,
               "producer_exit": exit_code, "launch_error": launch_error,
               "inputs": rows, "retry_candidates": retry}
+    if timeout_seconds is not None:
+        result["producer_timed_out"] = timed_out
     return result
 
 
@@ -228,6 +238,8 @@ def main(argv=None):
                         help="new output directory; its parent must exist")
     parser.add_argument("--strict-directory-names", action="store_true",
                         help="reject different spellings of canonically caseless parent directories")
+    parser.add_argument("--timeout-seconds", type=float,
+                        help="optional direct producer deadline, at most 86400 seconds")
     args = sys.argv[1:] if argv is None else list(argv)
     if args in (["--help"], ["-h"]):
         parser.parse_args(args)
@@ -238,7 +250,8 @@ def main(argv=None):
     try:
         result = run_contract(load_contract(options.contract,
                                             strict_directory_names=options.strict_directory_names),
-                              options.stage, args[split + 1:])
+                              options.stage, args[split + 1:],
+                              timeout_seconds=options.timeout_seconds)
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"version": 1, "ok": False, "preflight_error": str(exc)},
                          ensure_ascii=True))

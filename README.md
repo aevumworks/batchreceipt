@@ -77,6 +77,17 @@ can check the actual file and directory prefixes after production.
 
 The JSON receipt is on stdout and producer output goes to stderr. Exit **0** requires both a zero producer exit and all declared checks passing; **1** means the producer or a declared check failed; **2** means invocation or preflight failed. Retry candidates identify inadequate declared artifacts, not a guarantee that rerunning those IDs is sufficient (for example, the producer may fail after writing all files). BatchReceipt does not automatically retry or publish anything.
 
+For a trusted, single-process producer, optionally set `--timeout-seconds`
+before `--` (positive, at most 86400). On expiration the direct child is
+terminated and waited for by Python subprocess; BatchReceipt checks what
+is present, returns 1 with `producer_timed_out: true`, a null producer exit,
+and the usual retry candidates. This is not a process-tree deadline:
+detached workers or grandchildren may continue writing, and process creation
+can take additional time. Use it only where direct-child termination stops
+all writes; otherwise stop the producer's workers and revalidate independently.
+No deadline is imposed by default, and timeout never means a successful job
+even if every declared artifact is present.
+
 The stage directory must be new. Identical bytes on successive successful runs are valid; a previous run's output cannot satisfy checks in a reused stage. BatchReceipt does not sandbox the producer; use only commands you trust. It does not judge transcript accuracy, infer provenance from a filename, or prove that JSON identifiers weren't fabricated by the producer.
 
 ## Real CLI example: three font exports, one delivered
