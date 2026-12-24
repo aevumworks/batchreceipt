@@ -246,3 +246,39 @@ The example exposes how a reporting policy changes membership.
 
 Run the nine tests, including daylight-saving boundary and equal-total
 controls, with `python -m unittest discover -s examples -p test_timestamp_month_receipt.py -v`.
+
+## Verify one output row per original row after a join
+
+Equal record counts and monetary totals do not prove that a report retained
+each source row. A join can omit one row and duplicate another of equal value.
+
+The optional [row-grain receipt](examples/row_grain_receipt.py) checks a
+one-output-row-per-source-row contract against two CSV exports:
+
+```sh
+python examples/row_grain_receipt.py original.csv joined.csv --key id
+```
+
+Use `--output-key source_id` if the output renamed the source's row ID
+column. The original IDs must be unique and nonblank; repeated destination
+IDs are reported rather than discarded. The receipt lists missing IDs,
+expanded IDs with observed row counts, and unexpected IDs with counts.
+The count difference equals extra copies plus unexpected rows minus
+missing rows. IDs remain exact text, including leading zeros and whitespace.
+Exit 0 = grain preserved, 1 = discrepancies, 2 = invalid comparison.
+The audit is read-only. It does not prove the correctness of joined values
+or the choice of join keys; it is unsuitable when fan-out is intended.
+Keep receipts private if row IDs are sensitive.
+
+A synthetic SQLite replay in the tests joins source rows a (100), b (100),
+c (50) against a lookup that matches a twice, b zero times, c once.
+The result is still three rows and totals 250, but the receipt reports
+missing b and expanded a (2 copies). The same synthetic example under
+pandas 2.2.3 produces the same default inner-join result;
+`validate="many_to_one"` catches duplicate lookup keys but permits an
+inner join to omit an unmatched source row when the lookup keys are unique.
+These are normal join semantics, not defects in either library.
+
+```sh
+python -m unittest discover -s examples -p test_row_grain_receipt.py -v
+```
