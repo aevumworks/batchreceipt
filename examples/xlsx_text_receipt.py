@@ -13,10 +13,10 @@ LIMIT_ROWS = 100_000
 LIMIT_COLUMNS = 512
 
 
-def plain(value):
+def plain(value, *, escaped_pipes=False):
     if not isinstance(value, str) or not value or value != value.strip():
         raise ValueError("Expected nonempty literal text without outer whitespace")
-    if not value.isprintable() or any(c in value for c in "|\\`"):
+    if not value.isprintable() or any(c in value for c in "\\`") or ("|" in value and not escaped_pipes):
         raise ValueError("Unsupported plain text cell")
     return value
 
@@ -37,7 +37,7 @@ def add_row(records, key, index, values):
     records[key] = (index, values)
 
 
-def read_xlsx(path, sheet, key, columns):
+def read_xlsx(path, sheet, key, columns, *, escaped_pipes=False):
     from openpyxl import load_workbook
     from openpyxl.utils.exceptions import InvalidFileException
     try:
@@ -49,7 +49,7 @@ def read_xlsx(path, sheet, key, columns):
         if not page.max_row or not page.max_column or page.max_row > LIMIT_ROWS or page.max_column > LIMIT_COLUMNS:
             raise ValueError("Unsupported worksheet dimensions")
         rows = page.iter_rows()
-        labels = [plain(cell.value) for cell in next(rows)]
+        labels = [plain(cell.value, escaped_pipes=escaped_pipes) for cell in next(rows)]
         ki, ci = header_indices(labels, key, columns)
         records = {}
         for index, row in enumerate(rows, 2):
@@ -59,7 +59,7 @@ def read_xlsx(path, sheet, key, columns):
             selected = [row[i] for i in [ki, *ci]]
             if any(cell.data_type not in ("s", "inlineStr") for cell in selected):
                 raise ValueError("Required XLSX cells must be stored as literal text")
-            k, *values = [plain(cell.value) for cell in selected]
+            k, *values = [plain(cell.value, escaped_pipes=escaped_pipes) for cell in selected]
             add_row(records, k, index, values)
         if not records:
             raise ValueError("No source rows")
@@ -68,31 +68,55 @@ def read_xlsx(path, sheet, key, columns):
         book.close()
 
 
-def split_table_row(line):
+def split_table_row(line, *, escaped_pipes=False):
     line = line.strip()
-    if not line.startswith("|") or not line.endswith("|") or "\\" in line or "`" in line:
-        raise ValueError("Expected a plain pipe table with no escaping or code spans")
-    return [cell.strip() for cell in line[1:-1].split("|")]
+    if not line.startswith("|") or not line.endswith("|") or "`" in line:
+        raise ValueError("Expected a plain pipe table without code spans")
+    if not escaped_pipes:
+        if "\\" in line:
+            raise ValueError("Expected a plain pipe table without escaping")
+        return [cell.strip() for cell in line[1:-1].split("|")]
+    # Only the single Markdown escape \| is part of this contract. Other
+    # backslashes are refused, including doubled or ambiguous escapes.
+    cells, cell = [], []
+    body = line[1:-1]
+    i = 0
+    while i < len(body):
+        ch = body[i]
+        if ch == "\\":
+            if i + 1 >= len(body) or body[i + 1] != "|":
+                raise ValueError("Only escaped pipes are supported")
+            cell.append("|")
+            i += 2
+            continue
+        if ch == "|":
+            cells.append("".join(cell).strip())
+            cell = []
+        else:
+            cell.append(ch)
+        i += 1
+    cells.append("".join(cell).strip())
+    return cells
 
 
-def read_markdown(path, key, columns):
+def read_markdown(path, key, columns, *, escaped_pipes=False):
     lines = path.read_text(encoding="utf-8-sig").strip().splitlines()
     if not 2 <= len(lines) <= LIMIT_ROWS + 2:
         raise ValueError("Invalid table size")
-    labels = split_table_row(lines[0])
+    labels = split_table_row(lines[0], escaped_pipes=escaped_pipes)
     if len(labels) > LIMIT_COLUMNS:
         raise ValueError("Too many table columns")
-    ki, ci = header_indices([plain(v) for v in labels], key, columns)
-    separator = split_table_row(lines[1])
+    ki, ci = header_indices([plain(v, escaped_pipes=escaped_pipes) for v in labels], key, columns)
+    separator = split_table_row(lines[1], escaped_pipes=escaped_pipes)
     if len(separator) != len(labels) or any(not re.fullmatch(r":?-{3,}:?", v) for v in separator):
         raise ValueError("Invalid table separator")
     records = {}
     for index, line in enumerate(lines[2:], 3):
-        cells = split_table_row(line)
+        cells = split_table_row(line, escaped_pipes=escaped_pipes)
         if len(cells) != len(labels):
             raise ValueError("Inconsistent table width")
-        k = plain(cells[ki])
-        values = [plain(cells[i]) if cells[i] else "" for i in ci]
+        k = plain(cells[ki], escaped_pipes=escaped_pipes)
+        values = [plain(cells[i], escaped_pipes=escaped_pipes) if cells[i] else "" for i in ci]
         add_row(records, k, index, values)
     return records
 
@@ -121,10 +145,11 @@ def main():
     p.add_argument("--sheet", required=True)
     p.add_argument("--key", required=True)
     p.add_argument("--text-column", action="append", required=True)
+    p.add_argument("--escaped-pipes", action="store_true", help="allow literal pipes encoded as \\| in plain table cells")
     a = p.parse_args()
     try:
-        source = read_xlsx(a.xlsx, a.sheet, a.key, a.text_column)
-        target = read_markdown(a.markdown, a.key, a.text_column)
+        source = read_xlsx(a.xlsx, a.sheet, a.key, a.text_column, escaped_pipes=a.escaped_pipes)
+        target = read_markdown(a.markdown, a.key, a.text_column, escaped_pipes=a.escaped_pipes)
         receipt = compare(source, target, a.text_column)
     except (OSError, ValueError, KeyError, TypeError, ImportError, BadZipFile, StopIteration) as exc:
         p.exit(2, f"Cannot compare: {type(exc).__name__}\n")
