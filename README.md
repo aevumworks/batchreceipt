@@ -119,6 +119,14 @@ requires an independent count to detect a valid but incomplete batch.
 It does not rewrite the source, execute JSON content, or repair corrupted
 records. The actual-jq test is skipped if jq is not installed.
 
+## Check the ordered pages of a merged PDF
+
+The optional [PDF merge receipt](examples/PDF-MERGE-RECEIPT.md) compares
+rendered pages from independently approved inputs with the final merge.
+A real pdfunite replay detects reordered or duplicated pages despite
+matching total page count. This evidence is specific to one rendering
+configuration, not semantic document or signature validation.
+
 ## Check a muxed subtitle track
 
 Use [the read-only subtitle receipt example](examples/subtitle_receipt.cjs) with Node.js and FFmpeg to compare one embedded MKV track with the approved UTF-8 SRT:
