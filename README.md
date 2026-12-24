@@ -324,3 +324,31 @@ Census data error or a claim about an existing production report.
 ```sh
 python -m unittest discover -s examples -p test_census_join_replay.py -v
 ```
+
+### Combine the two checks when you know the expected lookup identity
+
+Keep a stable original row key and an independently known lookup ID in
+the original export. Retain the same source row key together with the
+actual lookup ID in the joined export (do not just copy the expected ID
+forward). If the output is intended to retain one row per source row:
+
+```sh
+python examples/row_grain_receipt.py original.csv joined.csv --key id &&
+python examples/id_receipt.py original.csv joined.csv --key id --id lookup_id --allow-repeated-ids
+```
+
+Only run the second check if the first succeeds. A grain discrepancy
+prevents the identity check from meaningfully comparing unique source
+rows. The repeated-ID option allows several distinct source rows to
+legitimately refer to the same lookup; it does not relax source row-key
+uniqueness. If you do not have an independently known expected lookup ID,
+the second check cannot establish which lookup is correct.
+
+We exercised both existing CLI entry points on CSV exports of the
+county-data experiment above (source `id` = full GEOID, expected
+`lookup_id` = source GEOID; joined `lookup_id` = actual related row's
+GEOID). Name-only: grain exit 1 / 1,684 flagged keys; identity alone
+exit 2 because source keys repeat in the output. Deduplicated names:
+grain exit 0, identity exit 1 / 1,262 changed IDs. Full GEOID join:
+both exit 0. Keep real receipts private if identifiers are sensitive.
+Both CLI checks are read-only.
