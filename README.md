@@ -2,6 +2,8 @@
 
 [![Cross-platform tests](https://github.com/aevumworks/batchreceipt/actions/workflows/test.yml/badge.svg)](https://github.com/aevumworks/batchreceipt/actions/workflows/test.yml)
 
+[Choose a use case and a working example](examples/README.md).
+
 **Exit zero is not a delivery receipt.** BatchReceipt checks which outputs one existing batch command actually delivered for each input, without making you move jobs into another workflow engine.
 
 If two recordings would write to the same destination, it rejects the contract before running the producer. When a batch writes only two out of three reports, it emits the failed input ID and the exact missing path, not just "job failed".
