@@ -55,3 +55,7 @@ python -m unittest discover -s examples -p test_pdf_merge_receipt.py -v
 
 Optional PDF dependencies and pdfunite are necessary for the integration
 test; otherwise that test is skipped. No private customer file was used.
+
+For a CI job where this integration must run, the optional
+[required-test receipt](REQUIRED-TEST-RECEIPT.md) rejects a successful
+suite if the specifically declared integration test was skipped or missing.
