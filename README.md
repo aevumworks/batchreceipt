@@ -141,6 +141,17 @@ The demo selects 67 named Alabama counties, excludes the unspecified aggregate, 
 
 All output rows still exist; the swap even preserves the entire identifier multiset. BatchReceipt's example detects the *row association* using the unchanged label as a key within this snapshot. Import identifiers as text to prevent damage; the receipt independently checks what survives. This does not establish stable county labels across releases, a production Census failure, or Excel behavior. The replay writes only to a temporary directory and prints the observed results and source hash.
 
+## Check identifiers after CSV → XLSX delivery
+
+The [CSV-to-XLSX identifier receipt](examples/CSV-XLSX-ID-RECEIPT.md)
+compares a declared identifier column against its exact original strings
+by a stable row key. Numeric cells with a text display format do not
+satisfy the literal-text contract. In actual synthetic tests of two XLSX
+writers, each changed three of five identifiers when written as numbers,
+even with the text format; writing literal strings preserved all five.
+The read-only receipt flags numeric or formula cells without disclosing
+values in the report.
+
 ## Check literal XLSX text in Markdown exports
 
 The [spreadsheet text receipt](examples/XLSX-TEXT-RECEIPT.md) checks
