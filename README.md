@@ -422,3 +422,5 @@ library comma-delimited CSV parser's syntax and size limits; it does
 not infer another delimiter, Excel presentation, row identity or
 business meaning. The new kind is available in source, not claimed
 to be in a previously published release.
+
+For richer table schemas and validation reports, use [Frictionless](https://framework.frictionlessdata.io/docs/guides/validating-data.html). Great Expectations also provides [exact row counts](https://docs.greatexpectations.io/docs/reference/learn/data_quality_use_cases/volume/) and [ordered column checks](https://docs.greatexpectations.io/docs/reference/learn/data_quality_use_cases/schema/). BatchReceipt's CSV policy is deliberately limited: its purpose is to associate a small structural check with each input's declared output and retry candidate, without replacing an existing CLI or data-validation framework.
