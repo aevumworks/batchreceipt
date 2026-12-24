@@ -193,3 +193,56 @@ reproductions of library behavior, not a claim of an Excel bug.
 python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5
 python -m unittest discover -s examples -p test_formula_receipt.py -v
 ```
+
+## Compare monthly membership under two reporting timezones
+
+Report totals may differ because the same instant falls in different
+calendar months under two reporting policies. The optional
+[timestamp month receipt](examples/timestamp_month_receipt.py) compares
+one CSV's records by unique stable key, using two explicit IANA reporting
+zones, rather than comparing totals alone.
+
+```sh
+python examples/timestamp_month_receipt.py events.csv --key id --timestamp time --month 2024-02 --first-zone UTC --second-zone Asia/Shanghai
+```
+
+Input timestamps must contain a full date, time and known explicit offset
+or Z, with at most six fractional digits. Naive timestamps, unknown
+`-00:00` offsets, invalid dates, empty data and duplicate stable keys are
+rejected. This does not guess the original timezone or convert ambiguous
+local clock readings into instants. Each result lists the count difference,
+both membership-only counts and changed IDs with both local timestamps.
+Exit 0 means the memberships agree, 1 means at least one membership differs
+(even if counts agree), and 2 means the comparison could not be made.
+The CSV is not changed. Keep the output private if records are sensitive.
+
+Python 3.10+ uses the host IANA rules through `zoneinfo`. On Windows or a
+host lacking timezone data, install the optional
+[tzdata package](https://pypi.org/project/tzdata/2026.6/):
+`python -m pip install tzdata==2026.6`. Timezone databases may change;
+record your actual timezone-data source/version for consequential reports.
+
+### Public dataset replay
+
+Download the [historical USGS catalog CSV](https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&starttime=2024-01-31&endtime=2024-03-02&minmagnitude=4.5&orderby=time-asc)
+using the [official catalog query](https://earthquake.usgs.gov/fdsnws/event/1/).
+Use format=csv, starttime=2024-01-31, endtime=2024-03-02,
+minmagnitude=4.5, orderby=time-asc. Save it as events.csv.
+The observed snapshot had 540 distinct event IDs and SHA-256
+`c4b4f250dbb7890c9857b1cad32530e1d1550b5295f0e207815e09c915541d02`.
+Historical catalog records may be revised; results refer to that snapshot.
+The timezones are alternative reporting conventions applied to the same
+global records, not their geographical local times.
+
+| February 2024 comparison | UTC | Other zone | UTC only | Other only | Changed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Asia/Shanghai | 508 | 507 | 6 | 5 | 11 |
+| America/Los_Angeles | 508 | 514 | 1 | 7 | 8 |
+
+The Shanghai report total differs by just one, but 11 IDs differ.
+Independent pandas 2.2.3 timezone conversion agreed on the complete ID
+sets. This is not a fault in the USGS catalog or an earthquake forecast.
+The example exposes how a reporting policy changes membership.
+
+Run the nine tests, including daylight-saving boundary and equal-total
+controls, with `python -m unittest discover -s examples -p test_timestamp_month_receipt.py -v`.
