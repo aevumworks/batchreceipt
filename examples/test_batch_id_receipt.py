@@ -76,3 +76,32 @@ class BatchIDReceiptTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1, proc.stderr)
         self.assertEqual(json.loads(proc.stdout)["unobserved"], ["b", "c"])
         self.assertEqual(out.read_bytes(), original)
+
+    def test_responses_completion_is_distinct_from_http_success(self):
+        requests = self.write("requests", [
+            {"custom_id": name, "url": "/v1/responses"}
+            for name in ("a", "b", "c")])
+        rows = []
+        for ident, status in (("a", "completed"), ("b", "incomplete"), ("c", None)):
+            row = output(ident)
+            row["response"]["body"] = {"status": status}
+            rows.append(row)
+        out = self.write("output", rows)
+        self.assertTrue(reconcile(requests, out)["all_succeeded"])
+        strict = reconcile(requests, out, require_responses_completed=True)
+        self.assertTrue(strict["accounted"])
+        self.assertFalse(strict["all_succeeded"])
+        self.assertEqual(strict["succeeded"], ["a"])
+        self.assertEqual(strict["responses_not_completed"], ["b", "c"])
+        proc = subprocess.run([sys.executable, "-m", "examples.batch_id_receipt",
+                               str(requests), "--output", str(out),
+                               "--require-responses-completed"],
+                              cwd=Path(__file__).resolve().parents[1],
+                              text=True, capture_output=True)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        self.assertEqual(json.loads(proc.stdout), strict)
+
+    def test_completion_flag_refuses_other_endpoint(self):
+        requests = self.write("requests", [{"custom_id": "a", "url": "/v1/embeddings"}])
+        with self.assertRaises(ValueError):
+            reconcile(requests, require_responses_completed=True)

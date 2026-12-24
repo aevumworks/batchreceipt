@@ -24,9 +24,11 @@ def records(path):
             yield row
 
 
-def reconcile(requests, output=None, errors=None):
+def reconcile(requests, output=None, errors=None, *, require_responses_completed=False):
     expected = set()
     for row in records(requests):
+        if require_responses_completed and row.get("url") != "/v1/responses":
+            raise ValueError("completed Responses check requires every request URL to be /v1/responses")
         ident = row["custom_id"]
         if ident in expected:
             raise ValueError("duplicate request custom_id")
@@ -34,7 +36,7 @@ def reconcile(requests, output=None, errors=None):
     if not expected:
         raise ValueError("request list is empty")
     observed = Counter()
-    successes, failures, unknown = set(), set(), set()
+    successes, failures, unknown, not_completed = set(), set(), set(), set()
     for row in records(output):
         ident = row["custom_id"]
         observed[ident] += 1
@@ -42,7 +44,12 @@ def reconcile(requests, output=None, errors=None):
         status = response.get("status_code") if isinstance(response, dict) else None
         if ("error" in row and row["error"] is None and
                 type(status) is int and 200 <= status < 300):
-            successes.add(ident)
+            body = response.get("body")
+            if require_responses_completed and (
+                    not isinstance(body, dict) or body.get("status") != "completed"):
+                not_completed.add(ident)
+            else:
+                successes.add(ident)
         else:
             unknown.add(ident)
     for row in records(errors):
@@ -57,7 +64,7 @@ def reconcile(requests, output=None, errors=None):
     recorded_failures = failures & unique_expected
     unclassified = unknown & unique_expected
     accounted = not (missing or duplicates or unexpected or unclassified)
-    return {
+    result = {
         "request_count": len(expected),
         "observed_count": sum(observed.values()),
         "succeeded": sorted(succeeded),
@@ -69,6 +76,9 @@ def reconcile(requests, output=None, errors=None):
         "accounted": accounted,
         "all_succeeded": accounted and len(succeeded) == len(expected),
     }
+    if require_responses_completed:
+        result["responses_not_completed"] = sorted(not_completed & unique_expected)
+    return result
 
 
 def main():
@@ -76,9 +86,12 @@ def main():
     parser.add_argument("requests", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--errors", type=Path)
+    parser.add_argument("--require-responses-completed", action="store_true",
+                        help="require body.status=completed for /v1/responses requests")
     args = parser.parse_args()
     try:
-        result = reconcile(args.requests, args.output, args.errors)
+        result = reconcile(args.requests, args.output, args.errors,
+                           require_responses_completed=args.require_responses_completed)
     except (OSError, ValueError, UnicodeError) as exc:
         parser.exit(2, f"Cannot reconcile: {exc}\n")
     print(json.dumps(result, ensure_ascii=True))

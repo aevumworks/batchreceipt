@@ -44,3 +44,28 @@ The tests exercise the actual local CLI, original files intact, and
 the existing JSONL structural validator, which correctly accepts the
 three valid records in the third case. These are synthetic fixtures,
 not API observations or a fault in the Batch service.
+
+## Optional: require completion for Responses requests
+
+HTTP success and endpoint completion are separate. The official
+[Responses Python SDK type](https://github.com/openai/openai-python/blob/main/src/openai/types/responses/response.py)
+(blob `fdf7a7c557c99cce108cda2862fda5081ac79a39` at inspection)
+lists response states including `completed` and `incomplete`.
+
+If every original request explicitly uses `/v1/responses` and the
+delivery contract requires a completed response, opt in:
+
+```sh
+python -m examples.batch_id_receipt requests.jsonl --output results.jsonl --require-responses-completed
+```
+
+The strict mode additionally requires the successful envelope's
+`response.body.status` to equal `completed`. Missing or different body
+states appear under `responses_not_completed`; ID accounting remains
+independent. Requests to other endpoints are rejected in this mode.
+In the local synthetic control, three unique 200/null-error envelopes
+with body statuses completed, incomplete, and null pass the default
+HTTP-level check. The strict check accepts only the completed one and
+returns exit 1. This tests the local contract, not a claim that the
+service produced those particular envelopes. It still does not assess
+answer correctness, retrieve remote state, or rerun requests.
