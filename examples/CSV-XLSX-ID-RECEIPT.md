@@ -59,3 +59,37 @@ Run the openpyxl regression tests:
 ```sh
 python -m unittest discover -s examples -p test_csv_xlsx_id_receipt.py -v
 ```
+
+## Whole pipeline: a faithful export of an already damaged workbook
+
+To see why the original CSV remains important, compose this receipt with
+[the XLSX-to-Markdown text receipt](XLSX-TEXT-RECEIPT.md). The separate
+synthetic replay actually uses pandas 2.2.3, openpyxl 3.1.5, tabulate 0.9.0,
+and a markdown-it-py 3.0.0 table parser as an independent final-output
+control. These are optional research dependencies only.
+
+```sh
+python -m pip install pandas==2.2.3 openpyxl==3.1.5 tabulate==0.9.0 markdown-it-py==3.0.0
+python examples/identifier_pipeline_replay.py
+```
+
+Three records have decimal-like ID strings `0001.20`, `0002.30`, and
+`9007199254740993` and region codes `NA`, `N/A`, `JP`. The replay always
+writes literal text to the workbook, but in the first arm it converts to
+strings **after** ordinary pandas parsing has already changed values.
+Turning off tabulate numeric parsing then faithfully exports those wrong
+strings. In the second arm the workbook preserves the original literals,
+but the ordinary tabulate numeric conversion changes ID strings at export.
+
+| Synthetic arm | CSV → XLSX ID rows | CSV → XLSX region rows | XLSX → Markdown changed rows | Original CSV → independently parsed final table changed rows |
+| --- | ---: | ---: | ---: | ---: |
+| Coerced intermediate, faithful Markdown | 3 | 2 | 0 | 3 |
+| Literal intermediate, coerced Markdown | 0 | 0 | 3 | 3 |
+| Literal control throughout | 0 | 0 | 0 | 0 |
+
+The final parsed table retains three rows in every arm. A direct
+source-to-final comparison catches both corruptions; the per-stage
+receipts identify which leg introduced them. The replay uses temporary
+synthetic files only, emits counts, and does not evaluate real financial
+or personal data. It establishes these chosen controls, not a population
+failure rate or a universal fix for all export tools.
