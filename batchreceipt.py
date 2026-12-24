@@ -1,5 +1,6 @@
 """Run an existing batch CLI and verify its declared artifacts per input."""
 import argparse
+import csv
 import json
 import ntpath
 import os
@@ -71,14 +72,24 @@ def load_contract(path):
             raise ContractError(f"duplicate input id: {ident!r}")
         ids.add(ident)
         for art in item["artifacts"]:
-            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key"}
+            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows"}
                     or "path" not in art or art.get("kind", "file") not in
-                    ("file", "nonempty", "json")):
+                    ("file", "nonempty", "json", "csv")):
                 raise ContractError(f"invalid artifact for {ident!r}")
             key = art.get("identity_key")
             if "identity_key" in art and (art.get("kind") != "json"
                                          or not isinstance(key, str) or not key):
                 raise ContractError("identity_key requires kind=json and a nonempty key")
+            if "columns" in art:
+                columns = art["columns"]
+                if (art.get("kind") != "csv" or not isinstance(columns, list)
+                        or not columns or any(not isinstance(c, str) or not c.strip() for c in columns)
+                        or len(set(columns)) != len(columns)):
+                    raise ContractError("columns requires kind=csv and distinct nonblank header names")
+            if "expected_rows" in art and (art.get("kind") != "csv"
+                                           or type(art["expected_rows"]) is not int
+                                           or art["expected_rows"] < 0):
+                raise ContractError("expected_rows requires kind=csv and a nonnegative integer")
             parts = tuple(portable_name_key(part) for part in output_parts(art["path"]))
             if parts in targets:
                 raise ContractError(f"output collision: {ident!r} and {targets[parts]!r}"
@@ -89,6 +100,29 @@ def load_contract(path):
             if parts[:length] in targets:
                 raise ContractError(f"file/directory collision: {'/'.join(parts)!r}")
     return data["inputs"]
+
+
+def inspect_csv(path, art):
+    """Check parsed record count, not physical lines or file bytes."""
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.reader(stream, strict=True)
+            header = next(reader, None)
+            if (not header or any(not name.strip() for name in header)
+                    or len(set(header)) != len(header)):
+                return "invalid_csv"
+            if "columns" in art and header != art["columns"]:
+                return "wrong_header"
+            count = 0
+            for row in reader:
+                if len(row) != len(header):
+                    return "invalid_csv"
+                count += 1
+    except (UnicodeError, csv.Error):
+        return "invalid_csv"
+    if "expected_rows" in art and count != art["expected_rows"]:
+        return "wrong_row_count"
+    return "ok"
 
 
 def inspect_artifact(stage, art, ident):
@@ -106,6 +140,8 @@ def inspect_artifact(stage, art, ident):
         kind = art.get("kind", "file")
         if kind == "nonempty" and not size:
             return "empty", size
+        if kind == "csv":
+            return inspect_csv(path, art), size
         if kind == "json":
             try:
                 value = read_json(path)

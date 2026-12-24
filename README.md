@@ -41,6 +41,7 @@ Supply explicit output paths (relative to the new stage) and replace your tool's
 - `file` (default) requires a regular file and permits empty content. Use it if silence can legitimately produce an empty transcript.
 - `nonempty` requires at least one byte. It does not validate an SRT or PDF.
 - `json` requires parseable UTF-8 JSON. Add `"identity_key": "input_id"` to require a top-level JSON value equal to the declared input ID. Use this only when the producer (or an independent metadata check in your own workflow) provides that identifier.
+- `csv` requires a nonempty, distinct-header UTF-8 CSV (optional BOM) with equal column counts on all parsed records. Optionally declare `"columns": ["id", "note"]` for an exact ordered header and `"expected_rows": 2` for an exact number of data records (not physical lines, excludes the header). Use `expected_rows: 0` for an intentionally header-only export. These are structural checks, not content or identity checks.
 - Portable paths are slash-separated. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; any extra files are left alone, not checked.
 
 The JSON receipt is on stdout and producer output goes to stderr. Exit **0** requires both a zero producer exit and all declared checks passing; **1** means the producer or a declared check failed; **2** means invocation or preflight failed. Retry candidates identify inadequate declared artifacts, not a guarantee that rerunning those IDs is sufficient (for example, the producer may fail after writing all files). BatchReceipt does not automatically retry or publish anything.
@@ -388,3 +389,36 @@ The source may change; the helper reads the actual table rather than
 redistributing the snapshot. See pandas
 [CSV import options](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html)
 and [merge documentation](https://pandas.pydata.org/docs/reference/api/pandas.merge.html).
+
+## Validate the shape of a CSV batch delivery
+
+A producer can return success and write a nonempty CSV while leaving out
+records. An ordinary physical line count is also not sufficient when
+a quoted field contains a line break. The source-tree `csv` artifact
+contract adds an explicit header and expected record-count policy
+without changing the existing `file`, `nonempty` or `json` kinds.
+
+```json
+{"version":1,"inputs":[
+  {"id":"table-a","artifacts":[{"path":"a.csv","kind":"csv",
+    "columns":["id","note"],"expected_rows":2}]},
+  {"id":"table-b","artifacts":[{"path":"b.csv","kind":"csv",
+    "columns":["id","note"],"expected_rows":2}]}
+]}
+```
+
+The actual test producer uses Python's CSV writer to create two exports:
+A contains two records, one with a quoted embedded newline; B contains
+only one record. The producer returns 0 and both output files are
+nonempty. BatchReceipt passes A and reports only B for retry
+(`wrong_row_count`). Other controls check header-only legitimate
+outputs, column order, duplicate headers, malformed records and UTF-8.
+
+Supply the expected count and header from an independent input contract
+or approved inventory, not from the very output being checked. Matching
+counts cannot prove row association or semantic correctness; use the
+separate identifier receipt when appropriate. This accepts the standard
+library comma-delimited CSV parser's syntax and size limits; it does
+not infer another delimiter, Excel presentation, row identity or
+business meaning. The new kind is available in source, not claimed
+to be in a previously published release.
