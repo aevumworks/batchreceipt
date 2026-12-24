@@ -127,6 +127,14 @@ The demo selects 67 named Alabama counties, excludes the unspecified aggregate, 
 
 All output rows still exist; the swap even preserves the entire identifier multiset. BatchReceipt's example detects the *row association* using the unchanged label as a key within this snapshot. Import identifiers as text to prevent damage; the receipt independently checks what survives. This does not establish stable county labels across releases, a production Census failure, or Excel behavior. The replay writes only to a temporary directory and prints the observed results and source hash.
 
+## Check literal XLSX text in Markdown exports
+
+The [spreadsheet text receipt](examples/XLSX-TEXT-RECEIPT.md) checks
+selected stored text cells against a plain Markdown table by stable row
+key. It detects changes that survive row-count checks, including loss
+of literal decimal-like IDs and NA codes at the parsing or formatting
+stage. No selected cell values are copied into the receipt.
+
 ## Compare month membership when date formats are ambiguous
 
 [The date receipt example](examples/date_receipt.py) checks which rows actually fall in a month. It is independent of the batch runner and needs only Python 3.10+. It supports ISO `YYYY-MM-DD` and numeric slash dates with either day-first (DMY) or month-first (MDY) ordering; it refuses impossible or unsupported nonblank dates.
