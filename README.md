@@ -352,3 +352,39 @@ exit 2 because source keys repeat in the output. Deduplicated names:
 grain exit 0, identity exit 1 / 1,262 changed IDs. Full GEOID join:
 both exit 0. Keep real receipts private if identifiers are sensitive.
 Both CLI checks are read-only.
+
+### Public country codes: a valid ID can look like a missing value
+
+The [UN M49 overview](https://unstats.un.org/unsd/methodology/m49/overview/)
+lists Namibia as ISO alpha-2 `NA` (alpha-3 `NAM`). In a 248-row projection
+of the English HTML table, pandas 2.2.3 `read_csv(dtype=str)` followed by
+CSV export preserved all row counts but replaced this one legitimate code
+with an empty value. The existing row-grain check found no differences;
+the identity check flagged `NAM` as both changed and blank. Explicit
+`keep_default_na=False` preserved all 248 codes.
+
+The same import mistake combines with pandas' documented null-key
+matching behavior: in two **synthetic** transactions (one `NA`, one
+empty), a left merge with `validate="many_to_one"` mapped both rows to
+Namibia. The multiplicity check still passed. Keeping literal reference
+codes and explicitly declaring only the empty transaction value missing
+(`keep_default_na=False, na_values={"alpha2": [""]}`) mapped the second
+row to no country, agreeing with SQLite's left join on a SQL NULL.
+These are intended import/join semantics, not defects in the UN data or
+pandas. A grain check alone is not proof of lookup correctness; the
+identity receipt flags blank IDs for review rather than deciding whether a
+blank is legitimate in your business rules.
+
+Save the UN overview HTML locally as `m49.html` and run this optional
+replay (requires pandas and lxml; no new BatchReceipt runtime dependency):
+
+```sh
+python examples/m49_null_replay.py m49.html
+```
+
+Observed HTML SHA-256:
+`b9048114f6e7f2abda83bf03d4263c9d7cd1bd7230e3d0461025ee7839a7a1fb`.
+The source may change; the helper reads the actual table rather than
+redistributing the snapshot. See pandas
+[CSV import options](https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html)
+and [merge documentation](https://pandas.pydata.org/docs/reference/api/pandas.merge.html).
