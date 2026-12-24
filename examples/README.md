@@ -23,6 +23,7 @@ for nonempty, JSON, JSON Lines and CSV output checks.
 | You need to know… | Start here | Optional dependencies |
 | --- | --- | --- |
 | Were all requested files delivered, with expected basic structure? | [Core contract](../README.md) | None |
+| Does parseable JSON satisfy an explicitly supplied inline schema? | [JSON schema receipt](JSON-SCHEMA-RECEIPT.md) | jsonschema |
 | Did a font-export batch leave empty reservations? | [FontTools replay](fonttools_partial_batch.py) | FontTools |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
 | Did ordered PDF pages survive a merge? | [PDF merge receipt](PDF-MERGE-RECEIPT.md) | PDFium, Pillow |
