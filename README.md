@@ -153,3 +153,43 @@ The fixed nine-case synthetic matrix includes two valid controls and seven negat
 Motivating reports: [Whisper returns success without an output](https://github.com/openai/whisper/pull/2959), [Whisper overwrites equal output names](https://github.com/openai/whisper/pull/2942), and [LibreOffice returns zero without a PDF in one restricted execution environment](https://github.com/anthropics/claude-code/issues/79373). [FFmpeg already offers native empty-output checks](https://ffmpeg.org/ffmpeg.html); use those when appropriate. [Snakemake](https://snakemake.readthedocs.io/en/stable/snakefiles/rules.html) and [Nextflow](https://training.nextflow.io/latest/side_quests/debugging/) provide output checks in a workflow. The narrower goal here is a per-input artifact receipt around an existing command.
 
 MIT licensed.
+
+## Check selected XLSX formula caches
+
+A spreadsheet export may contain the right formula but the wrong saved
+result. For example, XlsxWriter writes a zero formula cache by default and
+requests recalculation when opened ([documented behavior](https://xlsxwriter.readthedocs.io/working_with_formulas.html#formula-results)).
+A reader that only retrieves cached values sees zero, even when the
+formula should return 30.
+
+The optional [formula receipt](examples/formula_receipt.py) independently
+checks selected same-sheet rectangular SUM formulas containing only literal
+integers:
+
+```sh
+python -m pip install openpyxl==3.1.5
+python examples/formula_receipt.py totals.xlsx --sheet Totals --cell C1
+```
+
+Add further `--cell` flags to check other totals on the same sheet. The
+report distinguishes matching, mismatching, missing/empty, nonnumeric
+and unsupported caches. Exit 0 means all selected totals matched, 1 means
+a check requires review, and 2 means invalid input. The tool is read-only,
+loads the workbook into memory, and never repairs or recalculates it.
+
+The supported subset excludes blanks, text, booleans, dates, nested formulas,
+other functions, ranges over 10,000 cells, and a total absolute magnitude
+above 999,999,999,999,999. It is not an Excel formula engine; do not treat
+an unsupported result as a validated value. Keep the JSON receipt private
+if values are sensitive.
+
+On generated files with XlsxWriter 3.3.5 and openpyxl 3.1.5, expected 30
+was observed as 0 by default, 30 with an explicit correct cache, and 29
+with a deliberately wrong cache. Editing an input with openpyxl removed
+the formula cache. A true sum of zero passed. These are synthetic
+reproductions of library behavior, not a claim of an Excel bug.
+
+```sh
+python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5
+python -m unittest discover -s examples -p test_formula_receipt.py -v
+```
