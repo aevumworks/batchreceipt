@@ -75,7 +75,7 @@ def load_contract(path, *, strict_directory_names=False):
         for art in item["artifacts"]:
             if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows"}
                     or "path" not in art or art.get("kind", "file") not in
-                    ("file", "nonempty", "json", "csv")):
+                    ("file", "nonempty", "json", "csv", "jsonl")):
                 raise ContractError(f"invalid artifact for {ident!r}")
             key = art.get("identity_key")
             if "identity_key" in art and (art.get("kind") != "json"
@@ -87,10 +87,10 @@ def load_contract(path, *, strict_directory_names=False):
                         or not columns or any(not isinstance(c, str) or not c.strip() for c in columns)
                         or len(set(columns)) != len(columns)):
                     raise ContractError("columns requires kind=csv and distinct nonblank header names")
-            if "expected_rows" in art and (art.get("kind") != "csv"
+            if "expected_rows" in art and (art.get("kind") not in ("csv", "jsonl")
                                            or type(art["expected_rows"]) is not int
                                            or art["expected_rows"] < 0):
-                raise ContractError("expected_rows requires kind=csv and a nonnegative integer")
+                raise ContractError("expected_rows requires kind=csv or jsonl and a nonnegative integer")
             original = output_parts(art["path"])
             parts = tuple(portable_name_key(part) for part in original)
             if strict_directory_names:
@@ -134,6 +134,24 @@ def inspect_csv(path, art):
     return "ok"
 
 
+
+def inspect_jsonl(path, art):
+    """Check one JSON value per LF-delimited UTF-8 record, not splitlines()."""
+    count = 0
+    try:
+        # Universal newline or splitlines would permit extra separators.
+        # Decode UTF-8 once, splitting only on LF; JSON accepts CRLF.
+        with path.open(encoding="utf-8", newline="\n") as stream:
+            for line in stream:
+                json.loads(line, object_pairs_hook=unique_object,
+                           parse_constant=bad_constant)
+                count += 1
+    except (UnicodeError, ValueError, RecursionError):
+        return "invalid_jsonl"
+    if "expected_rows" in art:
+        return "ok" if count == art["expected_rows"] else "wrong_row_count"
+    return "ok" if count else "empty"
+
 def inspect_artifact(stage, art, ident):
     path = stage
     for part in output_parts(art["path"]):
@@ -151,6 +169,8 @@ def inspect_artifact(stage, art, ident):
             return "empty", size
         if kind == "csv":
             return inspect_csv(path, art), size
+        if kind == "jsonl":
+            return inspect_jsonl(path, art), size
         if kind == "json":
             try:
                 value = read_json(path)

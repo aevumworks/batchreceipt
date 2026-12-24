@@ -41,6 +41,7 @@ Supply explicit output paths (relative to the new stage) and replace your tool's
 - `file` (default) requires a regular file and permits empty content. Use it if silence can legitimately produce an empty transcript.
 - `nonempty` requires at least one byte. It does not validate an SRT or PDF.
 - `json` requires parseable UTF-8 JSON. Add `"identity_key": "input_id"` to require a top-level JSON value equal to the declared input ID. Use this only when the producer (or an independent metadata check in your own workflow) provides that identifier.
+- `jsonl` requires one strict UTF-8 JSON value per LF-delimited record (CRLF allowed, final LF optional), with no blank records, BOM, duplicate keys or non-JSON numbers. Optionally declare `"expected_rows": 3` for an exact value count. Use explicit `expected_rows: 0` for an intentionally empty output; otherwise an empty file fails. This checks structure/count, not record semantics, schema or identity. [JSONL replay](#check-json-lines-delivery).
 - `csv` requires a nonempty, distinct-header UTF-8 CSV (optional BOM) with equal column counts on all parsed records. Optionally declare `"columns": ["id", "note"]` for an exact ordered header and `"expected_rows": 2` for an exact number of data records (not physical lines, excludes the header). Use `expected_rows: 0` for an intentionally header-only export. These are structural checks, not content or identity checks.
 - Portable paths are slash-separated. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; any extra files are left alone, not checked.
 
@@ -90,6 +91,33 @@ python3 examples/mlx_receipt.py --stage new-output --model /path/to/local-model 
 The two inputs become `input-0001.srt` and `input-0002.srt`. The source mapping is printed to stderr. If only the second output is missing, the JSON receipt names `input-0002` for retry. This is one CLI invocation per input, so the model may load more than once. A nonempty output does not prove transcript accuracy.
 
 We tested the upstream CLI parser and real TXT, SRT, and VTT writes with simulated transcription: three complete deliveries and three runs with the second output missing. No model was loaded for these tests.
+
+## Check JSON Lines delivery
+
+A CLI that reports results as JSON Lines can deliver fewer records than
+expected even when the file is nonempty. Use a declared contract such as:
+
+```json
+{"version":1,"inputs":[{"id":"export","artifacts":[
+  {"path":"results.jsonl","kind":"jsonl","expected_rows":3}
+]}]}
+```
+
+Only LF delimits records. Splitting using Python's `str.splitlines()`
+also recognizes Unicode line separators that can be valid inside JSON
+strings. In a real local **jq 1.7** replay, three fictional input records
+containing U+0085, U+2028 and U+2029 in string fields were exported with
+`jq -c .`; all three parsed correctly one per LF, but
+`splitlines()` produced six fragments. The JSONL receipt accepts those
+three intact records, rejects malformed or incomplete JSON, and reports
+`wrong_row_count` when the valid record count differs from the contract.
+
+An entire JSON Lines file is not necessarily one JSON document. Use
+`kind=json` for single-document exports and `kind=jsonl` for record
+streams. The checker does not infer which records should exist and
+requires an independent count to detect a valid but incomplete batch.
+It does not rewrite the source, execute JSON content, or repair corrupted
+records. The actual-jq test is skipped if jq is not installed.
 
 ## Check a muxed subtitle track
 
