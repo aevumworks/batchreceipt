@@ -86,6 +86,24 @@ node examples/subtitle_receipt.cjs 0 approved.srt final.mkv
 
 `0` means the first subtitle track, not stream zero of the whole video. Exit 0 means the cue text and timing match; exit 1 is a mismatch; exit 2 means the comparison could not be made. In the FFmpeg replay, the matching track passed despite different raw SRT bytes, and the checker detected an exchanged episode, a 100 ms offset, and a missing cue. It does not validate translation quality, OCR image subtitles, or check on-screen styling.
 
+## Check whether CSV identifiers survived a batch
+
+Use [the standalone CSV receipt](examples/id_receipt.py) after an import/export or conversion. It compares exact identifier strings by an independent, unchanged, unique row key, not by row position or by identifier set:
+
+```sh
+python3 examples/id_receipt.py before.csv after.csv --key row --id id
+```
+
+For example, if rows `a,001` and `b,002` become `a,002` and `b,001`, the row count and identifier set both match, but the receipt flags both changed IDs. The comparison preserves leading zeros, whitespace and large integers as text. It also flags missing/new rows, blank identifiers and repeated identifiers. If repeated business identifiers are legitimate (e.g. SKUs), use `--allow-repeated-ids`; stable row keys must still be unique.
+
+Exit 0 means all declared comparisons passed, 1 means at least one row needs review, and 2 means the check could not be made. The example reads UTF-8 CSV (including BOM), emits local JSON containing the compared identifiers, and does not edit or upload either file. Keep that report private if the identifiers are sensitive. If no unchanged independent key exists, this comparison cannot establish row identity.
+
+On Python 3.12 with pandas 2.2.3, a six-row synthetic round trip with default type inference changed five nonblank identifiers (including a large-integer collision); preserving identifiers as strings kept all five exact. The unchanged blank row still needs review in both cases. These results describe this fixture, not every CSV conversion or Excel. Run the 15 tests (the pandas replay is skipped if pandas is not installed):
+
+```sh
+python3 -m unittest discover -s examples -p test_id_receipt.py -v
+```
+
 ## Reproduce the evidence
 
 ```sh
