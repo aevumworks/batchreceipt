@@ -25,6 +25,7 @@ for nonempty, JSON, JSON Lines and CSV output checks.
 | Were all requested files delivered, with expected basic structure? | [Core contract](../README.md) | None |
 | How does build freshness differ from artifact identity? | [GNU Make grouped-target replay](MAKE-GROUPED-REPLAY.md) | GNU Make 4.3+ (POSIX) |
 | Does parseable JSON satisfy an explicitly supplied inline schema? | [JSON schema receipt](JSON-SCHEMA-RECEIPT.md) | jsonschema |
+| Did each asynchronous Batch request have one result or recorded error? | [Batch ID reconciliation](BATCH-ID-RECEIPT.md) | None; local JSONL files |
 | Did a font-export batch leave empty reservations? | [FontTools replay](fonttools_partial_batch.py) | FontTools |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
 | Did ordered PDF pages survive a merge? | [PDF merge receipt](PDF-MERGE-RECEIPT.md) | PDFium, Pillow |
