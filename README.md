@@ -282,3 +282,45 @@ These are normal join semantics, not defects in either library.
 ```sh
 python -m unittest discover -s examples -p test_row_grain_receipt.py -v
 ```
+
+### Public county data: why removing duplicate matches is not a repair
+
+The [Vintage 2024 US Census county estimates CSV](https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv)
+contains 3,144 county-level rows (summary level 050). Its
+[official file layout](https://www2.census.gov/programs-surveys/popest/technical-documentation/file-layouts/2020-2024/CO-EST2024-ALLDATA.pdf)
+specifies separate state and county FIPS codes. Joining two projections of
+this **same** snapshot provides a known identity control: a fact should
+match the lookup with its own combined state/county code.
+
+Download the CSV as `census.csv`, then run this read-only, standard-library
+replay from the source directory:
+
+```sh
+python examples/census_join_replay.py census.csv
+```
+
+Observed snapshot SHA-256:
+`abcc8720d669e793bbfdcd440eeec37a78db3b452adbe4ccd1eadf7c72b522b9`.
+Only county-level rows are included; the population columns below sum the
+selected local records, not a separately published national total.
+
+| Join choice | Output rows | Sum of fact population | Source IDs flagged by grain receipt | Wrong lookup identities |
+| --- | ---: | ---: | ---: | ---: |
+| County name only | 14,524 | 1,375,528,614 | 1,684 | 11,380 |
+| County name, keep lowest code per name | 3,144 | 340,110,988 | 0 | 1,262 |
+| Combined state/county FIPS code | 3,144 | 340,110,988 | 0 | 0 |
+
+There were 422 repeated county names (for example Washington County had
+30 distinct codes). Deduplicating the lookup by name fixes row count and
+even preserves the fact population total, but silently assigns 1,262 rows
+to the wrong lookup identity. The row-grain receipt correctly checks
+multiplicity; it cannot establish semantic correctness. Where possible,
+retain and compare an independent lookup identity, not only source row ID.
+The pandas 2.2.3 replay reproduced all three outcomes, including a
+`validate="many_to_one"` join on the deduplicated lookup. These are
+deliberately selected join strategies over genuine public data, not a
+Census data error or a claim about an existing production report.
+
+```sh
+python -m unittest discover -s examples -p test_census_join_replay.py -v
+```
