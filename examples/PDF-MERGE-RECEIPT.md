@@ -30,7 +30,7 @@ rendered pages cannot be distinguished; small differences below the
 render setting's sampling can be missed. Different encoding, rendering
 dependencies or intended editing may trigger a mismatch. It does not
 validate PDF structure, hidden text, metadata, signatures, engineering
-dimensions, page labels or semantic accuracy. Treat it as narrow local
+dimensions, page labels (unless explicitly requested), or semantic accuracy. Treat it as narrow local
 visual-delivery evidence using one renderer, not a legal certification.
 
 ## Actual pdfunite replay
@@ -59,3 +59,28 @@ test; otherwise that test is skipped. No private customer file was used.
 For a CI job where this integration must run, the optional
 [required-test receipt](REQUIRED-TEST-RECEIPT.md) rejects a successful
 suite if the specifically declared integration test was skipped or missing.
+
+## Optional: preserve document navigation labels
+
+PDF page labels are navigation aliases, not page numbers printed in the
+drawing. A visually identical merge can lose them. For a delivery where
+the approved input labels must remain attached to each ordered page:
+
+```sh
+python examples/pdf_merge_receipt.py merged.pdf first.pdf second.pdf --require-page-labels
+```
+
+This compares the exact strings returned by PDFium at every shared position
+and adds `different_page_label_positions` to the receipt. Blank returned
+labels compare as blank, not inferred ordinal page numbers. Repeated
+labels are allowed. This does not certify uniqueness, printed numbers,
+bookmarks, or every viewer's display behavior. The default check is unchanged.
+
+A local controlled replay using Poppler pdfunite 25.03.0 and pypdf 6.21.4
+merged two synthetic two-page documents with labels A-1, A-2, B-1, B-2.
+Both tools produced four visually identical ordered pages but omitted
+the labels. PDFium reported four empty labels; pypdf's effective labels
+were 1 through 4. The opt-in receipt rejected all four missing label
+positions; an independently labeled control passed. This illustrates an
+optional delivery contract, not a general defect in PDF merge tools.
+The integration fixture additionally needs pypdf.

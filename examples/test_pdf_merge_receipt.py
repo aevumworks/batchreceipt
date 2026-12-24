@@ -7,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from pdf_merge_receipt import compare
+from pdf_merge_receipt import compare, compare_with_labels
 
 
 class PDFSequenceTests(unittest.TestCase):
@@ -21,6 +21,19 @@ class PDFSequenceTests(unittest.TestCase):
         self.assertEqual(result["missing_tail_positions"],[3])
         self.assertEqual(compare([a],[a,b])["extra_tail_positions"],[2])
         self.assertFalse(compare([a],[((20,5),"a")])["matched"])
+
+
+    def test_page_labels_are_separate_from_rendered_identity(self):
+        a = ((10,10), "a", "A-1")
+        b = ((10,10), "b", "B-1")
+        unlabeled = [a[:2]+("",), b[:2]+("",)]
+        result = compare_with_labels([a,b], unlabeled)
+        self.assertEqual(result["different_rendered_positions"], [])
+        self.assertEqual(result["different_page_label_positions"], [1,2])
+        self.assertFalse(result["matched"])
+        self.assertTrue(compare_with_labels([a,b], [a,b])["matched"])
+        self.assertTrue(compare_with_labels(unlabeled, unlabeled)["matched"])
+        self.assertEqual(compare_with_labels([a,b],[a])["missing_tail_positions"], [2])
 
 
 @unittest.skipUnless(shutil.which("pdfunite") and all(importlib.util.find_spec(m) for m in
@@ -57,3 +70,45 @@ class ActualMergeTests(unittest.TestCase):
                                          str(result),*(str(p) for p in refs)],capture_output=True,text=True)
                     self.assertEqual(proc.returncode,1,proc.stderr)
                     self.assertEqual(json.loads(proc.stdout),receipt)
+
+    @unittest.skipUnless(importlib.util.find_spec("pypdf"), "optional pypdf fixture dependency unavailable")
+    def test_merge_visually_matches_but_declared_labels_are_lost(self):
+        from reportlab.pdfgen.canvas import Canvas
+        from pypdf import PdfReader, PdfWriter
+        from pypdf.constants import PageLabelStyle
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            refs = []
+            for prefix in ("A-", "B-"):
+                raw = root / (prefix + "raw.pdf")
+                c = Canvas(str(raw), pagesize=(200,200), invariant=True)
+                for i in range(1,3):
+                    c.drawString(20,100,f"Fictional sheet {prefix}{i}")
+                    c.showPage()
+                c.save()
+                w = PdfWriter(clone_from=raw)
+                w.set_page_label(0,1,style=PageLabelStyle.DECIMAL,prefix=prefix,start=1)
+                path = root / (prefix + "source.pdf")
+                w.write(path)
+                refs.append(path)
+            expected = ["A-1","A-2","B-1","B-2"]
+            candidate = root / "merged.pdf"
+            subprocess.run(["pdfunite",*map(str,refs),str(candidate)], check=True, capture_output=True)
+            self.assertEqual(PdfReader(candidate).page_labels, ["1","2","3","4"])
+            w = PdfWriter(clone_from=candidate)
+            w.set_page_label(0,1,style=PageLabelStyle.DECIMAL,prefix="A-",start=1)
+            w.set_page_label(2,3,style=PageLabelStyle.DECIMAL,prefix="B-",start=1)
+            preserved = root / "preserved.pdf"
+            w.write(preserved)
+            self.assertEqual(PdfReader(preserved).page_labels, expected)
+            for path, option, code, changed in (
+                (candidate, [], 0, None),
+                (candidate, ["--require-page-labels"], 1, [1,2,3,4]),
+                (preserved, ["--require-page-labels"], 0, []),
+            ):
+                proc = subprocess.run([sys.executable,str(Path(__file__).with_name("pdf_merge_receipt.py")),
+                                       str(path),*map(str,refs),*option], capture_output=True,text=True)
+                self.assertEqual(proc.returncode, code, proc.stderr)
+                report = json.loads(proc.stdout)
+                self.assertEqual(report["different_rendered_positions"], [])
+                self.assertEqual(report.get("different_page_label_positions"), changed)
