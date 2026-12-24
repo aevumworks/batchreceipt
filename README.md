@@ -104,6 +104,28 @@ On Python 3.12 with pandas 2.2.3, a six-row synthetic round trip with default ty
 python3 -m unittest discover -s examples -p test_id_receipt.py -v
 ```
 
+### Public-data replay: when county identifiers lose their leading zeros
+
+[Download the official Census LEHD county codebook](https://lehd.ces.census.gov/data/lehd-snapshot-doc/S2024/_static/codebooks/codebook__SSCCC.csv) from the [S2024 codebook](https://lehd.ces.census.gov/data/lehd-snapshot-doc/S2024/appendices/value_labels.html#county-codes), then run this optional example in a Python environment:
+
+```sh
+python -m pip install pandas==2.2.3 duckdb==1.4.3
+python examples/census_id_replay.py codebook__SSCCC.csv
+```
+
+The demo selects 67 named Alabama counties, excludes the unspecified aggregate, and performs local CSV round trips. In the tested snapshot (SHA-256 `60a4fe95686366703d8ccb0bd05c6657f3473b6b95438a0034a8e8a315d04445`):
+
+| Scenario | Identifier type | Rows flagged |
+|---|---|---:|
+| DuckDB 1.4.3 default | VARCHAR | 0 |
+| DuckDB explicit text | VARCHAR | 0 |
+| DuckDB forced numeric (negative control) | BIGINT | 67 |
+| pandas 2.2.3 default | int64 | 67 |
+| pandas explicit text | string | 0 |
+| Deliberately swapped two codes | text | 2 |
+
+All output rows still exist; the swap even preserves the entire identifier multiset. BatchReceipt's example detects the *row association* using the unchanged label as a key within this snapshot. Import identifiers as text to prevent damage; the receipt independently checks what survives. This does not establish stable county labels across releases, a production Census failure, or Excel behavior. The replay writes only to a temporary directory and prints the observed results and source hash.
+
 ## Compare month membership when date formats are ambiguous
 
 [The date receipt example](examples/date_receipt.py) checks which rows actually fall in a month. It is independent of the batch runner and needs only Python 3.10+. It supports ISO `YYYY-MM-DD` and numeric slash dates with either day-first (DMY) or month-first (MDY) ordering; it refuses impossible or unsupported nonblank dates.
