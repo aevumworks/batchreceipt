@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import unicodedata
 
 
 class ContractError(ValueError):
@@ -48,6 +49,11 @@ def output_parts(value):
     return tuple(parts)
 
 
+def portable_name_key(part):
+    # Unicode canonical caseless matching, used only for comparison.
+    return unicodedata.normalize("NFD", unicodedata.normalize("NFD", part).casefold())
+
+
 def load_contract(path):
     data = read_json(path)
     if (not isinstance(data, dict) or set(data) != {"version", "inputs"}
@@ -73,7 +79,7 @@ def load_contract(path):
             if "identity_key" in art and (art.get("kind") != "json"
                                          or not isinstance(key, str) or not key):
                 raise ContractError("identity_key requires kind=json and a nonempty key")
-            parts = tuple(part.casefold() for part in output_parts(art["path"]))
+            parts = tuple(portable_name_key(part) for part in output_parts(art["path"]))
             if parts in targets:
                 raise ContractError(f"output collision: {ident!r} and {targets[parts]!r}"
                                     f" both target {art['path']!r}")

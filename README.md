@@ -41,7 +41,7 @@ Supply explicit output paths (relative to the new stage) and replace your tool's
 - `file` (default) requires a regular file and permits empty content. Use it if silence can legitimately produce an empty transcript.
 - `nonempty` requires at least one byte. It does not validate an SRT or PDF.
 - `json` requires parseable UTF-8 JSON. Add `"identity_key": "input_id"` to require a top-level JSON value equal to the declared input ID. Use this only when the producer (or an independent metadata check in your own workflow) provides that identifier.
-- Portable paths are slash-separated. Collision checks are intentionally conservative and case-insensitive, including on Linux. The listed files are required; any extra files are left alone, not checked.
+- Portable paths are slash-separated. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; any extra files are left alone, not checked.
 
 The JSON receipt is on stdout and producer output goes to stderr. Exit **0** requires both a zero producer exit and all declared checks passing; **1** means the producer or a declared check failed; **2** means invocation or preflight failed. Retry candidates identify inadequate declared artifacts, not a guarantee that rerunning those IDs is sufficient (for example, the producer may fail after writing all files). BatchReceipt does not automatically retry or publish anything.
 

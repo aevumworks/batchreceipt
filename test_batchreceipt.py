@@ -5,6 +5,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import unicodedata
+
+from batchreceipt import load_contract, portable_name_key
 
 HERE = Path(__file__).resolve().parent
 PROGRAM = HERE / "batchreceipt.py"
@@ -88,6 +91,41 @@ class BatchTests(unittest.TestCase):
         spec = inputs()
         spec[1]["artifacts"][0]["path"] = "a.json/b.json"
         self.assertEqual(self.call(spec=spec)[0], 2)
+
+    def test_canonical_name_collision_detected_before_spawn(self):
+        for index, names in enumerate((("Café.txt", "Cafe\u0301.txt"),
+                      ("가.txt", "\u1100\u1161.txt"),
+                      ("Café", "Cafe\u0301/out.txt"),
+                      ("Café.txt", "CAFE\u0301.txt"))):
+            with self.subTest(names=names):
+                self.stage = self.root / f"stage {index}"
+                spec = [{"id": str(i), "artifacts": [{"path": name}]}
+                        for i, name in enumerate(names)]
+                code, result = self.call(spec=spec)
+                self.assertEqual(code, 2)
+                self.assertIn("collision", result["preflight_error"])
+                self.assertFalse(self.stage.exists())
+
+    def test_canonical_decomposition_pairs_have_equal_keys(self):
+        # This checks the Unicode policy, not a particular filesystem.
+        for codepoint in range(0x110000):
+            if 0xD800 <= codepoint <= 0xDFFF:
+                continue
+            char = chr(codepoint)
+            decomposed = unicodedata.normalize("NFD", char)
+            if decomposed != char:
+                self.assertEqual(portable_name_key(char), portable_name_key(decomposed))
+
+    def test_distinct_portable_names_preserve_spelling(self):
+        for names in (("Cafe.txt", "Café.txt"), ("甲.txt", "乙.txt"),
+                      ("Café/a.txt", "Cafe\u0301/b.txt"),
+                      ("a.txt", "Ａ.txt")):
+            with self.subTest(names=names):
+                spec = [{"id": str(i), "artifacts": [{"path": name}]}
+                        for i, name in enumerate(names)]
+                self.contract.write_text(json.dumps({"version": 1, "inputs": spec}),
+                                         encoding="utf-8")
+                self.assertEqual(load_contract(self.contract), spec)
 
     def test_portable_paths(self):
         for path in ("../outside", "C:out", "//server/dir", "report/COM1.txt", "out."):
