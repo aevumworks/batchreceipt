@@ -104,6 +104,21 @@ On Python 3.12 with pandas 2.2.3, a six-row synthetic round trip with default ty
 python3 -m unittest discover -s examples -p test_id_receipt.py -v
 ```
 
+## Compare month membership when date formats are ambiguous
+
+[The date receipt example](examples/date_receipt.py) checks which rows actually fall in a month. It is independent of the batch runner and needs only Python 3.10+. It supports ISO `YYYY-MM-DD` and numeric slash dates with either day-first (DMY) or month-first (MDY) ordering; it refuses impossible or unsupported nonblank dates.
+
+```sh
+python3 examples/date_receipt.py first.csv --key row --date date --month 2026-02 \
+  --after second.csv --after-key key --after-date stamp
+```
+
+For two input files whose stable row keys are `a` and `b` and date values are respectively `02/03/2026` and `03/02/2026`, each convention yields **one** February record, but which record depends on the convention. The receipt gives an exact range of 0–2 membership disagreements if the two exports use independently unknown conventions. It gives 0 disagreements when `--same-convention` is justified by the export contract. Use `--convention DMY --after-convention MDY` when those actual conventions are known; the receipt finds both rows disagree. Known shared convention must not be assumed just because two counts are equal.
+
+Without `--after`, the tool audits one table and reports definite/ambiguous target-month memberships. With a second table it reports certain and possible differing row keys, plus exact minimum/maximum differences under the modeled assumptions: one date convention per source, independently unknown blank dates, and unchanged unique common row keys. A row absent from a table is not a row with an unknown date. Exit 0 means month membership is determined (single table) or matches under all modeled interpretations (two tables); 1 means review needed; 2 means comparison cannot be made. This is a local, read-only JSON receipt; keep it private if record keys are sensitive. It cannot infer true dates, prove record identity without a stable key, or handle arbitrarily mixed conventions.
+
+Evidence: pandas 2.2.3 with explicit date formats selected opposite records in the two-row synthetic example, and independent JavaScript/Python implementations agreed on 1,250 generated paired comparisons against a brute-force model. Neither result is an assertion about real archive systems or Excel.
+
 ## Reproduce the evidence
 
 ```sh
