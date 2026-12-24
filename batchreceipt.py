@@ -55,13 +55,14 @@ def portable_name_key(part):
     return unicodedata.normalize("NFD", unicodedata.normalize("NFD", part).casefold())
 
 
-def load_contract(path):
+def load_contract(path, *, strict_directory_names=False):
     data = read_json(path)
     if (not isinstance(data, dict) or set(data) != {"version", "inputs"}
             or type(data["version"]) is not int or data["version"] != 1
             or not isinstance(data["inputs"], list) or not data["inputs"]):
         raise ContractError("expected a version 1 contract with nonempty inputs")
     ids, targets = set(), {}
+    directory_spellings = {}
     for item in data["inputs"]:
         if (not isinstance(item, dict) or set(item) != {"id", "artifacts"}
                 or not isinstance(item["id"], str) or not item["id"].strip()
@@ -90,7 +91,15 @@ def load_contract(path):
                                            or type(art["expected_rows"]) is not int
                                            or art["expected_rows"] < 0):
                 raise ContractError("expected_rows requires kind=csv and a nonnegative integer")
-            parts = tuple(portable_name_key(part) for part in output_parts(art["path"]))
+            original = output_parts(art["path"])
+            parts = tuple(portable_name_key(part) for part in original)
+            if strict_directory_names:
+                for depth in range(1, len(parts)):
+                    prefix, spelling = parts[:depth], original[:depth]
+                    previous = directory_spellings.setdefault(prefix, spelling)
+                    if previous != spelling:
+                        raise ContractError("directory name collision: "
+                                            f"{'/'.join(previous)!r} and {'/'.join(spelling)!r}")
             if parts in targets:
                 raise ContractError(f"output collision: {ident!r} and {targets[parts]!r}"
                                     f" both target {art['path']!r}")
@@ -197,6 +206,8 @@ def main(argv=None):
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--stage", required=True, type=Path,
                         help="new output directory; its parent must exist")
+    parser.add_argument("--strict-directory-names", action="store_true",
+                        help="reject different spellings of canonically caseless parent directories")
     args = sys.argv[1:] if argv is None else list(argv)
     if args in (["--help"], ["-h"]):
         parser.parse_args(args)
@@ -205,7 +216,9 @@ def main(argv=None):
     split = args.index("--")
     options = parser.parse_args(args[:split])
     try:
-        result = run_contract(load_contract(options.contract), options.stage, args[split + 1:])
+        result = run_contract(load_contract(options.contract,
+                                            strict_directory_names=options.strict_directory_names),
+                              options.stage, args[split + 1:])
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"version": 1, "ok": False, "preflight_error": str(exc)},
                          ensure_ascii=True))

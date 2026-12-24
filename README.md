@@ -44,6 +44,20 @@ Supply explicit output paths (relative to the new stage) and replace your tool's
 - `csv` requires a nonempty, distinct-header UTF-8 CSV (optional BOM) with equal column counts on all parsed records. Optionally declare `"columns": ["id", "note"]` for an exact ordered header and `"expected_rows": 2` for an exact number of data records (not physical lines, excludes the header). Use `expected_rows: 0` for an intentionally header-only export. These are structural checks, not content or identity checks.
 - Portable paths are slash-separated. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; any extra files are left alone, not checked.
 
+For contracts that must preserve directory topology when handed off
+between filesystems, optionally add `--strict-directory-names` before
+the command separator. Unlike the default full-path collision policy,
+this also rejects differently spelled parent directories that are
+canonically caseless equivalents, such as `Art/cover.txt` and
+`art/logo.txt`. An actual Linux run with those two declared artifacts
+succeeded under the default policy and produced two distinct directories.
+The optional check now rejects that contract before creating the stage
+or starting the producer; two files under the exact same `Art` spelling
+still pass. This is a conservative naming policy, not a Windows/macOS
+filesystem emulator, and does not check extra undeclared files.
+For existing delivery manifests, [PackReceipt's portability review](https://github.com/aevumworks/packreceipt#optional-review-cross-platform-name-aliases-before-delivery)
+can check the actual file and directory prefixes after production.
+
 The JSON receipt is on stdout and producer output goes to stderr. Exit **0** requires both a zero producer exit and all declared checks passing; **1** means the producer or a declared check failed; **2** means invocation or preflight failed. Retry candidates identify inadequate declared artifacts, not a guarantee that rerunning those IDs is sufficient (for example, the producer may fail after writing all files). BatchReceipt does not automatically retry or publish anything.
 
 The stage directory must be new. Identical bytes on successive successful runs are valid; a previous run's output cannot satisfy checks in a reused stage. BatchReceipt does not sandbox the producer; use only commands you trust. It does not judge transcript accuracy, infer provenance from a filename, or prove that JSON identifiers weren't fabricated by the producer.

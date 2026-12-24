@@ -28,12 +28,15 @@ class BatchTests(unittest.TestCase):
         self.stage = self.root / "本轮 output"
         self.contract = self.root / "contract.json"
 
-    def call(self, mode="good", spec=None, command=None, present=True):
+    def call(self, mode="good", spec=None, command=None, present=True, strict=False):
         self.contract.write_text(json.dumps(
             {"version": 1, "inputs": inputs() if spec is None else spec}
         ), encoding="utf-8")
         args = [sys.executable, str(PROGRAM), "--contract", str(self.contract),
-                "--stage", str(self.stage), "--"]
+                "--stage", str(self.stage)]
+        if strict:
+            args.append("--strict-directory-names")
+        args.append("--")
         if command is None:
             command = [sys.executable, str(PRODUCER)]
             if present:
@@ -105,6 +108,35 @@ class BatchTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertIn("collision", result["preflight_error"])
                 self.assertFalse(self.stage.exists())
+
+    def test_strict_directory_alias_refuses_before_spawn(self):
+        for index, names in enumerate((
+            ("Art/cover.txt", "art/logo.txt"),
+            ("Café/a.txt", "Cafe\u0301/b.txt"),
+            ("shared/A/a.txt", "shared/a/b.txt"),
+        )):
+            with self.subTest(names=names):
+                self.stage = self.root / f"strict {index}"
+                spec = [{"id": str(i), "artifacts": [{"path": name}]}
+                        for i, name in enumerate(names)]
+                self.contract.write_text(json.dumps({"version": 1, "inputs": spec}), encoding="utf-8")
+                # The default contract behavior remains unchanged.
+                self.assertEqual(load_contract(self.contract), spec)
+                code, receipt = self.call(spec=spec, strict=True)
+                self.assertEqual(code, 2)
+                self.assertIn("directory name collision", receipt["preflight_error"])
+                self.assertFalse(self.stage.exists())
+
+    def test_strict_shared_spelling_allowed(self):
+        spec = [{"id": "a", "artifacts": [{"path": "Art/cover.txt"}]},
+                {"id": "b", "artifacts": [{"path": "Art/logo.txt"}]}]
+        program = ("from pathlib import Path; import sys; p=Path(sys.argv[1])/'Art'; "
+                   "p.mkdir(); (p/'cover.txt').write_text('cover'); (p/'logo.txt').write_text('logo')")
+        code, receipt = self.call(spec=spec, strict=True,
+                                  command=[sys.executable, "-c", program, "{out}"])
+        self.assertEqual(code, 0)
+        self.assertTrue(receipt["ok"])
+        self.assertEqual(sorted(x.name for x in (self.stage/"Art").iterdir()), ["cover.txt","logo.txt"])
 
     def test_canonical_decomposition_pairs_have_equal_keys(self):
         # This checks the Unicode policy, not a particular filesystem.
