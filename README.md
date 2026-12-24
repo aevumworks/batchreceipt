@@ -22,6 +22,20 @@ python3 batchreceipt.py --contract example.json --stage demo-out -- python3 fixt
 
 This reports `a` delivered, `b.json` missing, and `retry_candidates: ["b"]`. BatchReceipt exits 1 even though the producer exits 0. Inspection is non-destructive: the successful artifact stays in `demo-out`. Use a **new** directory name for every run.
 
+### Install the command from a source checkout (optional)
+
+```sh
+python -m pip install .
+batchreceipt --help
+```
+
+The development package installs one core module and a console command;
+there are no runtime dependencies. Examples and fixtures remain in the
+repository. The script-based invocation above still works without installing
+anything. This source package is a development snapshot, not a new GitHub
+release or PyPI publication. CI exercises the installed console command
+from an unrelated temporary directory.
+
 ## Point it at your CLI
 
 Supply explicit output paths (relative to the new stage) and replace your tool's output directory with `{out}`. Commands run as explicit argument vectors, not through an implicit shell. For example, an existing Whisper batch may be run using its ordinary `--output_dir "{out}"` argument. The contract must name the actual paths the tool would use: BatchReceipt does not guess the tool's naming scheme. This is especially useful for batches assembled dynamically by a script.
