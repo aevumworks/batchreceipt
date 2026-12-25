@@ -83,6 +83,7 @@ Bash-specific; other shells need their own status handling.
 | Are identifiers still literal text after CSV to XLSX? | [CSV–XLSX ID receipt](CSV-XLSX-ID-RECEIPT.md) | openpyxl |
 | Did Excel export the intended worksheet revision and row-value associations? | [Worksheet selection and handoff](XLSX-SHEET-SELECTION-REPLAY.md) | pandas, openpyxl, XlsxWriter for replay |
 | Did stored spreadsheet text survive Markdown export? | [XLSX text receipt](XLSX-TEXT-RECEIPT.md) | openpyxl, see guide |
+| Did stored spreadsheet error cells become blanks during export? | [XLSX error receipt](XLSX-ERROR-RECEIPT.md) | openpyxl |
 | Do selected stored SUM formula caches equal their independent expected values? | [Formula receipt](formula_receipt.py) | openpyxl |
 | Did selected calendar dates survive a change of XLSX date system? | [Stored XLSX date receipt](XLSX-DATE-VALUE-RECEIPT.md) | openpyxl |
 | Did declared formulas retain expected stored integer results? | [Formula cache receipt](XLSX-FORMULA-CACHE-RECEIPT.md) | openpyxl |
