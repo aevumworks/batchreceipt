@@ -26,7 +26,30 @@ def load(path):
     return value
 
 
-def validate(schema, artifact):
+FORMAT_NAMES = frozenset({"date", "date-time", "time", "uuid", "ipv4", "ipv6"})
+SCHEMA_MAPS = ("properties", "patternProperties", "dependentSchemas")
+SCHEMA_LISTS = ("allOf", "anyOf", "oneOf", "prefixItems")
+SCHEMA_SINGLE = ("additionalProperties", "unevaluatedProperties", "propertyNames",
+                 "items", "contains", "unevaluatedItems", "not", "if", "then", "else")
+
+
+def validation_schemas(schema):
+    """Traverse Draft 2020-12 validation positions, not annotation values."""
+    if not isinstance(schema, dict):
+        return
+    yield schema
+    for name in SCHEMA_MAPS:
+        for child in schema.get(name, {}).values():
+            yield from validation_schemas(child)
+    for name in SCHEMA_LISTS:
+        for child in schema.get(name, []):
+            yield from validation_schemas(child)
+    for name in SCHEMA_SINGLE:
+        if name in schema:
+            yield from validation_schemas(schema[name])
+
+
+def validate(schema, artifact, *, assert_formats=False):
     from jsonschema import Draft202012Validator
     from referencing import Registry
     if not isinstance(schema, dict) or schema.get('$schema','https://json-schema.org/draft/2020-12/schema') != 'https://json-schema.org/draft/2020-12/schema':
@@ -35,7 +58,17 @@ def validate(schema, artifact):
            for v in walk(schema)):
         raise ValueError('references not supported by this offline example')
     Draft202012Validator.check_schema(schema)
-    validator=Draft202012Validator(schema,registry=Registry())
+    checker = None
+    if assert_formats:
+        nodes = list(validation_schemas(schema))
+        if any(node.get("$schema", "https://json-schema.org/draft/2020-12/schema") !=
+               "https://json-schema.org/draft/2020-12/schema" for node in nodes):
+            raise ValueError("mixed dialect not supported")
+        required = {node["format"] for node in nodes if "format" in node}
+        checker = Draft202012Validator.FORMAT_CHECKER
+        if not required <= FORMAT_NAMES or not required <= checker.checkers.keys():
+            raise ValueError("unsupported or unavailable format assertion")
+    validator=Draft202012Validator(schema,registry=Registry(),format_checker=checker)
     error=next(validator.iter_errors(artifact),None)
     return {'valid':error is None,'failing_keyword': None if error is None else error.validator}
 
@@ -43,13 +76,14 @@ def validate(schema, artifact):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('schema',type=Path);p.add_argument('artifact',type=Path)
+    p.add_argument('--assert-formats',action='store_true',help='require supported installed format checkers')
     a=p.parse_args()
     try:
         from jsonschema.exceptions import SchemaError
     except ImportError:
         p.error('optional jsonschema dependency required')
     try:
-        result=validate(load(a.schema),load(a.artifact))
+        result=validate(load(a.schema),load(a.artifact),assert_formats=a.assert_formats)
         print(json.dumps(result))
     except (OSError,ValueError,TypeError,SchemaError,RecursionError) as exc:
         p.error(f'cannot validate: {type(exc).__name__}')

@@ -31,3 +31,40 @@ class SchemaReceiptTests(unittest.TestCase):
             self.assertEqual(check.returncode,1,check.stderr)
             self.assertEqual(json.loads(check.stdout),{'valid':False,'failing_keyword':'type'})
             self.assertEqual(artifact.read_bytes(),old)
+
+    def test_explicit_format_assertion_and_unavailable_checker(self):
+        from unittest.mock import patch
+        from jsonschema import Draft202012Validator
+        schema = {"type": "object", "properties": {
+            "date": {"type": "string", "format": "date"},
+            "format": {"type": "string"}},
+            "examples": [{"format": "example-only"}]}
+        self.assertTrue(validate(schema, {"date": "2026-02-30"})["valid"])
+        self.assertEqual(validate(schema, {"date": "2026-02-30"}, assert_formats=True),
+                         {"valid": False, "failing_keyword": "format"})
+        self.assertTrue(validate(schema, {"date": "2026-02-28", "format": "x"},
+                                 assert_formats=True)["valid"])
+        unknown = {"allOf": [{"format": "not-a-supported-format"}]}
+        self.assertTrue(validate(unknown, "x")["valid"])
+        with self.assertRaises(ValueError):
+            validate(unknown, "x", assert_formats=True)
+        checker = Draft202012Validator.FORMAT_CHECKER
+        with patch.dict(checker.checkers, {}, clear=True):
+            with self.assertRaises(ValueError):
+                validate(schema, {"date": "2026-02-28"}, assert_formats=True)
+
+    def test_format_cli_exit(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            schema, artifact = Path(temp)/"schema.json", Path(temp)/"artifact.json"
+            artifact.write_text('"2026-02-30"', encoding="utf-8")
+            schema.write_text('{"type":"string","format":"date"}', encoding="utf-8")
+            def call(*flags):
+                return subprocess.run([sys.executable, "-m", "examples.json_schema_receipt",
+                                       str(schema), str(artifact), *flags],
+                                      cwd=root, capture_output=True, text=True)
+            self.assertEqual(call().returncode, 0)
+            self.assertEqual(call("--assert-formats").returncode, 1)
+            schema.write_text('{"format":"unknown"}', encoding="utf-8")
+            self.assertEqual(call("--assert-formats").returncode, 2)
+            self.assertEqual(artifact.read_text(encoding="utf-8"), '"2026-02-30"')
