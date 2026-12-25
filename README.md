@@ -36,6 +36,36 @@ anything. This source package is a development snapshot, not a new GitHub
 release or PyPI publication. CI exercises the installed console command
 from an unrelated temporary directory.
 
+### Start with a spreadsheet instead of hand-written JSON
+
+In the current source development package, the installed companion
+command can compile an explicit UTF-8 CSV (an optional BOM is accepted).
+Create a table with exactly these three columns:
+
+```csv
+input_id,path,kind
+001,reports/001.json,json
+002,reports/002.json,json
+001,reports/001.txt,nonempty
+```
+
+```sh
+batchreceipt-contract plan.csv --out contract.json
+```
+
+This preserves textual IDs such as `001` and groups repeated IDs into one
+input with several declared artifacts. All existing preflight validation
+runs before the new JSON is created, including portable relative path and
+output collisions. Add `--strict-directory-names` for the optional
+directory policy. Existing contract files are never overwritten. Choose
+the actual intended output paths yourself; this command does not inspect
+your producer, rename files, or infer identity from output names. Export
+IDs as literal text in the spreadsheet: the compiler cannot recover
+leading zeros already lost by another application. This simple table
+does not specify optional JSON identity keys or CSV/JSONL row counts;
+add them to the generated JSON if needed. Then run the regular command
+with the new contract as described below.
+
 ## Point it at your CLI
 
 Supply explicit output paths (relative to the new stage) and replace your tool's output directory with `{out}`. Commands run as explicit argument vectors, not through an implicit shell. For example, an existing Whisper batch may be run using its ordinary `--output_dir "{out}"` argument. The contract must name the actual paths the tool would use: BatchReceipt does not guess the tool's naming scheme. This is especially useful for batches assembled dynamically by a script.

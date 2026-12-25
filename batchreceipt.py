@@ -57,7 +57,10 @@ def portable_name_key(part):
 
 
 def load_contract(path, *, strict_directory_names=False):
-    data = read_json(path)
+    return validate_contract(read_json(path), strict_directory_names=strict_directory_names)
+
+
+def validate_contract(data, *, strict_directory_names=False):
     if (not isinstance(data, dict) or set(data) != {"version", "inputs"}
             or type(data["version"]) is not int or data["version"] != 1
             or not isinstance(data["inputs"], list) or not data["inputs"]):
@@ -110,6 +113,46 @@ def load_contract(path, *, strict_directory_names=False):
             if parts[:length] in targets:
                 raise ContractError(f"file/directory collision: {'/'.join(parts)!r}")
     return data["inputs"]
+
+
+def contract_from_csv(path, *, strict_directory_names=False):
+    """Compile explicit spreadsheet-exported rows, without guessing artifact names."""
+    by_id = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream, strict=True)
+        if next(reader, None) != ["input_id", "path", "kind"]:
+            raise ContractError("expected CSV header input_id,path,kind")
+        for row in reader:
+            if len(row) != 3:
+                raise ContractError(f"expected three fields at CSV line {reader.line_num}")
+            ident, target, kind = row
+            item = by_id.setdefault(ident, {"id": ident, "artifacts": []})
+            item["artifacts"].append({"path": target, "kind": kind})
+    data = {"version": 1, "inputs": list(by_id.values())}
+    validate_contract(data, strict_directory_names=strict_directory_names)
+    return data
+
+
+def contract_main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Compile a validated BatchReceipt contract from an explicit CSV table.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("table", type=Path)
+    parser.add_argument("--out", required=True, type=Path,
+                        help="new JSON contract file (never overwrites)")
+    parser.add_argument("--strict-directory-names", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        data = contract_from_csv(args.table,
+                                 strict_directory_names=args.strict_directory_names)
+        payload = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        with args.out.open("xb") as stream:
+            stream.write(payload)
+    except (OSError, ValueError, csv.Error) as exc:
+        parser.error(str(exc))
+    print(f"Validated {len(data['inputs'])} input IDs.")
+    return 0
 
 
 def inspect_csv(path, art):

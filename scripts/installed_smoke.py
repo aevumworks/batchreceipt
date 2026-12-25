@@ -17,18 +17,33 @@ def main():
         work = Path(tmp)
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
-        result = subprocess.run(
-            [command, "--contract", "example.json", "--stage", "out", "--",
-             sys.executable, "fixture.py", "{out}", "partial"],
-            cwd=work, capture_output=True, text=True,
+        compiler = shutil.which("batchreceipt-contract")
+        if not compiler:
+            raise RuntimeError("installed contract compiler missing")
+        (work / "plan.csv").write_text(
+            "input_id,path,kind\na,a.json,json\nb,b.json,json\n", encoding="utf-8"
         )
-        receipt = json.loads(result.stdout)
-        if (result.returncode != 1 or receipt["producer_exit"] != 0
-                or receipt["retry_candidates"] != ["b"]
-                or not (work / "out/a.json").is_file()
-                or (work / "out/b.json").exists()):
-            raise RuntimeError(f"unexpected installed CLI result: {result.returncode}, {receipt}")
-        print("Installed CLI: partial delivery detected with producer exit 0 and correct retry ID.")
+        subprocess.run([compiler, "plan.csv", "--out", "compiled.json"],
+                       cwd=work, capture_output=True, text=True, check=True)
+        compiled = json.loads((work / "compiled.json").read_text(encoding="utf-8"))
+        if [item["id"] for item in compiled["inputs"]] != ["a", "b"]:
+            raise RuntimeError("compiled input IDs differ")
+        for contract, stage, checked in (("example.json", "out", True),
+                                         ("compiled.json", "csv-out", False)):
+            result = subprocess.run(
+                [command, "--contract", contract, "--stage", stage, "--",
+                 sys.executable, "fixture.py", "{out}", "partial"],
+                cwd=work, capture_output=True, text=True,
+            )
+            receipt = json.loads(result.stdout)
+            if (result.returncode != 1 or receipt["producer_exit"] != 0
+                    or receipt["retry_candidates"] != ["b"]
+                    or not (work / stage / "a.json").is_file()
+                    or (work / stage / "b.json").exists()
+                    or receipt["inputs"][0]["artifacts"][0]["identity_checked"] != checked):
+                raise RuntimeError(f"unexpected installed CLI result: {result.returncode}, {receipt}")
+        print("Installed CLI: original and CSV-compiled contracts detect partial delivery.")
+
 
 
 if __name__ == "__main__":
