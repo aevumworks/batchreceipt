@@ -146,3 +146,24 @@ The replay creates and removes its own temporary synthetic PDFs,
 returns no page contents, and does not modify input documents or
 pypdf. A future corrected release may report a different addition
 result. The explicit-merge receipt is required to pass.
+
+## Verify a selection from one reference PDF
+
+When the approved delivery is a specific ordered selection, compare
+directly with the original reference document rather than manufacturing
+an expected subset with the same potentially faulty writer:
+
+    python examples/pdf_merge_receipt.py delivered.pdf original.pdf --reference-pages 10,1,10
+
+Use one-based **physical page positions** (not PDF navigation labels),
+comma-separated without spaces. Repeats and order are preserved exactly.
+The option requires exactly one reference document and respects the
+existing 200-page budget on the source and candidate, even when the
+selected subset is smaller. The report records the approved positions.
+By default only rendered samples are compared; use the existing
+label option only when the original navigation labels must be preserved.
+
+The actual integration test creates ten fictional pages, with a
+candidate containing positions 10, 1, 10; the receipt passes. A
+same-count reorder (1, 10, 10) and a shorter selection both fail; invalid
+positions and multiple reference PDFs exit 2. No source file is changed.

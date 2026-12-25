@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 MAX_PAGES = 200
@@ -38,6 +39,18 @@ def read_pages(paths, *, include_labels=False):
     return result
 
 
+
+def select_pages(pages, selection):
+    """Select explicitly ordered one-based positions, preserving duplicates."""
+    if len(selection) > 4 * MAX_PAGES or not re.fullmatch(
+            r"[1-9][0-9]{0,2}(?:,[1-9][0-9]{0,2})*", selection):
+        raise ValueError("expected comma-separated positive page positions")
+    positions = [int(p) for p in selection.split(",")]
+    if len(positions) > MAX_PAGES or any(p > len(pages) for p in positions):
+        raise ValueError("reference selection outside page count or budget")
+    return [pages[p-1] for p in positions], positions
+
+
 def compare(expected, actual):
     if not expected or not actual:
         raise ValueError("nonempty expected and actual page sequences required")
@@ -63,16 +76,24 @@ def main():
     p.add_argument("reference",type=Path,nargs="+",help="independently approved input PDFs in expected order")
     p.add_argument("--require-page-labels", action="store_true",
                    help="also compare PDFium-reported page labels (not printed page numbers)")
+    p.add_argument("--reference-pages", help="explicit one-based page order for one reference PDF, e.g. 10,1,10")
     args=p.parse_args()
+    if args.reference_pages is not None and len(args.reference) != 1:
+        p.error("--reference-pages requires exactly one reference PDF")
     try:
         import pypdfium2 as pdfium
         expected = read_pages(args.reference, include_labels=args.require_page_labels)
+        positions = None
+        if args.reference_pages is not None:
+            expected, positions = select_pages(expected, args.reference_pages)
         actual = read_pages([args.candidate], include_labels=args.require_page_labels)
         result = (compare_with_labels if args.require_page_labels else compare)(expected, actual)
     except ImportError:
         p.error("optional PDFium/Pillow dependencies unavailable")
     except (OSError,ValueError,pdfium.PdfiumError) as e:
         p.error(str(e))
+    if positions is not None:
+        result["reference_page_positions"] = positions
     print(json.dumps(result,indent=2))
     return int(not result["matched"])
 

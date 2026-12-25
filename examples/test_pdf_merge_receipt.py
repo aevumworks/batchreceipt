@@ -7,10 +7,16 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from pdf_merge_receipt import compare, compare_with_labels
+from pdf_merge_receipt import compare, compare_with_labels, select_pages
 
 
 class PDFSequenceTests(unittest.TestCase):
+    def test_reference_selection_is_ordered_and_strict(self):
+        self.assertEqual(select_pages(["a","b","c"], "3,1,3"), (["c","a","c"], [3,1,3]))
+        for invalid in ("", "0", "-1", "01", "1:2", "1, 2", "4", "1,", "１", ",".join(["1"]*201)):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                select_pages(["a","b","c"], invalid)
+
     def test_position_and_count_are_distinct(self):
         a,b,c=[((10,10),x) for x in ("a","b","c")]
         self.assertTrue(compare([a,b,c],[a,b,c])["matched"])
@@ -112,3 +118,35 @@ class ActualMergeTests(unittest.TestCase):
                 report = json.loads(proc.stdout)
                 self.assertEqual(report["different_rendered_positions"], [])
                 self.assertEqual(report.get("different_page_label_positions"), changed)
+
+    @unittest.skipUnless(importlib.util.find_spec("pypdf"), "optional pypdf fixture dependency unavailable")
+    def test_explicit_subset_cli(self):
+        from reportlab.pdfgen.canvas import Canvas
+        from pypdf import PdfReader, PdfWriter
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.pdf"
+            c = Canvas(str(source), pagesize=(144,144), invariant=True)
+            for i in range(10):
+                c.drawString(12,100,f"Fictional page {i+1}")
+                c.showPage()
+            c.save()
+            raw = source.read_bytes()
+            reader = PdfReader(source)
+            for selection, status, changed in (([9,0,9],0,[]),([0,9,9],1,[1,2]),([9,0],1,[])):
+                candidate = root / "candidate.pdf"
+                writer = PdfWriter()
+                writer.append(reader, pages=selection)
+                writer.write(candidate)
+                cmd = [sys.executable,str(Path(__file__).with_name("pdf_merge_receipt.py")),
+                       str(candidate),str(source),"--reference-pages","10,1,10"]
+                proc = subprocess.run(cmd,capture_output=True,text=True)
+                self.assertEqual(proc.returncode,status,proc.stderr)
+                report = json.loads(proc.stdout)
+                self.assertEqual(report["reference_page_positions"],[10,1,10])
+                self.assertEqual(report["different_rendered_positions"],changed)
+                self.assertEqual(report["missing_tail_positions"],[3] if len(selection)==2 else [])
+            self.assertEqual(subprocess.run(cmd[:-1]+["11"],capture_output=True).returncode,2)
+            self.assertEqual(subprocess.run(cmd[:3]+[str(source),str(source)]+cmd[-2:],
+                                            capture_output=True).returncode,2)
+            self.assertEqual(source.read_bytes(),raw)
