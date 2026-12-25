@@ -644,3 +644,22 @@ business meaning. The new kind is available in source, not claimed
 to be in a previously published release.
 
 For richer table schemas and validation reports, use [Frictionless](https://framework.frictionlessdata.io/docs/guides/validating-data.html). Great Expectations also provides [exact row counts](https://docs.greatexpectations.io/docs/reference/learn/data_quality_use_cases/volume/) and [ordered column checks](https://docs.greatexpectations.io/docs/reference/learn/data_quality_use_cases/schema/). BatchReceipt's CSV policy is deliberately limited: its purpose is to associate a small structural check with each input's declared output and retry candidate, without replacing an existing CLI or data-validation framework.
+
+
+### Release membership control
+
+The portable builder explicitly includes only `batchreceipt.py`,
+`LICENSE` and its generated entrypoint; setuptools likewise declares
+the single runtime module. In an independent Linux source build at
+`1fd431550c25bff776af34d546ae011ef2bb4105`, ordinary extra files
+(a benign generated example marker and an untracked module) changed
+neither zipapp nor wheel bytes between two copies, with matching
+`SOURCE_DATE_EPOCH` for the wheels. The actual zipapp matched the
+downloaded public beta.2 artifact byte-for-byte (16,980 bytes, published
+SHA-256 `562cdc809b301d18117318ab93852fb2e5dc09f52203477103790c5a297d3971`).
+The two newly built wheels matched each other, not the older published
+wheel. Archive inventories confirmed 3 and 7 files respectively,
+with neither control marker; isolated portable and installed wheel
+demos passed. These are exact membership and first-run observations,
+not a universal guarantee of safe contents. The public beta.2
+release has not been changed.

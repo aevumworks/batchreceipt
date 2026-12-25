@@ -23,6 +23,11 @@ class ZipappTests(unittest.TestCase):
             for name in ("batchreceipt.py", "LICENSE"):
                 shutil.copyfile(SOURCE / name, copy / name)
                 os.utime(copy / name, (100, 100))
+            # Only authored benign data: packaging must not discover unrelated
+            # generated examples or untracked modules in the working directory.
+            (copy/"examples"/"local-output").mkdir(parents=True)
+            (copy/"examples"/"local-output"/"marker.txt").write_text("synthetic local-only")
+            (copy/"local_marker.py").write_text("# synthetic untracked module")
             payload = build(SOURCE)
             self.assertEqual(payload, build(copy))
             work = root / "独立 测试"
