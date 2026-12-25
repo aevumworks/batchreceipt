@@ -1,0 +1,73 @@
+"""Check declared ordinary formulas and their stored integer cache values."""
+import argparse
+import json
+import math
+from pathlib import Path
+import re
+from zipfile import BadZipFile
+
+
+def review(path, expected):
+    from openpyxl import load_workbook
+    if not path.is_file() or path.suffix.lower() != ".xlsx":
+        raise ValueError("expected existing XLSX file")
+    from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
+    if not isinstance(expected, list) or not 1 <= len(expected) <= 128:
+        raise ValueError("expected 1–128 cell contracts")
+    seen = set()
+    for row in expected:
+        if not isinstance(row, dict):
+            raise ValueError("expected cell contract")
+        sheet, cell, formula, value = (row.get(k) for k in ("sheet","cell","formula","value"))
+        if (not isinstance(sheet, str) or not sheet or not isinstance(cell, str) or
+                not re.fullmatch(r"[A-Z]{1,3}[1-9][0-9]{0,5}",cell) or
+                not isinstance(formula, str) or not formula.startswith("=") or
+                type(value) is not int or abs(value) > 2**53-1):
+            raise ValueError("invalid cell, ordinary formula, or safe integer contract")
+        col, r = coordinate_from_string(cell)
+        if r > 10000 or column_index_from_string(col) > 16384 or (sheet,cell) in seen:
+            raise ValueError("duplicate or out-of-budget cell")
+        seen.add((sheet,cell))
+    formulas = load_workbook(path, read_only=True, data_only=False, keep_links=False)
+    try:
+        cached = load_workbook(path, read_only=True, data_only=True, keep_links=False)
+        try:
+            rows = []
+            for row in expected:
+                sheet, cell = row["sheet"],row["cell"]
+                if sheet not in formulas.sheetnames or sheet not in cached.sheetnames:
+                    formula_status, cache_status = "missing_sheet","missing_sheet"
+                else:
+                    f, v = formulas[sheet][cell], cached[sheet][cell]
+                    formula_status = "matched" if f.data_type == "f" and f.value == row["formula"] else "different"
+                    if v.value is None:
+                        cache_status = "missing"
+                    elif type(v.value) not in (int,float) or (type(v.value) is float and not math.isfinite(v.value)):
+                        cache_status = "unsupported_type"
+                    else:
+                        cache_status = "matched" if v.value == row["value"] else "different"
+                rows.append({"sheet":sheet,"cell":cell,"formula":formula_status,"cache":cache_status})
+        finally:
+            cached.close()
+    finally:
+        formulas.close()
+    return {"cells":rows,"matched":all(r["formula"]==r["cache"]=="matched" for r in rows)}
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("workbook", type=Path)
+    p.add_argument("expected", type=Path, help="JSON array of independent expected cell contracts")
+    a = p.parse_args()
+    try:
+        if a.expected.stat().st_size > 1024*1024:
+            raise ValueError("contract exceeds 1 MiB")
+        result = review(a.workbook, json.loads(a.expected.read_text(encoding="utf-8")))
+    except (OSError, ValueError, ImportError, KeyError, TypeError, BadZipFile, SyntaxError):
+        p.error("could not review workbook or cell contracts")
+    print(json.dumps(result, ensure_ascii=True,indent=2))
+    return int(not result["matched"])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
