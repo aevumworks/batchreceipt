@@ -81,3 +81,47 @@ d=Path(sys.argv[1])
         self.assertEqual([json.loads(line) for line in data.decode("utf-8").split("\n") if line],rows)
         self.assertEqual(len(data.decode("utf-8").splitlines()),6)
         self.check(data,"ok",{**self.art,"expected_rows":3})
+
+    @unittest.skipUnless(shutil.which("jq"), "jq not installed")
+    def test_generic_json_stream_success_is_not_jsonl_delivery(self):
+        rows = [{"id": "a", "note": "x\u0085y\u2028z\u2029w"},
+                {"id": "b", "note": "普通"}]
+        a, b = [json.dumps(row, ensure_ascii=False).encode("utf-8") for row in rows]
+        cases = {
+            "lf": a+b"\n"+b+b"\n",
+            "crlf": a+b"\r\n"+b+b"\r\n",
+            "no_final_lf": a+b"\n"+b,
+            "blank": a+b"\n\n"+b+b"\n",
+            "same_line": a+b" "+b+b"\n",
+            "cr_only": a+b"\r"+b+b"\r",
+        }
+        for content in cases.values():
+            proc = subprocess.run(["jq", "-c", "."], input=content,
+                                  capture_output=True, timeout=10)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual([json.loads(line) for line in proc.stdout.split(b"\n")[:-1]], rows)
+
+        contract = self.root / "framing.json"
+        contract.write_text(json.dumps({
+            "version": 1, "inputs": [{"id": key, "artifacts": [
+                {"path": key+".jsonl", "kind": "jsonl", "expected_rows": 2}
+            ]} for key in cases]}), encoding="utf-8")
+        producer = self.root / "framing_producer.py"
+        producer.write_text(
+            "from pathlib import Path\nimport sys\n"
+            "root = Path(sys.argv[1])\n"
+            "for key, content in " + repr(cases) + ".items():\n"
+            "    (root / (key + '.jsonl')).write_bytes(content)\n", encoding="utf-8")
+        stage = self.root / "stage"
+        proc = subprocess.run([
+            sys.executable, str(Path(__file__).with_name("batchreceipt.py")),
+            "--contract", str(contract), "--stage", str(stage), "--",
+            sys.executable, str(producer), "{out}"
+        ], capture_output=True, text=True, timeout=20)
+        self.assertEqual(proc.returncode, 1, proc.stderr)
+        report = json.loads(proc.stdout)
+        self.assertEqual(report["producer_exit"], 0)
+        self.assertEqual(report["retry_candidates"], ["blank", "same_line", "cr_only"])
+        self.assertEqual([row["artifacts"][0]["status"] for row in report["inputs"]],
+                         ["ok"]*3+["invalid_jsonl"]*3)
+        self.assertEqual({key: (stage/(key+".jsonl")).read_bytes() for key in cases}, cases)

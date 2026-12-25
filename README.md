@@ -229,6 +229,29 @@ containing U+0085, U+2028 and U+2029 in string fields were exported with
 three intact records, rejects malformed or incomplete JSON, and reports
 `wrong_row_count` when the valid record count differs from the contract.
 
+A generic JSON stream parser also has a different contract. The
+[jq 1.7 manual](https://jqlang.org/manual/v1.7/#invoking-jq) describes
+whitespace-separated input values; [JSON Lines](https://jsonlines.org/)
+requires LF framing. A separate actual jq 1.7 replay supplied the same
+two fictional objects under six physical layouts (each string preserves
+the embedded Unicode separators above):
+
+| Delivered layout | jq exit / parsed values | BatchReceipt structure check |
+| --- | --- | --- |
+| LF | 0 / 2 | accepted |
+| CRLF | 0 / 2 | accepted |
+| No final LF | 0 / 2 | accepted |
+| A blank record between values | 0 / 2 | rejected |
+| Two values on one physical line | 0 / 2 | rejected |
+| Bare CR separators | 0 / 2 | rejected |
+
+A synthetic producer writes all six files and exits 0. Actual
+BatchReceipt returns exit 1 and identifies just the three invalid
+layouts as retry candidates; all files remain byte-identical to
+the producer's outputs. This is not a jq defect, nor an identity test:
+its successful parse answers a different question. Reproduce with
+`python -m unittest test_jsonl_artifact -v` (jq optional).
+
 An entire JSON Lines file is not necessarily one JSON document. Use
 `kind=json` for single-document exports and `kind=jsonl` for record
 streams. The checker does not infer which records should exist and
