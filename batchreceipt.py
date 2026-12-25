@@ -314,6 +314,8 @@ for ident in ("a", "b"):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
+    if args and args[0] == "--compile-contract":
+        return contract_main(args[1:])
     if args == ["--demo"]:
         try:
             result = demo()
@@ -324,7 +326,7 @@ def main(argv=None):
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo by itself to run three synthetic cases without input files.",
+        epilog="Try --demo by itself, or --compile-contract TABLE --out CONTRACT to compile a CSV.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--stage", required=True, type=Path,

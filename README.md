@@ -36,6 +36,25 @@ anything. This source package is a development snapshot, not a new GitHub
 release or PyPI publication. CI exercises the installed console command
 from an unrelated temporary directory.
 
+### Portable, dependency-free zip application
+
+From the source checkout, build a standalone file using Python only:
+
+```sh
+python scripts/build_zipapp.py --out batchreceipt.pyz
+python batchreceipt.pyz --demo
+```
+
+You can move the built file to a different directory and run it with
+Python 3.10+, without reinstalling the package or copying fixtures.
+Use `python batchreceipt.pyz --compile-contract plan.csv --out contract.json`
+for the CSV compiler, and the same normal acceptance arguments.
+The builder includes the MIT license, selects only the two code files,
+uses fixed ZIP member metadata and does not overwrite existing output.
+Two source copies with identical bytes and different mtimes build an
+identical application on the tested runtime. This is a current-source
+development build, not a newly published release artifact.
+
 ### Try the installed command without a repository checkout
 
 After installing the source development package, run:
