@@ -58,6 +58,51 @@ under `pipefail`, despite a successful producer. Do not treat an
 unwritten or partial report as acceptance. These shell examples are
 Bash-specific; other shells need their own status handling.
 
+## Preserve the acceptance exit in PowerShell scripts
+
+A PowerShell script can finish successfully as a process even after a
+native command returned nonzero. This is distinct from Bash's pipeline
+status behavior above. Run the [optional PowerShell smoke script](save_receipt.ps1)
+with PowerShell 7.4+, a trusted Python executable and the downloaded
+beta.2 portable app. Choose fresh stage/report paths:
+
+```powershell
+pwsh -NoProfile -File ./examples/save_receipt.ps1 -Python python -App ./batchreceipt-0.1.0-beta.2.pyz -Stage ./demo-out -Report ./receipt.json -Mode partial
+```
+
+This intentionally exits 1. The script uses `Tee-Object` to show and save
+the receipt, explicitly saves the native program's `$LASTEXITCODE`
+immediately, and exits with that value. It also stops on receipt-file
+writing errors; a successful producer is not proof the receipt was saved.
+The script is for the existing synthetic fixture and refuses a previously
+existing report path. It does not claim atomic output or a new production
+runner.
+
+Observed with an independently downloaded, checksum-verified beta.2 .pyz
+and PowerShell 7.5.4 **on Linux**. The implicit variant logged the status
+then finished without an explicit exit; the other variants explicitly
+returned the saved native exit.
+
+| Fixture | BatchReceipt native exit | Implicit script process exit | Explicit Tee | Explicit redirection |
+| --- | ---: | ---: | ---: | ---: |
+| Missing output | 1 | 0 | 1 | 1 |
+| Complete | 0 | 0 | 0 | 0 |
+| All outputs, producer failed | 1 | 0 | 1 | 1 |
+
+The actual smoke script also rejected a nonexistent receipt parent
+directory with a nonzero exit; all three successful writes matched their
+stdout JSON. See Microsoft's
+[automatic variables documentation](https://learn.microsoft.com/powershell/module/microsoft.powershell.core/about/about_automatic_variables)
+for the distinction between `$?` and `$LASTEXITCODE`.
+This is not a PowerShell defect. A process-status-sensitive caller must
+propagate the intended status. No Windows host run is asserted from the
+Linux result; the optional integration test runs on hosts with compatible
+PowerShell available, including a fresh portable build.
+
+```sh
+python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
+```
+
 ## Choose your task
 
 | You need to know… | Start here | Optional dependencies |
