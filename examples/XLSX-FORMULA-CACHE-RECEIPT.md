@@ -47,3 +47,23 @@ does not establish that the stored value was calculated correctly
 or independently approved. Exit 0 matches, 1 differs, 2 is unavailable.
 
     python -m unittest discover -s examples -p test_xlsx_formula_cache_receipt.py -v
+
+## Include explicitly declared literal input cells
+
+A formula and its approved cached result could both remain unchanged
+even when an input cell was altered. To bind the scope to selected
+numeric inputs as well, declare them explicitly:
+
+    [{"kind":"literal","sheet":"Data","cell":"A1","value":2},
+     {"kind":"literal","sheet":"Data","cell":"A2","value":3},
+     {"sheet":"Data","cell":"B1","formula":"=SUM(A1:A2)","value":5}]
+
+The new literal contract requires an actual stored numeric integer
+value, not a formula with the same cached result. Existing formula-only
+contracts are unchanged. The actual XlsxWriter replay also built a
+candidate with A1=20 but B1 still holding the old cache 5, and another
+candidate with A1 stored as a formula whose cached result was 2.
+Both pass a B1-only check; both are rejected when literal A1 and A2
+are explicitly required. The correct three-cell control passes.
+This does not infer a formula's dependencies, evaluate the workbook,
+or establish that the declared inputs are a complete calculation scope.

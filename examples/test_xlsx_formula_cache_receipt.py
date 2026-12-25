@@ -48,3 +48,33 @@ class FormulaCacheTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(),before)
             with self.assertRaises(ValueError): review(root/"correct.xlsx",expected*2)
             with self.assertRaises(ValueError): review(root/"correct.xlsx",[{**expected[0],"value":True}])
+
+    def test_declared_literal_inputs_reject_stale_formula_cache(self):
+        import xlsxwriter
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for name,input_value in (("correct",2),("stale_input",20),("formula_input",None)):
+                with xlsxwriter.Workbook(root/f"{name}.xlsx") as w:
+                    s=w.add_worksheet("Data")
+                    if input_value is None:
+                        s.write_formula("A1","=1+1",None,2)
+                    else:
+                        s.write_number("A1",input_value)
+                    s.write_number("A2",3)
+                    s.write_formula("B1","=SUM(A1:A2)",None,5)
+            formula=[{"sheet":"Data","cell":"B1","formula":"=SUM(A1:A2)","value":5}]
+            full=[{"kind":"literal","sheet":"Data","cell":"A1","value":2},
+                  {"kind":"literal","sheet":"Data","cell":"A2","value":3}]+formula
+            for name,status in (("correct","matched"),("stale_input","different"),("formula_input","not_literal")):
+                path=root/f"{name}.xlsx"
+                self.assertTrue(review(path,formula)["matched"])
+                r=review(path,full)
+                self.assertEqual(r["cells"][0]["literal"],status)
+                self.assertEqual(r["matched"],name=="correct")
+                contract=root/"expected.json";contract.write_text(json.dumps(full))
+                proc=subprocess.run([sys.executable,str(Path(__file__).with_name("xlsx_formula_cache_receipt.py")),
+                                     str(path),str(contract)],capture_output=True,text=True)
+                self.assertEqual(proc.returncode,0 if name=="correct" else 1,proc.stderr)
+            for invalid in ({"kind":"other","sheet":"Data","cell":"A1","value":2},
+                            {"kind":"literal","sheet":"Data","cell":"A1","value":2,"formula":"=1"}):
+                with self.assertRaises(ValueError): review(root/"correct.xlsx",[invalid])

@@ -7,6 +7,14 @@ import re
 from zipfile import BadZipFile
 
 
+def value_status(value, expected):
+    if value is None:
+        return "missing"
+    if type(value) not in (int,float) or (type(value) is float and not math.isfinite(value)):
+        return "unsupported_type"
+    return "matched" if value == expected else "different"
+
+
 def review(path, expected):
     from openpyxl import load_workbook
     if not path.is_file() or path.suffix.lower() != ".xlsx":
@@ -19,9 +27,12 @@ def review(path, expected):
         if not isinstance(row, dict):
             raise ValueError("expected cell contract")
         sheet, cell, formula, value = (row.get(k) for k in ("sheet","cell","formula","value"))
+        kind = row.get("kind", "formula")
+        if kind not in ("formula","literal") or (kind == "literal" and "formula" in row):
+            raise ValueError("invalid cell contract kind")
         if (not isinstance(sheet, str) or not sheet or not isinstance(cell, str) or
                 not re.fullmatch(r"[A-Z]{1,3}[1-9][0-9]{0,5}",cell) or
-                not isinstance(formula, str) or not formula.startswith("=") or
+                (kind == "formula" and (not isinstance(formula, str) or not formula.startswith("="))) or
                 type(value) is not int or abs(value) > 2**53-1):
             raise ValueError("invalid cell, ordinary formula, or safe integer contract")
         col, r = coordinate_from_string(cell)
@@ -35,23 +46,26 @@ def review(path, expected):
             rows = []
             for row in expected:
                 sheet, cell = row["sheet"],row["cell"]
+                if row.get("kind","formula") == "literal":
+                    if sheet not in formulas.sheetnames:
+                        status = "missing_sheet"
+                    else:
+                        f = formulas[sheet][cell]
+                        status = "not_literal" if f.data_type == "f" else value_status(f.value,row["value"])
+                    rows.append({"sheet":sheet,"cell":cell,"literal":status})
+                    continue
                 if sheet not in formulas.sheetnames or sheet not in cached.sheetnames:
                     formula_status, cache_status = "missing_sheet","missing_sheet"
                 else:
                     f, v = formulas[sheet][cell], cached[sheet][cell]
                     formula_status = "matched" if f.data_type == "f" and f.value == row["formula"] else "different"
-                    if v.value is None:
-                        cache_status = "missing"
-                    elif type(v.value) not in (int,float) or (type(v.value) is float and not math.isfinite(v.value)):
-                        cache_status = "unsupported_type"
-                    else:
-                        cache_status = "matched" if v.value == row["value"] else "different"
+                    cache_status = value_status(v.value,row["value"])
                 rows.append({"sheet":sheet,"cell":cell,"formula":formula_status,"cache":cache_status})
         finally:
             cached.close()
     finally:
         formulas.close()
-    return {"cells":rows,"matched":all(r["formula"]==r["cache"]=="matched" for r in rows)}
+    return {"cells":rows,"matched":all(r["literal"] == "matched" if "literal" in r else r["formula"]==r["cache"]=="matched" for r in rows)}
 
 
 def main():
