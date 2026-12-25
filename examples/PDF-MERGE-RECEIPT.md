@@ -110,3 +110,39 @@ sequence and the navigation-label contract; neither the merge nor
 the relabeled control is certified for accessibility, tags, reading
 order or WCAG compliance. The input sample is a teaching example,
 not a customer document.
+
+## Page-range composition can silently change the chosen pages
+
+[pypdf #4695](https://github.com/py-pdf/pypdf/issues/4695) reports
+a problem adding page ranges containing end-relative indices.
+We independently generated ten distinguishable pages and tested the
+published pypdf 6.21.4 and 7.4.2 packages with real PDF writer output
+and the existing PDFium receipt. Both versions gave the same results:
+
+| Two zero-based range expressions | Explicit ascending union | Addition result | Raster receipt |
+| --- | --- | --- | --- |
+| 0:2 and -1: | 0, 1, 9 | 9 | rejects |
+| 0:2 and -2: | 0, 1, 8, 9 | 8, 9 | rejects |
+| 0:2 and 2:4 | 0, 1, 2, 3 | 0, 1, 2, 3 | passes |
+| 8: and -3: | 7, 8, 9 | 7, 8, 9 | passes |
+| 0:2 and 4:5 | 0, 1, 4 | rejected gap | not attempted |
+
+When the intended contract really is a deduplicated ascending union,
+resolve each range against the actual document length first, then
+supply the resulting explicit index list to the writer. Use an
+independent expected sequence, not the potentially faulty addition
+result, for acceptance. That control passed all five cases on each
+version. This is not suitable for a selection contract that preserves
+duplicates or user-specified order; use an explicit ordered list there.
+A positive gap rejection is expected for a single contiguous range;
+the two silent losses are the reported problem, not the rejection.
+
+Run with the optional dependencies used above (pypdf, PDFium,
+Pillow and ReportLab):
+
+    python examples/pdf_range_replay.py
+
+The replay creates and removes its own temporary synthetic PDFs,
+returns no page contents, and does not modify input documents or
+pypdf. A future corrected release may report a different addition
+result. The explicit-merge receipt is required to pass.
