@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unicodedata
 
 
@@ -274,8 +275,57 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None):
     return result
 
 
+def demo():
+    """Run three real synthetic producer cases in a private temporary directory."""
+    inputs = validate_contract({"version": 1, "inputs": [
+        {"id": ident, "artifacts": [
+            {"path": ident + ".json", "kind": "json", "identity_key": "id"}
+        ]} for ident in ("a", "b")
+    ]})
+    producer = """
+import json
+from pathlib import Path
+import sys
+stage, mode = Path(sys.argv[1]), sys.argv[2]
+for ident in ("a", "b"):
+    if mode == "missing" and ident == "b":
+        continue
+    value = "a" if mode == "wrong_identity" and ident == "b" else ident
+    (stage / (ident + ".json")).write_text(json.dumps({"id": value}), encoding="utf-8")
+"""
+    cases = {}
+    with tempfile.TemporaryDirectory(prefix="batchreceipt-demo-") as directory:
+        for mode in ("complete", "missing", "wrong_identity"):
+            cases[mode] = run_contract(inputs, Path(directory) / mode,
+                                       [sys.executable, "-c", producer, "{out}", mode],
+                                       timeout_seconds=30)
+    expected = {"complete": "ok", "missing": "missing", "wrong_identity": "wrong_identity"}
+    matched = all(
+        row["producer_exit"] == 0
+        and row["ok"] == (name == "complete")
+        and row["retry_candidates"] == ([] if name == "complete" else ["b"])
+        and row["inputs"][0]["artifacts"][0]["status"] == "ok"
+        and row["inputs"][1]["artifacts"][0]["status"] == expected[name]
+        for name, row in cases.items()
+    )
+    return {"demo_ok": matched, "synthetic": True,
+            "temporary_artifacts_removed": True, "cases": cases}
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args == ["--demo"]:
+        try:
+            result = demo()
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"demo_ok": False, "error": str(exc)}, ensure_ascii=True))
+            return 2
+        print(json.dumps(result, ensure_ascii=True, indent=2))
+        return 0 if result["demo_ok"] else 1
+    parser = argparse.ArgumentParser(
+        description=__doc__, allow_abbrev=False,
+        epilog="Try --demo by itself to run three synthetic cases without input files.",
+    )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--stage", required=True, type=Path,
                         help="new output directory; its parent must exist")
@@ -283,7 +333,6 @@ def main(argv=None):
                         help="reject different spellings of canonically caseless parent directories")
     parser.add_argument("--timeout-seconds", type=float,
                         help="optional direct producer deadline, at most 86400 seconds")
-    args = sys.argv[1:] if argv is None else list(argv)
     if args in (["--help"], ["-h"]):
         parser.parse_args(args)
     if "--" not in args:

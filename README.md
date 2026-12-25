@@ -36,6 +36,23 @@ anything. This source package is a development snapshot, not a new GitHub
 release or PyPI publication. CI exercises the installed console command
 from an unrelated temporary directory.
 
+### Try the installed command without a repository checkout
+
+After installing the source development package, run:
+
+```sh
+batchreceipt --demo
+```
+
+This runs three tiny synthetic producer processes, all exiting 0.
+The complete delivery matches, a missing file requires retrying input
+`b`, and a present JSON file with the wrong identity also requires
+retrying `b`. Look for `demo_ok: true`, the per-case `ok` fields and
+`retry_candidates`. The demo exits 0 when all three expected observations
+are reproduced. It creates and cleans up only temporary fictional files,
+does not need any of your files, and uses no network or model API.
+A normal acceptance run still exits 1 on incomplete delivery.
+
 ### Start with a spreadsheet instead of hand-written JSON
 
 In the current source development package, the installed companion

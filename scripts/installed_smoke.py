@@ -15,6 +15,10 @@ def main():
         raise RuntimeError("install the source distribution first")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
+        trial = subprocess.run([command, "--demo"], cwd=work,
+                               capture_output=True, text=True, check=True)
+        if not json.loads(trial.stdout)["demo_ok"] or any(work.iterdir()):
+            raise RuntimeError("installed demo failed or wrote to the working directory")
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
         compiler = shutil.which("batchreceipt-contract")
