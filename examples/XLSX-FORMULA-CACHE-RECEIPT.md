@@ -67,3 +67,36 @@ Both pass a B1-only check; both are rejected when literal A1 and A2
 are explicitly required. The correct three-cell control passes.
 This does not infer a formula's dependencies, evaluate the workbook,
 or establish that the declared inputs are a complete calculation scope.
+
+## Verify report production and the subsequent folder transfer separately
+
+The [PackReceipt](https://github.com/aevumworks/packreceipt) folder
+receipt answers a different question. A byte-identical delivery can
+still contain a stale spreadsheet; a valid spreadsheet can arrive
+without its required companion file.
+
+    python examples/xlsx_two_stage_handoff.py --packreceipt-root /path/to/packreceipt
+
+The actual local replay used XlsxWriter 3.3.5, openpyxl 3.1.5 and
+PackReceipt source commit
+`a1fcd5ead6e248a9a251cf26dbe655f905bd4134`.
+The invented two-file delivery contains report.xlsx and guide.txt.
+The spreadsheet's independent three-cell contract is the one above.
+All four locally generated ZIP archives pass their own CRC checks.
+
+| Scenario | Producer cell check | Received cell check | Exact folder receipt |
+| --- | --- | --- | --- |
+| Correct report and guide | pass | pass | pass |
+| Stale input before sender snapshot | reject | reject | pass |
+| Guide omitted during transfer | pass | pass | rejects one removed file |
+| Report replaced during transfer | pass | reject | rejects one modified file |
+
+The stale-before-snapshot row is a deliberate negative control:
+do not create an approved handoff receipt when the production checks
+fail. Verify required paths and the intended workbook values first,
+then freeze the sender's receipt and verify the received folder
+against that receipt. An archive CRC or the byte manifest alone cannot
+establish the approved workbook results. Conversely, checking cells
+alone cannot establish delivery of a companion file. These are
+synthetic tests with real tools, not customer data, legal audit,
+Excel recalculation, or a universal semantic correctness guarantee.
