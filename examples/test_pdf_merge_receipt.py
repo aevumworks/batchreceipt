@@ -119,7 +119,11 @@ class ActualMergeTests(unittest.TestCase):
                 self.assertEqual(report["different_rendered_positions"], [])
                 self.assertEqual(report.get("different_page_label_positions"), changed)
 
-    @unittest.skipUnless(importlib.util.find_spec("pypdf"), "optional pypdf fixture dependency unavailable")
+
+
+@unittest.skipUnless(all(importlib.util.find_spec(m) for m in
+                     ("pypdfium2","PIL","reportlab","pypdf")), "optional PDF dependencies unavailable")
+class ActualSubsetTests(unittest.TestCase):
     def test_explicit_subset_cli(self):
         from reportlab.pdfgen.canvas import Canvas
         from pypdf import PdfReader, PdfWriter

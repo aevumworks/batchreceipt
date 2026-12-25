@@ -16,7 +16,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install optional receipt and replay test dependencies
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
-        run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2
+        run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2 pypdfium2==5.13.0 reportlab==4.4.10 pypdf==6.21.4
       - name: Install IANA timezone data on Windows
         if: matrix.os == 'windows-latest'
         run: python -m pip install tzdata==2026.6
@@ -34,6 +34,7 @@ jobs:
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_utf8_and_final_newline_are_literal
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_cli_status_and_no_payload_disclosure
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_transparent_input_requires_actual_background
+          --require test_pdf_merge_receipt.ActualSubsetTests.test_explicit_subset_cli
       - name: Run examples without optional integrations
         if: matrix.os != 'ubuntu-latest' || matrix.python != '3.12'
         run: python -m unittest discover -s examples -v
