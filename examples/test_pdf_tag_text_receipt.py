@@ -11,6 +11,31 @@ from unittest.mock import patch
 from pdf_tag_text_receipt import inspect_structure
 
 
+class TagTextContractTests(unittest.TestCase):
+    def test_incomplete_or_diagnostic_results_do_not_match(self):
+        from pdf_tag_text_receipt import pdfinfo
+        from types import SimpleNamespace
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "fictional.pdf"
+            path.write_bytes(b"%PDF-fixture")
+            for details, structure in (
+                ("Tagged: no\n", 'Document\n  P\n    "marker"\n'),
+                ("Tagged: yes\n", ""),
+                ("Tagged: yes\n", "Document\n  P\n"),
+            ):
+                with self.subTest(details=details, structure=structure):
+                    with patch("pdf_tag_text_receipt.pdfinfo", side_effect=[details, structure]):
+                        with self.assertRaises(ValueError):
+                            inspect_structure(path)
+            for result in (
+                SimpleNamespace(returncode=1, stdout=b"", stderr=b""),
+                SimpleNamespace(returncode=0, stdout=b"Document", stderr=b"diagnostic"),
+                SimpleNamespace(returncode=0, stdout=b"\xff", stderr=b""),
+            ):
+                with patch("pdf_tag_text_receipt.subprocess.run", return_value=result):
+                    with self.assertRaises(ValueError):
+                        pdfinfo(path, "-struct-text")
+
 @unittest.skipUnless(shutil.which("pdfinfo") and all(importlib.util.find_spec(m)
     for m in ("pypdf", "pypdfium2", "PIL", "reportlab")), "optional tag fixture tools unavailable")
 class ActualTagTextReceiptTests(unittest.TestCase):

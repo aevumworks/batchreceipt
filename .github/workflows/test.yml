@@ -17,6 +17,14 @@ jobs:
       - name: Install optional receipt and replay test dependencies
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2 pypdfium2==5.13.0 reportlab==4.4.10 pypdf==6.21.4
+      - name: Install Poppler for required tag-order replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          if ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          pdfinfo -v
       - name: Install IANA timezone data on Windows
         if: matrix.os == 'windows-latest'
         run: python -m pip install tzdata==2026.6
@@ -36,6 +44,8 @@ jobs:
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_transparent_input_requires_actual_background
           --require test_pdf_merge_receipt.ActualSubsetTests.test_explicit_subset_cli
           --require test_pdf_merge_receipt.ActualSearchableTextTests.test_searchable_text_receipt
+          --require test_pdf_tag_text_receipt.ActualTagTextReceiptTests.test_tag_only_change_fails_and_untagged_is_unverified
+          --require test_pdf_tag_text_receipt.TagTextContractTests.test_incomplete_or_diagnostic_results_do_not_match
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_actual_writers_identical_formula_different_cache
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_declared_literal_inputs_reject_stale_formula_cache
       - name: Run examples without optional integrations
