@@ -8,19 +8,41 @@
 
 If two recordings would write to the same destination, it rejects the contract before running the producer. When a batch writes only two out of three reports, it emits the failed input ID and the exact missing path, not just "job failed".
 
-## 30 秒试用
+## Try the beta.2 preview (no installation)
 
-批量命令退出码是 0，不代表每个输入都有产物。下面的例子故意漏掉 `b.json`：BatchReceipt 会保留成功的 `a.json`，同时在 JSON 回执里列出 `b` 需要重跑。无需安装依赖。
+**Python 3.10+**, no runtime packages, account, model API, or repository
+checkout. Download [the 16.6 KiB standalone application](https://github.com/aevumworks/batchreceipt/releases/download/v0.1.0-beta.2/batchreceipt-0.1.0-beta.2.pyz)
+into a new folder and run:
 
-## Run this demo
+```sh
+python batchreceipt-0.1.0-beta.2.pyz --demo
+```
 
-Python 3.10+; no packages or service accounts needed.
+Use `python3` if that is your Python command, or `py -3` on Windows.
+The [beta.2 release page](https://github.com/aevumworks/batchreceipt/releases/tag/v0.1.0-beta.2)
+also provides an installable wheel, SHA-256 checksums and the
+[verified release CI run](https://github.com/aevumworks/batchreceipt/actions/runs/51785071456).
+This is a pre-release on GitHub, not a PyPI publication.
+
+The demo runs three local synthetic producers, all exiting zero.
+Look for `demo_ok: true`: a complete delivery passes, a missing file
+and a present JSON file with the wrong identity both identify input
+`b` for retry. The demo cleans up only its own temporary files.
+
+中文版：下载上面的便携版，直接运行 `--demo`。三个模拟任务都返回
+退出码 0，但回执能区分完整交付、漏文件和错误身份，后两种都指出
+需要重跑的输入 `b`。不用安装依赖，也不读取你的资料。
+
+### Run the original example from a source checkout
 
 ```sh
 python3 batchreceipt.py --contract example.json --stage demo-out -- python3 fixture.py "{out}" partial
 ```
 
-This reports `a` delivered, `b.json` missing, and `retry_candidates: ["b"]`. BatchReceipt exits 1 even though the producer exits 0. Inspection is non-destructive: the successful artifact stays in `demo-out`. Use a **new** directory name for every run.
+This reports `a` delivered, `b.json` missing, and
+`retry_candidates: ["b"]`. BatchReceipt exits 1 even though the producer
+exits 0. The successful artifact remains in `demo-out`. Use a **new**
+directory name for every run.
 
 ### Install the command from a source checkout (optional)
 
@@ -29,11 +51,11 @@ python -m pip install .
 batchreceipt --help
 ```
 
-The development package installs one core module and a console command;
+The package installs one core module and two console commands;
 there are no runtime dependencies. Examples and fixtures remain in the
 repository. The script-based invocation above still works without installing
-anything. This source package is a development snapshot, not a new GitHub
-release or PyPI publication. CI exercises the installed console command
+anything. A build from a checkout reflects that checkout; the fixed beta.2 wheel
+is available from the release linked above. CI exercises the installed console command
 from an unrelated temporary directory.
 
 ### Portable, dependency-free zip application
@@ -52,12 +74,12 @@ for the CSV compiler, and the same normal acceptance arguments.
 The builder includes the MIT license, selects only the two code files,
 uses fixed ZIP member metadata and does not overwrite existing output.
 Two source copies with identical bytes and different mtimes build an
-identical application on the tested runtime. This is a current-source
-development build, not a newly published release artifact.
+identical application on the tested runtime. A locally built file reflects the source checkout; the fixed beta.2
+zipapp is available above.
 
 ### Try the installed command without a repository checkout
 
-After installing the source development package, run:
+After installing the release wheel or building from a source checkout, run:
 
 ```sh
 batchreceipt --demo
@@ -74,8 +96,8 @@ A normal acceptance run still exits 1 on incomplete delivery.
 
 ### Start with a spreadsheet instead of hand-written JSON
 
-In the current source development package, the installed companion
-command can compile an explicit UTF-8 CSV (an optional BOM is accepted).
+The installed companion command and the portable beta.2 zipapp can
+compile an explicit UTF-8 CSV (an optional BOM is accepted).
 Create a table with exactly these three columns:
 
 ```csv
@@ -87,6 +109,8 @@ input_id,path,kind
 
 ```sh
 batchreceipt-contract plan.csv --out contract.json
+# Or, without installing the wheel:
+python batchreceipt-0.1.0-beta.2.pyz --compile-contract plan.csv --out contract.json
 ```
 
 This preserves textual IDs such as `001` and groups repeated IDs into one
