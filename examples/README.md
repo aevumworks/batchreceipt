@@ -69,6 +69,7 @@ Bash-specific; other shells need their own status handling.
 | Did a font-export batch leave empty reservations? | [FontTools replay](fonttools_partial_batch.py) | FontTools |
 | Did two images with the same basename silently collide? | [ImageMagick batch replay](IMAGEMAGICK-BATCH-REPLAY.md) | ImageMagick 7 |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
+| Did a successful Whisper batch deliver every declared output format? | [Whisper all-formats receipt](WHISPER-ALL-FORMATS-RECEIPT.md) | Your existing local Whisper CLI and model |
 | Did the export reach the recorded pagination terminal and preserve ordered IDs? | [Pagination receipt](PAGINATION-RECEIPT.md) | Standard library |
 | Did a raw model-catalog export end before names were projected? | [Model catalog receipt](MODEL-CATALOG-RECEIPT.md) | Standard library |
 | Did ordered PDF pages survive a merge? | [PDF merge receipt](PDF-MERGE-RECEIPT.md) | PDFium, Pillow |
