@@ -78,6 +78,7 @@ Bash-specific; other shells need their own status handling.
 | Does a known line have the expected length under the declared DXF units? | [DXF line and batch review](DXF-LINE-RECEIPT.md) | ezdxf |
 | Does a muxed subtitle track match approved cue text and timing? | [Subtitle receipt](subtitle_receipt.cjs) | Node.js, FFmpeg |
 | Did exact CSV identifiers survive import/export? | [CSV ID receipt](id_receipt.py) | None |
+| Did Parquet serialization preserve exact timestamp resolution? | [Parquet timestamp replay](PARQUET-TIMESTAMP-REPLAY.md) | PyArrow |
 | Did each original row survive exactly once after joining? | [Row-grain receipt](row_grain_receipt.py) | None |
 | Are identifiers still literal text after CSV to XLSX? | [CSV–XLSX ID receipt](CSV-XLSX-ID-RECEIPT.md) | openpyxl |
 | Did Excel export the intended worksheet revision and row-value associations? | [Worksheet selection and handoff](XLSX-SHEET-SELECTION-REPLAY.md) | pandas, openpyxl, XlsxWriter for replay |
