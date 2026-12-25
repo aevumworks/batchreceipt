@@ -623,6 +623,17 @@ nonempty. BatchReceipt passes A and reports only B for retry
 (`wrong_row_count`). Other controls check header-only legitimate
 outputs, column order, duplicate headers, malformed records and UTF-8.
 
+**Check the raw producer output before normalizing it.** In an actual
+pandas 2.2.3 replay, a valid `id,id.1` header and a duplicate `id,id`
+header both become the same `id,id.1` DataFrame and byte-identical CSV
+when written back. All four artifacts have two data records. The
+BatchReceipt CLI accepts the valid raw file and both normalized files,
+but flags only the duplicate raw file for retry (`invalid_csv`). This is
+normal pandas header disambiguation, not a pandas defect. Once the
+original header is discarded, a normalized CSV cannot prove what was
+delivered before parsing. [Run the replay](examples/test_csv_header_normalization.py)
+with `python -m unittest discover -s examples -p test_csv_header_normalization.py -v`.
+
 Supply the expected count and header from an independent input contract
 or approved inventory, not from the very output being checked. Matching
 counts cannot prove row association or semantic correctness; use the
