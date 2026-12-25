@@ -83,6 +83,7 @@ Bash-specific; other shells need their own status handling.
 | Did selected calendar dates survive a change of XLSX date system? | [Stored XLSX date receipt](XLSX-DATE-VALUE-RECEIPT.md) | openpyxl |
 | Did month membership change under different date interpretations? | [Date receipt](date_receipt.py) | None |
 | Did month membership change under different explicit time zones? | [Timestamp month receipt](timestamp_month_receipt.py) | IANA time-zone data (tzdata where unavailable) |
+| Did the required CI matrix and applicable named steps all pass? | [CI matrix receipt](JOB-MATRIX-RECEIPT.md) | Local job records |
 | Did the explicitly required test actually pass rather than skip? | [Required-test receipt](REQUIRED-TEST-RECEIPT.md) | Your trusted unittest suite |
 
 The detailed usage, evidence and limits for the standalone scripts
