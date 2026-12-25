@@ -67,6 +67,7 @@ Bash-specific; other shells need their own status handling.
 | Does parseable JSON satisfy an inline schema and, when requested, supported format assertions? | [JSON schema receipt](JSON-SCHEMA-RECEIPT.md) | jsonschema |
 | Did each asynchronous Batch request have one result or recorded error? | [Batch ID reconciliation](BATCH-ID-RECEIPT.md) | None; local JSONL files |
 | Did a font-export batch leave empty reservations? | [FontTools replay](fonttools_partial_batch.py) | FontTools |
+| Did two images with the same basename silently collide? | [ImageMagick batch replay](IMAGEMAGICK-BATCH-REPLAY.md) | ImageMagick 7 |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
 | Did the export reach the recorded pagination terminal and preserve ordered IDs? | [Pagination receipt](PAGINATION-RECEIPT.md) | Standard library |
 | Did a raw model-catalog export end before names were projected? | [Model catalog receipt](MODEL-CATALOG-RECEIPT.md) | Standard library |
