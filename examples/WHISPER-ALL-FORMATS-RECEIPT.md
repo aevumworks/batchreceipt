@@ -68,3 +68,52 @@ producer behavior. It does not replace Whisper's diagnostics, infer
 which artifacts you wanted, automatically retry a recording, or
 measure transcript accuracy. The upstream proposed change was not
 assumed merged for this experiment.
+
+## Native package replay
+
+The earlier adapter-based result was independently reproduced with
+the actual imported Whisper package. At the updated PR head
+[c0c7810](https://github.com/aevumworks/whisper/commit/c0c781076ad170450a1808fcd8e909c7913d5ccb),
+the reviewer-requested three cases are now in its CLI test suite.
+A native CPU run passed 19 selected CLI, audio, tokenizer and
+normalizer tests (including all three new cases), with real
+FFmpeg and actual format writers and synthetic transcription.
+No model checkpoint was downloaded or executed.
+
+For readers who already have a trusted Whisper CPU development
+environment and the released beta.2 portable app, run the complete
+[optional native receipt replay](whisper_native_receipt_replay.py):
+
+```sh
+git clone --depth 1 --branch fix/cli-all-inputs-failed-exit https://github.com/aevumworks/whisper.git whisper-pr
+git -C whisper-pr rev-parse HEAD
+python examples/whisper_native_receipt_replay.py --whisper-checkout whisper-pr --app batchreceipt-0.1.0-beta.2.pyz
+```
+
+The replay requires exactly the pinned commit above and a clean
+checkout; if the branch advances, obtain that exact revision instead.
+It independently checks the portable app's published SHA-256
+and runs its CSV compiler and batch acceptance entry point in each
+of the four cases. The fixed temporary wrapper imports the actual
+CLI, stubs model loading and transcription, and calls the actual
+audio decoder and format writers. Every generated artifact remains
+in a new temporary stage. It does not install dependencies or
+execute model inference.
+
+Measured with CPython 3.12.16, CPU-only PyTorch 2.5.1+cpu, FFmpeg 7.1.6:
+
+| Input order | Producer exit | Released batchreceipt.pyz exit | Retry |
+| --- | ---: | ---: | --- |
+| good | 0 | 0 | none |
+| partial | 1 | 1 | partial |
+| partial, good | 0 | 1 | partial |
+| good, partial | 0 | 1 | partial |
+
+The actual native controls reproduced all prior rows. In both mixed
+orders the good input's six paths pass; the partial input's first
+four pass, JSON is not a regular file and JSONL is absent. The
+replay explicitly checks these six artifact outcomes, not only
+the aggregate exit. This is useful where the existing producer's
+mixed-batch exit semantics differ from the desired delivery
+acceptance contract. It is not a claim of actual ASR performance,
+and the upstream PR remains an independent proposal.
