@@ -29,7 +29,7 @@ does not try to align different edits. Completely indistinguishable
 rendered pages cannot be distinguished; small differences below the
 render setting's sampling can be missed. Different encoding, rendering
 dependencies or intended editing may trigger a mismatch. It does not
-validate PDF structure, hidden text, metadata, signatures, engineering
+validate PDF structure, hidden text (unless explicitly requested), metadata, signatures, engineering
 dimensions, page labels (unless explicitly requested), or semantic accuracy. Treat it as narrow local
 visual-delivery evidence using one renderer, not a legal certification.
 
@@ -167,3 +167,28 @@ The actual integration test creates ten fictional pages, with a
 candidate containing positions 10, 1, 10; the receipt passes. A
 same-count reorder (1, 10, 10) and a shorter selection both fail; invalid
 positions and multiple reference PDFs exit 2. No source file is changed.
+
+## Optional: preserve exact extracted text per physical page
+
+Where the approved delivery must preserve searchable text as well as
+the visible samples, use:
+
+    python examples/pdf_merge_receipt.py delivered.pdf original.pdf --require-extracted-text
+
+The option compares SHA-256 digests of exact UTF-8 strings returned by
+PDFium's text extraction, separately at every ordered physical page.
+It adds `different_extracted_text_positions` (one-based) without
+emitting text or digests. It can be combined with `--reference-pages`
+and `--require-page-labels`. Unchanged empty extracted text is allowed;
+the option does not require OCR to exist. At most two million reported
+PDFium characters are examined on each side of the comparison, including
+the full source document before an explicit subset is selected.
+
+In the [actual two-engine searchable-text replay](PDF-SEARCHABLE-TEXT-REPLAY.md),
+a synthetic swapped and missing text layer passed raster-only acceptance
+but failed this optional check. A correct delivery and a repeated ordered
+subset passed. The seven PDF receipt tests passed locally with PDFium
+5.13.0 and ReportLab 4.4.10; the targeted integration test is also required
+in the configured Ubuntu CI. This does not prove text correctness, OCR
+quality, accessibility, reading order or equivalence across extractors.
+Use only when exact extraction is part of the intended delivery.

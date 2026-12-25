@@ -154,3 +154,69 @@ class ActualSubsetTests(unittest.TestCase):
             self.assertEqual(subprocess.run(cmd[:3]+[str(source),str(source)]+cmd[-2:],
                                             capture_output=True).returncode,2)
             self.assertEqual(source.read_bytes(),raw)
+
+
+@unittest.skipUnless(all(importlib.util.find_spec(m) for m in
+                     ("pypdfium2", "PIL", "reportlab")), "optional PDF dependencies unavailable")
+class ActualSearchableTextTests(unittest.TestCase):
+    def test_searchable_text_receipt(self):
+        from reportlab.pdfgen.canvas import Canvas
+        from pdf_merge_receipt import read_pages
+        from unittest.mock import patch
+
+        def write(path, words):
+            c = Canvas(str(path), pagesize=(240, 160), invariant=True)
+            for word in words:
+                c.drawString(20, 120, "Record")
+                if word is not None:
+                    t = c.beginText(20, 80)
+                    t.setTextRenderMode(3)
+                    t.textLine(word)
+                    c.drawText(t)
+                c.showPage()
+            c.save()
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.pdf"
+            write(source, ["catalog 001", "catalog 002"])
+            original = source.read_bytes()
+
+            def cli(candidate, *options):
+                before = candidate.read_bytes()
+                proc = subprocess.run([sys.executable, str(Path(__file__).with_name("pdf_merge_receipt.py")),
+                                       str(candidate), str(source), *options],
+                                      capture_output=True, text=True)
+                self.assertEqual(candidate.read_bytes(), before)
+                return proc
+
+            for name, words, changed in (
+                ("correct", ["catalog 001", "catalog 002"], []),
+                ("swapped", ["catalog 002", "catalog 001"], [1, 2]),
+                ("absent", ["catalog 001", None], [2]),
+            ):
+                candidate = root / (name + ".pdf")
+                write(candidate, words)
+                default = cli(candidate)
+                self.assertEqual(default.returncode, 0, default.stderr)
+                self.assertNotIn("different_extracted_text_positions", json.loads(default.stdout))
+                for flags in (["--require-extracted-text"],
+                              ["--require-extracted-text", "--require-page-labels"]):
+                    proc = cli(candidate, *flags)
+                    self.assertEqual(proc.returncode, int(bool(changed)), proc.stderr)
+                    report = json.loads(proc.stdout)
+                    self.assertEqual(report["different_rendered_positions"], [])
+                    self.assertEqual(report["different_extracted_text_positions"], changed)
+                    self.assertNotIn("catalog", proc.stdout)
+                    if "--require-page-labels" in flags:
+                        self.assertEqual(report["different_page_label_positions"], [])
+            chosen = root / "chosen.pdf"
+            write(chosen, ["catalog 002", "catalog 001", "catalog 002"])
+            proc = cli(chosen, "--require-extracted-text", "--reference-pages", "2,1,2")
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertEqual(json.loads(proc.stdout)["reference_page_positions"], [2, 1, 2])
+            self.assertEqual(source.read_bytes(), original)
+            with patch("pdf_merge_receipt.MAX_TEXT_CHARS", 1):
+                self.assertEqual(len(read_pages([source])), 2)
+                with self.assertRaisesRegex(ValueError, "text character budget"):
+                    read_pages([source], include_text=True)

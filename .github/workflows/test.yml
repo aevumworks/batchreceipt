@@ -35,6 +35,7 @@ jobs:
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_cli_status_and_no_payload_disclosure
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_transparent_input_requires_actual_background
           --require test_pdf_merge_receipt.ActualSubsetTests.test_explicit_subset_cli
+          --require test_pdf_merge_receipt.ActualSearchableTextTests.test_searchable_text_receipt
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_actual_writers_identical_formula_different_cache
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_declared_literal_inputs_reject_stale_formula_cache
       - name: Run examples without optional integrations
