@@ -41,8 +41,7 @@ no text or JSONL records. `json` also checks that the document parses.
 
 At the proposed [Whisper PR #2959](https://github.com/openai/whisper/pull/2959)
 head [6786710](https://github.com/aevumworks/whisper/commit/6786710f3dd3a740db462833e5f4f39011e7a24f),
-a contributor reported partial-output behavior with `--output_format
-all`. We independently replayed the actual CLI function, actual
+[TheOutlandsDev reported and independently checked](https://github.com/openai/whisper/pull/2959#issuecomment-7931992448) the partial-output behavior with `--output_format all`. We independently replayed the actual CLI function, actual
 FFmpeg audio loader and actual writers from that pinned snapshot in a
 small offline adapter. Model loading and transcription were stubbed;
 the audio files were generated 0.1-second silent WAVs. The adapter
@@ -117,3 +116,39 @@ the aggregate exit. This is useful where the existing producer's
 mixed-batch exit semantics differ from the desired delivery
 acceptance contract. It is not a claim of actual ASR performance,
 and the upstream PR remains an independent proposal.
+
+## Complete writer control: legitimate empty artifacts are not missing
+
+An additional [writer-only replay](whisper_empty_writer_controls.py)
+loads the actual `whisper/utils.py` format writer implementation from
+the same pinned clean c0c7810 checkout, without importing the Whisper
+model package, downloading weights, decoding audio, or calling the
+CLI. It supplies two explicitly authored transcript result objects:
+one segment and no segments. Native `get_writer("all")` writes all
+six paths for each object.
+
+```sh
+python examples/whisper_empty_writer_controls.py --whisper-checkout whisper-pr --app batchreceipt-0.1.0-beta.2.pyz
+```
+
+The actual beta.2 zipapp (checksum verified again) evaluated four
+contracts against fresh writer output. The producer exits 0 in all
+four cases. On Linux / Python 3.12.16, the empty result still produces
+all six ordinary files: TXT 0 bytes, VTT 8, SRT 0, TSV 15, JSON 46,
+JSONL 0. Actual statuses:
+
+| Contract | Receipt exit | Retry candidates |
+| --- | --- | --- |
+| Declared files plus parseable JSON | 0 | none |
+| JSONL with independently declared segment counts 1 and 0 | 0 | none |
+| JSONL default (requires at least one record) | 1 | silent |
+| Nonempty all non-JSON formats | 1 | silent |
+
+This is a deliberately complete writer control on a simulated empty
+transcript, **not** evidence of real Whisper silence detection.
+It shows why the contract must distinguish expected empty output from
+missing output. Use the file-presence policy when valid empty transcripts
+are unknown in advance, and use exact expected row counts only when
+independently available. The earlier mixed-input CLI control and this
+writer-only experiment test different boundaries. No model call is needed
+for this additional replay, and no upstream issue or PR is changed.
