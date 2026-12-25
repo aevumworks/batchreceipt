@@ -126,6 +126,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Does a known line have the expected length under the declared DXF units? | [DXF line and batch review](DXF-LINE-RECEIPT.md) | ezdxf |
 | Does a muxed subtitle track match approved cue text and timing? | [Subtitle receipt](subtitle_receipt.cjs) | Node.js, FFmpeg |
 | Did exact CSV identifiers survive import/export? | [CSV ID receipt](id_receipt.py) | None |
+| Did selected CSV text fields retain embedded line endings and values by stable row key? | [CSV text receipt](CSV-TEXT-RECEIPT.md) | None |
 | Did Parquet serialization preserve exact timestamp resolution? | [Parquet timestamp replay](PARQUET-TIMESTAMP-REPLAY.md) | PyArrow |
 | Did each original row survive exactly once after joining? | [Row-grain receipt](row_grain_receipt.py) | None |
 | Are identifiers still literal text after CSV to XLSX? | [CSV–XLSX ID receipt](CSV-XLSX-ID-RECEIPT.md) | openpyxl |
