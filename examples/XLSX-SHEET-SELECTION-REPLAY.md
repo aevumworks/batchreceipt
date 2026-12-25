@@ -38,3 +38,49 @@ and verify the delivered identifiers as well as counts and aggregates.
 Do not infer intent from worksheet order, hidden status, or active
 worksheet alone. An expected sheet may legitimately be hidden.
 BatchReceipt's CSV/XLSX identifier receipts provide the next check.
+
+## Even correct row keys and identifiers do not prove the chosen revision
+
+A second replay uses the same identifiers in the old and current
+sheets. The two integer amounts are swapped between stable row keys
+in the archive. The original independently approved CSV contains
+the current associations.
+
+```sh
+python examples/xlsx_sheet_handoff_replay.py
+python -m unittest discover -s examples -p 'test_xlsx_sheet*replay.py' -v
+```
+
+The actual runs use the same libraries and compare real pandas CSV
+exports with the existing BatchReceipt checks. The archive is placed
+first, either visible or hidden; Current is active. All four runs
+have 2 records, total 30, literal IDs, and no missing or extra keys.
+
+| Archive state / selector | XLSX literal-ID review | CSV row-key review | CSV ID review | CSV exact amount association review |
+|---|---:|---:|---:|---:|
+| Visible / default | 0 | 0 | 0 | 2 |
+| Hidden / default | 0 | 0 | 0 | 2 |
+| Visible / explicit Current | 0 | 0 | 0 | 0 |
+| Hidden / explicit Current | 0 | 0 | 0 | 0 |
+
+The table counts rows flagged for review, not a claim of all
+possible spreadsheet errors. Repeated execution gave identical
+JSON. Both integration tests passed. A field check applied to
+independently approved canonical integer CSV text catches each
+wrong association, even though the identifier and grain checks
+correctly report no differences for their narrower contracts.
+
+For this exact-text fixture, the existing comparison can be composed
+as follows:
+
+```sh
+python examples/id_receipt.py approved.csv delivered.csv --key Row --id Amount --allow-repeated-ids
+```
+
+This use compares exact canonical amount strings keyed by unique
+Row, while permitting repeated values. It is only appropriate
+when exact text representation was approved; it does not implement
+decimal precision, currency conversion, numeric tolerance, or a
+general spreadsheet calculation audit. No extra verifier is needed
+for this controlled contract. Retain explicit sheet selection as
+well as final association acceptance.
