@@ -47,6 +47,39 @@ The detailed usage, evidence and limits for the standalone scripts
 without their own guides are in the [root README](../README.md).
 Optional libraries are not required by BatchReceipt's core.
 
+## Combine producer and delivery checks
+
+A batch can succeed with a missing output before it is packaged. A
+perfect copy of that incomplete package still does not fulfill the
+original request. Run the two-stage example with a source checkout of
+[PackReceipt](https://github.com/aevumworks/packreceipt), ReportLab and
+Poppler's `pdftoppm`:
+
+```sh
+python examples/two_stage_pdf_handoff.py --packreceipt-root /path/to/packreceipt
+```
+
+Observed with Poppler 26.05.0, ReportLab 4.4.10 and PackReceipt source
+commit [abc3380](https://github.com/aevumworks/packreceipt/commit/abc3380add49c032bdceaf0dd79db804e5fd468d).
+The generated three-page synthetic PDF requires one PNG per page.
+
+| Case | Producer exit | BatchReceipt | PackReceipt |
+| --- | ---: | --- | --- |
+| Render only pages 1–2 | 0 | Exit 1, retry page 3 | Do not snapshot |
+| Render all three then transfer all | 0 | Exit 0 | Exit 0 |
+| Render all three then omit one during transfer | 0 | Exit 0 | Exit 1 |
+| Deliberately snapshot the failed two-page batch | 0 | Exit 1 | Self-consistent two-file copy verifies |
+
+Every constructed ZIP passes its own CRC and every transferred file
+matches the corresponding source bytes. The last row is a negative
+control, not a recommended workflow. First require an independent
+output contract and a passing BatchReceipt result, then scan the
+accepted stage using PackReceipt, and verify the received folder
+against that saved receipt. The example only checks declared file
+presence/nonempty bytes and relative paths, not visual drawing
+correctness or source authenticity. All files are
+fictional and the replay is local.
+
 ## Two useful end-to-end paths
 
 For a drawing-export workflow, [run the fictional DXF batch](DXF-LINE-RECEIPT.md):
