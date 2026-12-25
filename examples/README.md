@@ -90,6 +90,38 @@ The detailed usage, evidence and limits for the standalone scripts
 without their own guides are in the [root README](../README.md).
 Optional libraries are not required by BatchReceipt's core.
 
+## Check whether text identifiers survived a parser upgrade
+
+An older CSV parser can discard characters even when a column is
+explicitly requested as text. [This local replay](pandas_nul_replay.py)
+uses eight fictional stable rows, six with an embedded U+0000 in the
+identifier (including one quoted multiline Unicode field), then invokes
+the existing CSV ID receipt on the exported file.
+
+In isolated Python 3.12.16 environments with PyArrow 25.0.1 available:
+
+| pandas | C engine flagged rows | Python engine flagged rows | PyArrow engine flagged rows |
+| --- | ---: | ---: | ---: |
+| 2.2.3 | 6 | 0 | 0 |
+| 3.1.2 | 0 | 0 | 0 |
+
+All six exports preserved the eight-row count; only the exact content
+comparison exposed the older C-engine loss. Re-run with the pandas
+version you use:
+
+```sh
+python examples/pandas_nul_replay.py
+```
+
+The source is synthetic, not an assertion that embedded NUL is a valid
+business identifier. Decide whether your actual contract permits it
+before importing. This demonstrates one version-specific failure and an
+independent check, not that all CSV conversions or engines behave
+identically. See the related resolved upstream report
+[pandas #66524](https://github.com/pandas-dev/pandas/issues/66524)
+about numeric and boolean inference. The replay does not alter or
+upload actual files.
+
 ## Combine producer and delivery checks
 
 A batch can succeed with a missing output before it is packaged. A

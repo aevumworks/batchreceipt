@@ -64,3 +64,33 @@ the receipt returned exit 0. On local copies of those observed records,
 required steps and 12 changed-to-skipped required steps with job
 conclusions left green) were all rejected. These mutations are controls,
 not defects in PackReceipt or GitHub Actions.
+
+## A real single-job retry: completed matrix is not a fresh full rerun
+
+On [BatchReceipt run 51718097872, attempt 1](https://github.com/aevumworks/batchreceipt/actions/runs/51718097872/attempts/1)
+(commit `b0b7a6697e9c2c47d6963afe200b51570333b2dd`), five jobs
+successfully executed the six new matrix tests. The remaining
+macOS Python 3.10 job
+[was not acquired by a hosted runner](https://github.com/aevumworks/batchreceipt/actions/runs/51718097872/job/159877904276);
+it was cancelled before the tests, not an assertion failure.
+
+We retried just that job. The same run's
+[attempt 2](https://github.com/aevumworks/batchreceipt/actions/runs/51718097872/attempts/2)
+finished successfully. The new macOS 3.10 job
+[159885612279](https://github.com/aevumworks/batchreceipt/actions/runs/51718097872/job/159885612279)
+actually executed all six new matrix tests (and reported 126 example
+tests, with optional skips). The other five job records had new IDs,
+yet their complete decoded log text matched exactly
+the corresponding earlier logs, including the original timestamps.
+For instance Ubuntu 3.10 changed from job 159877904447 to 159885613589.
+The observed effective matrix passed all six jobs and 18 required
+steps; this checker returned exit 0 on the collected attempt-2 job
+records. It was **not six fresh executions**.
+
+A selected attempt's returned jobs can include inherited results.
+Treat this check as acceptance of the reported effective matrix,
+not proof of new execution. Do not merge job records across commits
+or assume a new job ID proves a test ran again. GitHub describes
+[how excluded jobs retain their outputs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+This example has no automatic retry, cross-attempt aggregation,
+log provenance verification, or assertion-coverage inference.
