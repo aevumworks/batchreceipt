@@ -18,6 +18,46 @@ receipt exits 1 and names only the missing input, while retaining
 the successful file. See [contract kinds and CLI usage](../README.md)
 for nonempty, JSON, JSON Lines and CSV output checks.
 
+
+## Keep failures visible when saving the receipt in CI
+
+In Bash, a plain `batchreceipt ... | tee receipt.json` can report the
+exit status of `tee` rather than BatchReceipt. Saving a good-looking JSON
+file is not sufficient. Enable `pipefail` and preserve the pipeline's
+status before doing any further logging or publishing:
+
+```bash
+set -o pipefail
+if python batchreceipt.py --contract example.json --stage demo-out -- python fixture.py "{out}" partial | tee receipt.json; then
+  echo "Accepted"
+else
+  status=$?
+  echo "Delivery or receipt write failed" >&2
+  exit "$status"
+fi
+```
+
+Run from the repository root, with a fresh stage and report path. The
+partial fixture deliberately fails; replace `partial` with `all` for
+the positive control. Alternatively, redirect stdout directly to the
+report and check the command's exit status before continuing.
+
+Measured with Bash 5.2.37 and Python 3.12.16, using the real BatchReceipt
+CLI and its existing synthetic producer:
+
+| Fixture | Producer exit | Plain `tee` | `pipefail` + `tee` | Direct redirection |
+| --- | ---: | ---: | ---: | ---: |
+| Missing output (`partial`) | 0 | 0 | 1 | 1 |
+| Complete (`all`) | 0 | 0 | 0 | 0 |
+| All outputs, producer failed (`failed`) | 7 | 0 | 1 | 1 |
+
+The last failed batch has no retry candidates: a failed producer is
+still a failed delivery even if every declared artifact exists. A
+Linux negative control with `tee /dev/full` also returned nonzero
+under `pipefail`, despite a successful producer. Do not treat an
+unwritten or partial report as acceptance. These shell examples are
+Bash-specific; other shells need their own status handling.
+
 ## Choose your task
 
 | You need to know… | Start here | Optional dependencies |
