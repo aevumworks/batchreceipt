@@ -143,3 +143,38 @@ def main():
 if __name__ == "__main__":
     main()
 ```
+
+## Optional document-level structural-text receipt
+
+    python examples/pdf_tag_text_receipt.py approved.pdf delivered.pdf
+
+This optional, read-only command compares the exact UTF-8 structure
+and text reported by the same installed `pdfinfo -struct-text`.
+Use it only when the caller has independently approved the reference's
+tag sequence. Both sources must be marked tagged by `pdfinfo`, with
+nonempty textual structure output. An untagged PDF, an empty
+structural-text response, a reported diagnostic or an unsupported
+Poppler version is unverified, not a match. The command compares
+whole-document output, not individual pages, and reports only the
+boolean result, not extracted content or paths.
+
+Exit 0 means the reported structure/text matches; 1 means it differs;
+2 means unverified. Equal output does not imply that all marks are
+resolved, that a structure tree is valid, or that a screen reader
+will produce the intended reading order. There is no PDF/UA or WCAG
+certification. Encoding and formatting variations can cause differences;
+use the same Poppler version on both inputs. Local trusted PDF files
+only; the input limit is 64 MiB per file, subprocess timeout 20 seconds
+per inspection, accepted output limit 1 MiB (not a process-memory
+limit).
+
+The local real integration test used pdfinfo 26.05.0: identical tagged
+input passed, the exact tag-only twin failed, and untagged inputs were
+unverified. All input bytes remained unchanged. The previous seven
+PDF receipt tests also passed. Run:
+
+    python -m unittest discover -s examples -p test_pdf_tag_text_receipt.py -v
+
+The standalone command requires Poppler; the optional fixture test also
+requires ReportLab and pypdf/PDFium/Pillow. This was tested locally and
+is not a claim of hosted CI coverage.
