@@ -21,6 +21,13 @@ class GuideTests(unittest.TestCase):
             self.assertTrue(path.is_relative_to(ROOT), target)
             self.assertTrue(path.is_file(), target)
 
+    def test_all_example_markdown_guides_are_indexed(self):
+        directory = ROOT / "examples"
+        index = directory / "README.md"
+        targets = set(re.findall(r"\]\(([^)]+)\)", index.read_text(encoding="utf-8")))
+        expected = {guide.name for guide in directory.glob("*.md") if guide != index}
+        self.assertEqual(expected - targets, set(), "Unindexed example guides")
+
 
 if __name__ == "__main__":
     unittest.main()

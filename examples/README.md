@@ -64,13 +64,15 @@ Bash-specific; other shells need their own status handling.
 | --- | --- | --- |
 | Were all requested files delivered, with expected basic structure? | [Core contract](../README.md) | None |
 | How does build freshness differ from artifact identity? | [GNU Make grouped-target replay](MAKE-GROUPED-REPLAY.md) | GNU Make 4.3+ (POSIX) |
-| Does parseable JSON satisfy an explicitly supplied inline schema? | [JSON schema receipt](JSON-SCHEMA-RECEIPT.md) | jsonschema |
+| Does parseable JSON satisfy an inline schema and, when requested, supported format assertions? | [JSON schema receipt](JSON-SCHEMA-RECEIPT.md) | jsonschema |
 | Did each asynchronous Batch request have one result or recorded error? | [Batch ID reconciliation](BATCH-ID-RECEIPT.md) | None; local JSONL files |
 | Did a font-export batch leave empty reservations? | [FontTools replay](fonttools_partial_batch.py) | FontTools |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
 | Did the export reach the recorded pagination terminal and preserve ordered IDs? | [Pagination receipt](PAGINATION-RECEIPT.md) | Standard library |
 | Did a raw model-catalog export end before names were projected? | [Model catalog receipt](MODEL-CATALOG-RECEIPT.md) | Standard library |
 | Did ordered PDF pages survive a merge? | [PDF merge receipt](PDF-MERGE-RECEIPT.md) | PDFium, Pillow |
+| Did the searchable text layer survive in visually matching PDF pages? | [Searchable PDF text replay](PDF-SEARCHABLE-TEXT-REPLAY.md) | PDFium; see replay dependencies |
+| Does a tagged PDF retain the approved Poppler structure-text sequence? | [PDF tagged reading order](PDF-TAG-ORDER-REPLAY.md) | Poppler pdfinfo; see replay dependencies |
 | Does the final poster encode the independently approved QR payload? | [QR payload receipt](QR-PAYLOAD-RECEIPT.md) | Pillow, ZXing-C++ |
 | Did JPEG-to-PNG conversion preserve the oriented decoded RGB pixels? | [JPEG–PNG receipt](JPEG-PNG-RECEIPT.md) | Pillow; ImageMagick for the replay |
 | Does a known line have the expected length under the declared DXF units? | [DXF line and batch review](DXF-LINE-RECEIPT.md) | ezdxf |
@@ -78,6 +80,7 @@ Bash-specific; other shells need their own status handling.
 | Did exact CSV identifiers survive import/export? | [CSV ID receipt](id_receipt.py) | None |
 | Did each original row survive exactly once after joining? | [Row-grain receipt](row_grain_receipt.py) | None |
 | Are identifiers still literal text after CSV to XLSX? | [CSV–XLSX ID receipt](CSV-XLSX-ID-RECEIPT.md) | openpyxl |
+| Did Excel export the intended worksheet revision and row-value associations? | [Worksheet selection and handoff](XLSX-SHEET-SELECTION-REPLAY.md) | pandas, openpyxl, XlsxWriter for replay |
 | Did stored spreadsheet text survive Markdown export? | [XLSX text receipt](XLSX-TEXT-RECEIPT.md) | openpyxl, see guide |
 | Do selected stored SUM formula caches equal their independent expected values? | [Formula receipt](formula_receipt.py) | openpyxl |
 | Did selected calendar dates survive a change of XLSX date system? | [Stored XLSX date receipt](XLSX-DATE-VALUE-RECEIPT.md) | openpyxl |
