@@ -84,3 +84,29 @@ were 1 through 4. The opt-in receipt rejected all four missing label
 positions; an independently labeled control passed. This illustrates an
 optional delivery contract, not a general defect in PDF merge tools.
 The integration fixture additionally needs pypdf.
+
+### Independent W3C PDF17 teaching document
+
+[W3C's PDF17 technique](https://www.w3.org/WAI/WCAG21/Techniques/pdf/PDF17)
+provides a five-page [working PDF](https://www.w3.org/WAI/WCAG21/working-examples/pdf-page-numbers/page-numbers.pdf)
+with Roman front matter and Arabic main-page numbering. The local
+download has SHA-256
+`a680a8e52b4a9a3df0ed9b45eefb0d116d8b9384d468b662e71a902e7a29f51a`.
+PDFium independently reads labels i, ii, iii, iv, 1. We appended one
+fictional labeled page (A-1), using actual Poppler pdfunite 25.03.0.
+All six rendered page positions matched but **all six navigation
+labels were lost**. The opt-in receipt rejected positions 1–6;
+an explicitly relabeled control preserved both comparisons.
+
+```sh
+python examples/pdf17_label_replay.py page-numbers.pdf --out local-pdf17-replay
+```
+
+The replay needs the public source PDF, PDFium/Pillow, pdfunite, pypdf
+and ReportLab, and writes only a new local directory. The observed
+run used pypdf 6.21.4, pypdfium2 5.13.0, Pillow 13.0.0. No source
+document or modified PDF is bundled. This verifies only raster
+sequence and the navigation-label contract; neither the merge nor
+the relabeled control is certified for accessibility, tags, reading
+order or WCAG compliance. The input sample is a teaching example,
+not a customer document.
