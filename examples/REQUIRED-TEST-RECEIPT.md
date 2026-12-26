@@ -51,3 +51,60 @@ merge test itself, see [PDF merge receipt](PDF-MERGE-RECEIPT.md).
 ```sh
 python -m unittest discover -s examples -p test_required_test_receipt.py -v
 ```
+
+
+## pytest native outcome receipt
+
+For trusted pytest suites, the optional [pytest companion](required_pytest_receipt.py)
+records the native setup, call and teardown events for each required node
+ID. From your test repository root (pytest already installed), use the
+absolute path to the example script:
+
+```sh
+python /path/to/batchreceipt/examples/required_pytest_receipt.py --require tests/test_api.py::test_delivery --out receipt.json tests
+```
+
+The report is a new JSON file, independent of test stdout. Exit 0 requires
+the native suite to exit 0 and each distinct declared node ID to start
+exactly once, with an ordinary pass in all three phases and no xfail/xpass
+marker. A non-strict XPASS may be useful test progress, but it does not
+satisfy this intentionally stricter acceptance policy. If the pytest
+configuration enables `--runxfail`, the receipt rejects the run
+because the markers are disabled. Exit 1 means acceptance not met; exit
+2 covers invalid invocation or unavailable receipt writing.
+
+Measured in isolated processes with pytest 8.4.2 and 9.0.2 (Python 3.12),
+with optional plugin autoload disabled, using invented tests:
+
+| Fixture | Native pytest exit | Ordinary-pass receipt |
+| --- | ---: | ---: |
+| All phases pass | 0 | 0 |
+| Skip / expected failure | 0 | 1 |
+| Non-strict XPASS | 0 | 1 |
+| Strict XPASS / setup error / teardown error | 1 | 1 |
+| Required ID absent despite unrelated pass | 0 | 1 |
+| Collect-only | 0 | 1 |
+| Run with xfail markers disabled | 0 | 1 |
+
+In both versions, actual JUnit XML from a normal pass and non-strict
+XPASS had tests=1, failures=0, errors=0, skipped=0 and no result child
+element on the testcase. Their native events differ: XPASS has an
+xfail marker on the passing call. This is a policy distinction, not
+a pytest bug. Two identical explicit selectors were deduplicated to
+one observed run, which satisfies the declared exactly-once execution
+policy; multiple actual start events do not.
+
+The command takes test paths or node selectors, not arbitrary CLI
+options. It is an in-process observer of trusted pytest execution,
+not a sandbox or attestation against hostile tests/plugins. It does
+not prove test quality, assertion coverage, or environment isolation.
+Use the node IDs reported by your actual test configuration, and
+do not publish private test identifiers without reviewing them.
+
+```sh
+python -m unittest discover -s examples -p test_required_pytest_receipt.py -v
+```
+
+The native integration is optional locally; the Linux Python 3.12
+CI job installs pinned pytest and requires the named integration
+test to actually execute.
