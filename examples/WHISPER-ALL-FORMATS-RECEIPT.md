@@ -152,3 +152,50 @@ are unknown in advance, and use exact expected row counts only when
 independently available. The earlier mixed-input CLI control and this
 writer-only experiment test different boundaries. No model call is needed
 for this additional replay, and no upstream issue or PR is changed.
+
+## Why every attempt needs a fresh stage, even with atomic file writers
+
+A separate writer proposal, [geodelab's Whisper PR #2975](https://github.com/openai/whisper/pull/2975),
+was independently tested by TheOutlandsDev. We reproduced their
+observation with the actual writer source at
+[5d2457f](https://github.com/openai/whisper/commit/5d2457f489b59058da3bf8498d6af37a11281630),
+an explicitly authored synthetic result, and an intentionally
+non-JSON-serializable field. This is a different proposed change from
+the exit-status work in #2959; the two proposals were not combined.
+
+| Output directory after a failed second attempt | TXT/VTT/SRT/TSV | JSON/JSONL |
+| --- | --- | --- |
+| Reused, with six valid files from attempt A | Attempt B | Attempt A (still valid) |
+| New, empty | Attempt B | Missing |
+
+The JSON writer preserves the previous ordinary file when serialization
+fails; JSONL is not reached. That preservation is a useful per-file
+property, but it does not make all six files a single atomic deliverable.
+The failed reused run has six readable paths despite containing two
+old results. A successful repeated attempt with identical content also
+produced byte-identical outputs: requiring changed bytes would wrongly
+reject it.
+
+We checksum-verified the published beta.2 zipapp and ran an existing-stage
+invocation with a harmless marker producer. It exited 2 **before**
+launching the producer, preserving every previous file. This supports
+the existing fresh-stage rule, not a claim of new provenance detection.
+Honor a producer's failure status even when every expected path exists.
+
+Reproduce offline after obtaining the exact clean writer checkout and
+the original beta.2 zipapp:
+
+```sh
+git init whisper-writer-pr
+git -C whisper-writer-pr fetch --depth 1 https://github.com/openai/whisper.git refs/pull/2975/head
+git -C whisper-writer-pr checkout --detach FETCH_HEAD
+git -C whisper-writer-pr rev-parse HEAD
+python -B -m examples.whisper_attempt_replay --whisper-checkout whisper-writer-pr --app batchreceipt-0.1.0-beta.2.pyz
+```
+
+The script refuses other revisions and package checksums. No model or
+audio is accessed; only the actual writer code runs against disposable
+synthetic files. Keep each processing attempt in a new stage, retain
+the previous successful delivery separately, and promote the new one
+only when its producer and receipt checks pass. Neither upstream author
+nor reviewer is claimed to have adopted or endorsed BatchReceipt.
