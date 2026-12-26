@@ -298,3 +298,5 @@ it. Keep actual private artifacts and report identifiers local.
 - **Nullable text delivery:** [Parquet null and literal empty text](PARQUET-TEXT-RECEIPT.md) checks row-keyed values independently of CSV reader null/quoting policy.
 
 - **End-to-end typed data delivery:** [Parquet three-layer replay](PARQUET-DELIVERY-REPLAY.md) combines actual nonempty artifact receipts, decimal/null acceptance, and PackReceipt transfer checks.
+
+- **Explicit row scope:** [XLSX stored row-hidden flags and CSV membership](XLSX-ROW-SCOPE-RECEIPT.md) distinguishes an all-record export from an independently approved not-hidden selection.
