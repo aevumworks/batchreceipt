@@ -304,3 +304,5 @@ it. Keep actual private artifacts and report identifiers local.
 - **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.
 
 - **Hyperlink destinations:** [XLSX stored links versus cell values](XLSX-LINK-RECEIPT.md) catches lost or changed document destinations even when ordinary spreadsheet values agree.
+
+- **Known-byte partial retry:** [1,024-input retry and fresh full-stage replay](KNOWN-DIGEST-RETRY-REPLAY.md) checks recovery of equal-size swaps and an omitted artifact without overwriting earlier attempts.
