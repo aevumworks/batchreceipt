@@ -39,6 +39,7 @@ jobs:
           --require test_json_schema_receipt.SchemaReceiptTests.test_explicit_format_assertion_and_unavailable_checker
           --require test_json_schema_receipt.SchemaReceiptTests.test_format_cli_exit
           --require test_xlsx_date_value_receipt.ActualDateSystemTests.test_raw_serial_and_decoded_date_are_different_contracts
+          --require test_xlsx_date_value_receipt.ActualDateSystemTests.test_workbook_flag_only_changes_date_not_plain_integer
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_exact_wrong_and_missing
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_multiple_qr_even_if_one_matches
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_utf8_and_final_newline_are_literal

@@ -57,3 +57,31 @@ python -m unittest discover -s examples -p test_xlsx_date_value_receipt.py -v
 For a month-membership or row-identity audit, use the relevant
 BatchReceipt CSV examples with independently verified row keys.
 This check is a narrower precondition on the stored calendar value.
+
+## A single metadata change, with every worksheet byte unchanged
+
+The original replay constructed separate workbooks. A stronger control
+starts with one XlsxWriter workbook containing Microsoft's documented
+2011-07-05 example: B2 is formatted as a date and C2 is an ordinary
+integer, both stored as 40729. In a new disposable copy we add only
+`date1904="1"` to `workbookPr` in `xl/workbook.xml`. A third copy also
+re-encodes only B2 to serial 39267. The native ZIP member comparison
+verifies that all members, including `xl/styles.xml` and the complete
+worksheet XML, are byte-identical in the flag-only variant except for
+`xl/workbook.xml`. Both new files pass ZIP CRC checks.
+
+| Fixture | B2 serial | openpyxl B2 | openpyxl C2 | Date receipt |
+| --- | ---: | --- | ---: | --- |
+| Original | 40729 | 2011-07-05 | 40729 | Match |
+| Workbook flag only | 40729 | 2015-07-06 | 40729 | Mismatch |
+| Flag plus re-encoded B2 | 39267 | 2011-07-05 | 40729 | Match |
+
+Observed with XlsxWriter 3.3.5 and openpyxl 3.1.5 (not Excel UI). C2
+remained an ordinary integer in every case. This proves that checking
+only the sheet XML and style definitions cannot establish the intended
+calendar date; conversely, changing the date base does not imply changing
+all numeric cells. A complete-package digest detects the bytes changed
+but does not decide whether the new calendar value is right. The existing
+read-only date receipt supplies that independent declared-date check. No
+real spreadsheet was edited; the native test synthesizes its own files
+and confirms the three resulting workbooks remain unchanged on review.
