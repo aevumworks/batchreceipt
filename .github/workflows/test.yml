@@ -16,7 +16,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install optional receipt and replay test dependencies
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
-        run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2 pypdfium2==5.13.0 reportlab==4.4.10 pypdf==6.21.4 pyarrow==25.0.1 pytest==8.4.2 ezdxf==1.4.5 pymupdf==1.26.6
+        run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2 pypdfium2==5.13.0 reportlab==4.4.10 pypdf==6.21.4 pyarrow==25.0.1 pytest==8.4.2 ezdxf==1.4.5 pymupdf==1.26.6 safetensors==0.6.2
       - name: Install Poppler for required tag-order replay
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
@@ -71,6 +71,8 @@ jobs:
           --require test_png_profile_receipt.PNGProfileReceiptTests.test_profile_absence_and_changed_pixels_are_independent
           --require test_dxf_insert_line_receipt.DXFInsertLineTests.test_actual_block_geometry_and_instance_transform_are_distinct
           --require test_dxf_polyline_receipt.DXFPolylineTests.test_native_same_vertices_different_arcs_and_closure
+          --require test_safetensors_schema_receipt.TensorSchemaTests.test_native_same_size_different_schema
+          --require test_safetensors_schema_receipt.TensorSchemaTests.test_invalid_and_oversized_header_unavailable
           --require test_example_guide.GuideTests.test_all_example_markdown_guides_are_indexed
           --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
