@@ -49,6 +49,11 @@ class ZipappTests(unittest.TestCase):
             compiler = run("--compile-contract", "plan.csv", "--out", "contract.json")
             self.assertEqual(compiler.returncode, 0, compiler.stderr)
             self.assertEqual(json.loads((work / "contract.json").read_text())["inputs"][0]["id"], "001")
+            before = {p.name for p in work.iterdir()}
+            preflight = run("--validate-contract", "contract.json")
+            self.assertEqual(preflight.returncode, 0, preflight.stderr)
+            self.assertEqual(json.loads(preflight.stdout)["artifact_kinds"], {"json": 2})
+            self.assertEqual({p.name for p in work.iterdir()}, before)
             producer = "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_text('{}')"
             receipt = run("--contract", "contract.json", "--stage", "out", "--",
                           sys.executable, "-c", producer, "{out}")

@@ -37,6 +37,15 @@ def main():
         compiled = json.loads((work / "compiled.json").read_text(encoding="utf-8"))
         if [item["id"] for item in compiled["inputs"]] != ["a", "b"]:
             raise RuntimeError("compiled input IDs differ")
+        before = {p.name for p in work.iterdir()}
+        validated = subprocess.run([command, "--validate-contract", "compiled.json"],
+                                   cwd=work, capture_output=True, text=True, check=True)
+        plan_summary = json.loads(validated.stdout)
+        if (plan_summary.get("contract_valid") is not True or plan_summary["inputs"] != 2
+                or plan_summary["artifacts"] != 2 or "ok" in plan_summary
+                or {p.name for p in work.iterdir()} != before):
+            raise RuntimeError("installed contract preflight failed or wrote files")
+        print("Installed CLI: read-only contract preflight verified.")
         for contract, stage, checked in (("example.json", "out", True),
                                          ("compiled.json", "csv-out", False)):
             result = subprocess.run(

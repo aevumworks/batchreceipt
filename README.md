@@ -186,6 +186,28 @@ all writes; otherwise stop the producer's workers and revalidate independently.
 No deadline is imposed by default, and timeout never means a successful job
 even if every declared artifact is present.
 
+### Validate a plan before launching a producer (development source)
+
+For an existing JSON contract, run a read-only preflight independently
+of an expensive local conversion, model or batch job:
+
+```sh
+batchreceipt --validate-contract contract.json
+batchreceipt --validate-contract contract.json --strict-directory-names
+```
+
+The same contract-validation function as the execution path checks
+the JSON schema, duplicate keys, declared IDs, portable output paths,
+and collisions. The strict option also checks parent-directory spelling.
+Exit 0 means the **contract**, not the delivery, is valid. JSON reports
+`phase: "contract_preflight"`, `contract_valid: true`, input and artifact
+counts, and counts by check kind. Invalid plans exit 2. No producer
+command or stage is accepted, no files are generated or updated, and
+the positive summary does not include artifact paths or input IDs.
+Error diagnostics can include offending names; keep them local.
+This option does not test the producer, disk availability or output
+contents. It is not present in the published beta.2 zipapp.
+
 ### Opt-in exact stage inventory (development source)
 
 For a dedicated deliverable directory, use `--exact-stage` before the

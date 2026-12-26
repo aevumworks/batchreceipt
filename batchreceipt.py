@@ -122,6 +122,34 @@ def validate_contract(data, *, strict_directory_names=False):
     return data["inputs"]
 
 
+def validate_contract_main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Validate an explicit BatchReceipt JSON contract without a producer or stage.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("contract", type=Path)
+    parser.add_argument("--strict-directory-names", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        inputs = load_contract(args.contract, strict_directory_names=args.strict_directory_names)
+        kinds = {}
+        count = 0
+        for item in inputs:
+            for artifact in item["artifacts"]:
+                kind = artifact.get("kind", "file")
+                kinds[kind] = kinds.get(kind, 0) + 1
+                count += 1
+        report = {"version": 1, "phase": "contract_preflight", "contract_valid": True,
+                  "inputs": len(inputs), "artifacts": count, "artifact_kinds": kinds,
+                  "strict_directory_names": args.strict_directory_names}
+    except (OSError, ValueError, RecursionError) as exc:
+        print(json.dumps({"version": 1, "phase": "contract_preflight", "contract_valid": False,
+                          "preflight_error": str(exc)}, ensure_ascii=True))
+        return 2
+    print(json.dumps(report, ensure_ascii=True))
+    return 0
+
+
 def contract_from_csv(path, *, strict_directory_names=False):
     """Compile explicit spreadsheet-exported rows, without guessing artifact names."""
     by_id = {}
@@ -414,6 +442,8 @@ def main(argv=None):
     if args == ["--version"]:
         print(__version__)
         return 0
+    if args and args[0] == "--validate-contract":
+        return validate_contract_main(args[1:])
     if args and args[0] == "--compile-contract":
         return contract_main(args[1:])
     if args == ["--demo"]:
@@ -426,7 +456,7 @@ def main(argv=None):
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo by itself, or --compile-contract TABLE --out CONTRACT to compile a CSV.",
+        epilog="Try --demo, --validate-contract CONTRACT, or --compile-contract TABLE --out CONTRACT.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--stage", required=True, type=Path,
