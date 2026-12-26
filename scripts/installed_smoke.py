@@ -1,6 +1,7 @@
 """Run the installed console entry point from outside the source checkout."""
 from importlib.metadata import version
 import json
+import hashlib
 from pathlib import Path
 import shutil
 import subprocess
@@ -71,6 +72,18 @@ def main():
         if (exact.returncode != 1 or report["retry_candidates"] != []
                 or report["stage_inventory"]["unexpected_files"] != ["extra.txt"]):
             raise RuntimeError("installed exact inventory failed")
+        fixed = {"version": 1, "inputs": [{"id": "fixed", "artifacts": [{
+            "path": "a.json", "expected_sha256": hashlib.sha256(b"{}").hexdigest()}]}]}
+        (work/"known.json").write_text(json.dumps(fixed))
+        fixed_result = subprocess.run([command, "--contract", "known.json", "--stage", "known",
+                                       "--", sys.executable, "-c",
+                                       "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_bytes(b'[]')",
+                                       "{out}"], cwd=work, capture_output=True, text=True)
+        digest_receipt = json.loads(fixed_result.stdout)
+        if (fixed_result.returncode != 1 or digest_receipt["retry_candidates"] != ["fixed"]
+                or digest_receipt["inputs"][0]["artifacts"][0]["sha256_matches"] is not False):
+            raise RuntimeError("installed known-byte identity check failed")
+        print("Installed CLI: expected SHA-256 mismatch detected.")
         print(f"Installed CLI {declared_version}: version and exact inventory verified.")
 
 

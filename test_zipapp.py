@@ -1,4 +1,5 @@
 import json
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -66,6 +67,13 @@ class ZipappTests(unittest.TestCase):
             result = json.loads(exact.stdout)
             self.assertEqual(result["retry_candidates"], [])
             self.assertEqual(result["stage_inventory"]["unexpected_files"], ["extra.txt"])
+            fixed = {"version": 1, "inputs": [{"id": "fixed", "artifacts": [{
+                "path": "a.json", "expected_sha256": hashlib.sha256(b"{}").hexdigest()}]}]}
+            (work / "known.json").write_text(json.dumps(fixed))
+            checked = run("--contract", "known.json", "--stage", "known", "--",
+                          sys.executable, "-c", "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_bytes(b'[]')", "{out}")
+            self.assertEqual(checked.returncode, 1, checked.stderr)
+            self.assertEqual(json.loads(checked.stdout)["inputs"][0]["artifacts"][0]["status"], "wrong_digest")
 
     def test_builder_refuses_existing_output(self):
         with tempfile.TemporaryDirectory() as tmp:

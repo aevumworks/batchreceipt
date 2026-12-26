@@ -186,6 +186,35 @@ all writes; otherwise stop the producer's workers and revalidate independently.
 No deadline is imposed by default, and timeout never means a successful job
 even if every declared artifact is present.
 
+### Optional known-byte identity (development source)
+
+If an artifact must equal independently approved, fixed bytes (for
+example a copied binary asset), add an `expected_sha256` field to its
+JSON artifact declaration. It requires exactly 64 lowercase hex digits.
+
+```json
+{"path":"empty.bin","kind":"file","expected_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
+```
+
+The example explicitly approves an empty file. Existing kind checks
+still run first; the SHA-256 check then reads in bounded blocks.
+A digest mismatch reports `wrong_digest`, `sha256_matches: false` and
+the corresponding retry candidate. A match reports true; if a preceding
+check or file read fails, the digest result is null. Artifacts without
+this field retain their prior behavior and output shape. Use
+independently approved digests, not values harvested from the delivery
+under test. The CSV compiler still emits the simple three-column plan;
+add known digests in JSON when appropriate.
+
+Native regression swapped two different five-byte binary payloads while
+preserving filenames, byte counts and exact stage inventory. The ordinary
+receipt passed, the digest contract rejected both artifacts, and the
+same contract passed correct payloads. This is an opt-in byte identity
+check, not a guarantee about dynamically produced content, provenance
+or an atomic scan of concurrently changing files. Keep the stage quiet;
+use PackReceipt separately to freeze an accepted package for transfer.
+This feature is not in the released beta.2.
+
 ### Validate a plan before launching a producer (development source)
 
 For an existing JSON contract, run a read-only preflight independently

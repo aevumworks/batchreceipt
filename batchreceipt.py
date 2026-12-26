@@ -1,6 +1,7 @@
 """Run an existing batch CLI and verify its declared artifacts per input."""
 import argparse
 import csv
+import hashlib
 import json
 import math
 import ntpath
@@ -84,7 +85,7 @@ def validate_contract(data, *, strict_directory_names=False):
             raise ContractError(f"duplicate input id: {ident!r}")
         ids.add(ident)
         for art in item["artifacts"]:
-            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows"}
+            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256"}
                     or "path" not in art or art.get("kind", "file") not in
                     ("file", "nonempty", "json", "csv", "jsonl")):
                 raise ContractError(f"invalid artifact for {ident!r}")
@@ -102,6 +103,11 @@ def validate_contract(data, *, strict_directory_names=False):
                                            or type(art["expected_rows"]) is not int
                                            or art["expected_rows"] < 0):
                 raise ContractError("expected_rows requires kind=csv or jsonl and a nonnegative integer")
+            if "expected_sha256" in art:
+                digest = art["expected_sha256"]
+                if (not isinstance(digest, str) or len(digest) != 64
+                        or any(c not in "0123456789abcdef" for c in digest)):
+                    raise ContractError("expected_sha256 requires 64 lowercase hexadecimal digits")
             original = output_parts(art["path"])
             parts = tuple(portable_name_key(part) for part in original)
             if strict_directory_names:
@@ -237,6 +243,15 @@ def inspect_artifact(stage, art, ident):
         path = path / part
         if path.is_symlink():
             return "symlink", None
+        if "expected_sha256" in art:
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                return "missing", None
+            except OSError:
+                return "unreadable", None
+            if getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0):
+                return "symlink", None
     try:
         if not path.exists():
             return "missing", None
@@ -246,10 +261,10 @@ def inspect_artifact(stage, art, ident):
         kind = art.get("kind", "file")
         if kind == "nonempty" and not size:
             return "empty", size
-        if kind == "csv":
-            return inspect_csv(path, art), size
-        if kind == "jsonl":
-            return inspect_jsonl(path, art), size
+        if kind in ("csv", "jsonl"):
+            status = inspect_csv(path, art) if kind == "csv" else inspect_jsonl(path, art)
+            if status != "ok":
+                return status, size
         if kind == "json":
             try:
                 value = read_json(path)
@@ -258,6 +273,20 @@ def inspect_artifact(stage, art, ident):
             if "identity_key" in art:
                 if not isinstance(value, dict) or value.get(art["identity_key"]) != ident:
                     return "wrong_identity", size
+        if "expected_sha256" in art:
+            digest = hashlib.sha256()
+            length = 0
+            with path.open("rb") as stream:
+                before = os.fstat(stream.fileno())
+                while block := stream.read(1024 * 1024):
+                    digest.update(block)
+                    length += len(block)
+                after = os.fstat(stream.fileno())
+            if (length != size or length != before.st_size or length != after.st_size
+                    or before.st_mtime_ns != after.st_mtime_ns):
+                return "unreadable", None
+            if digest.hexdigest() != art["expected_sha256"]:
+                return "wrong_digest", size
         return "ok", size
     except OSError:
         return "unreadable", None
@@ -368,8 +397,11 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
                 status, size = "not_in_inventory", None
             else:
                 status, size = inspect_artifact(stage, art, ident)
-            artifacts.append({"path": art["path"], "status": status, "bytes": size,
-                              "identity_checked": status == "ok" and "identity_key" in art})
+            row = {"path": art["path"], "status": status, "bytes": size,
+                   "identity_checked": status == "ok" and "identity_key" in art}
+            if "expected_sha256" in art:
+                row["sha256_matches"] = True if status == "ok" else False if status == "wrong_digest" else None
+            artifacts.append(row)
         rows.append({"id": ident, "ok": all(a["status"] == "ok" for a in artifacts),
                      "artifacts": artifacts})
     retry = [r["id"] for r in rows if not r["ok"]]
