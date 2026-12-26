@@ -19,6 +19,14 @@ the successful file. See [contract kinds and CLI usage](../README.md)
 for nonempty, JSON, JSON Lines and CSV output checks.
 
 
+## Check a video delivery without installing BatchReceipt
+
+[Three requested FFmpeg video segments, only two delivered](FFMPEG-SEGMENT-DELIVERY.md)
+uses the published portable beta.2, a UTF-8 spreadsheet contract and a
+synthetic six-second video. Stream copy exits zero but yields two clips;
+forced keyframes produce three in this fixture. Independent FFprobe
+checks distinguish the actual clip durations from mere file presence.
+
 ## Keep failures visible when saving the receipt in CI
 
 In Bash, a plain `batchreceipt ... | tee receipt.json` can report the
