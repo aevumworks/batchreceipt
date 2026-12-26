@@ -52,3 +52,43 @@ and row identity match; exit 1 means changes; exit 2 means comparison
 unavailable. It does not validate numbers, functions, CSV formatting
 equivalence beyond parsed strings, or the validity of the approved data.
 This is a source-tree example, not included in the existing beta.2 wheel.
+
+## Same row count and literal identifiers, wrong joined payload
+
+The [native SQLite collation replay](sqlite_collation_join_replay.py)
+uses a deliberately authored roster of 16 distinct identifier strings
+and an independently authored payload for each. A scalar SQL lookup
+with a deterministic first-match rule can hide the multiple matches
+caused by a different comparison policy. All input rows are still
+exported, with the original literal key and identifier.
+
+```sh
+python -B -m examples.sqlite_collation_join_replay
+python -B -m unittest discover -s examples -p test_sqlite_collation_join_replay.py -v
+```
+
+Actual Python SQLite 3.55.0 produced these three CSV files in a new
+BatchReceipt stage. The process and structural acceptance exited 0,
+and the exact stage had no unexpected or missing files.
+
+| Explicit lookup collation | Expected/actual rows | Structural receipt | Exact text receipt |
+| --- | --- | --- | --- |
+| BINARY | 16/16 | ok | exit 0 |
+| NOCASE | 16/16 | ok | exit 1 — records 2,3,4 |
+| RTRIM | 16/16 | ok | exit 1 — records 6,7 |
+
+The independent stable row key and original identifier both match in
+all 16 rows. Only the associated payload changes. This is why preserving
+identifiers or counts alone does not establish the right relationship.
+The [DigitWitness native collation audit](https://github.com/aevumworks/digitwitness/blob/70f233c437644023de868031e841ddfc17d52804/sqlite-collation-audit.mjs)
+separately demonstrates the 16/28/22 raw same-roster join cardinalities
+on the same literal-string fixture. The scalar lookup deliberately
+collapses that cardinality to make a wrong result appear complete;
+it is not recommended as a way to fix a join.
+
+For a real approved export, declare the independent row key and the
+payload field together in the text receipt, not just the identifier.
+The source fixture stays unchanged. All databases are disposable and
+in memory; neither product accesses a user's database or prescribes a
+collation for a business rule. This is a source-only synthetic replay,
+not a field error-rate measurement.

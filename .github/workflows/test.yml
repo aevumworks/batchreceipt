@@ -59,6 +59,7 @@ jobs:
           --require test_xlsx_error_receipt.ErrorReceiptTests.test_bounds_and_unavailable
           --require test_xlsx_row_scope_receipt.RowScopeTests.test_native_pandas_exports_hidden_rows
           --require test_xlsx_link_receipt.LinkReceiptTests.test_actual_xlsx_visible_cells_survive_link_loss
+          --require test_sqlite_collation_join_replay.SQLiteCollationJoinReplay.test_native_same_count_lookup_can_attach_wrong_payload
           --require test_example_guide.GuideTests.test_all_example_markdown_guides_are_indexed
           --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
