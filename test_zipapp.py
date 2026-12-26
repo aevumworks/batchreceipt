@@ -72,10 +72,17 @@ class ZipappTests(unittest.TestCase):
                 f"fixed,a.json,file,{hashlib.sha256(b'{}').hexdigest()}\n", encoding="utf-8")
             compiled_digest = run("--compile-contract", "known.csv", "--out", "known.json")
             self.assertEqual(compiled_digest.returncode, 0, compiled_digest.stderr)
-            checked = run("--contract", "known.json", "--stage", "known", "--",
+            pin = hashlib.sha256((work / "known.json").read_bytes()).hexdigest()
+            denied = run("--contract", "known.json", "--require-contract-sha256", "0"*64,
+                         "--stage", "wrong-pin", "--", sys.executable, "-c", "raise SystemExit(9)")
+            self.assertEqual(denied.returncode, 2, denied.stderr)
+            self.assertFalse((work / "wrong-pin").exists())
+            checked = run("--contract", "known.json", "--stage", "known",
+                          "--require-contract-sha256", pin, "--",
                           sys.executable, "-c", "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_bytes(b'[]')", "{out}")
             self.assertEqual(checked.returncode, 1, checked.stderr)
             self.assertEqual(json.loads(checked.stdout)["inputs"][0]["artifacts"][0]["status"], "wrong_digest")
+            self.assertEqual(json.loads(checked.stdout)["contract_sha256"], pin)
 
     def test_builder_refuses_existing_output(self):
         with tempfile.TemporaryDirectory() as tmp:

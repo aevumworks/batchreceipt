@@ -77,15 +77,24 @@ def main():
             f"fixed,a.json,file,{hashlib.sha256(b'{}').hexdigest()}\n", encoding="utf-8")
         subprocess.run([compiler, "known.csv", "--out", "known.json"], cwd=work,
                        capture_output=True, text=True, check=True)
+        plan_digest = hashlib.sha256((work / "known.json").read_bytes()).hexdigest()
+        denied = subprocess.run([command, "--contract", "known.json",
+                                 "--require-contract-sha256", "0"*64,
+                                 "--stage", "wrong-plan", "--", sys.executable, "-c", "raise SystemExit(9)"],
+                                cwd=work, capture_output=True, text=True)
+        if denied.returncode != 2 or (work / "wrong-plan").exists():
+            raise RuntimeError("installed contract pin did not refuse before stage")
         fixed_result = subprocess.run([command, "--contract", "known.json", "--stage", "known",
+                                       "--require-contract-sha256", plan_digest,
                                        "--", sys.executable, "-c",
                                        "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_bytes(b'[]')",
                                        "{out}"], cwd=work, capture_output=True, text=True)
         digest_receipt = json.loads(fixed_result.stdout)
         if (fixed_result.returncode != 1 or digest_receipt["retry_candidates"] != ["fixed"]
+                or digest_receipt["contract_sha256"] != plan_digest
                 or digest_receipt["inputs"][0]["artifacts"][0]["sha256_matches"] is not False):
             raise RuntimeError("installed known-byte identity check failed")
-        print("Installed CLI: CSV-compiled expected SHA-256 mismatch detected.")
+        print("Installed CLI: pinned contract refused mismatch; CSV-compiled artifact SHA-256 detected.")
         print(f"Installed CLI {declared_version}: version and exact inventory verified.")
 
 

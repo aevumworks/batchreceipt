@@ -783,3 +783,28 @@ with neither control marker; isolated portable and installed wheel
 demos passed. These are exact membership and first-run observations,
 not a universal guarantee of safe contents. The public beta.2
 release has not been changed.
+
+
+### Pin the approved contract itself (development source)
+
+A structurally valid stale plan can name the same files but omit a required
+artifact digest. Obtain the exact SHA-256 of the independently approved JSON
+plan and retain it separately from the attempted delivery. Use it in both
+read-only preflight and the actual run:
+
+```sh
+batchreceipt --validate-contract plan.json --require-contract-sha256 APPROVED_SHA256
+batchreceipt --contract plan.json --require-contract-sha256 APPROVED_SHA256 --stage fresh -- producer "{out}"
+```
+
+Replace `APPROVED_SHA256` with the approved 64 lowercase hexadecimal
+characters, and `producer` with the actual command. The opt-in flag
+rejects different exact bytes before creating a stage or launching the
+producer. A matching pin adds `contract_sha256` to the result, including
+a completed failed-delivery receipt, while legacy result shapes are unchanged.
+The same bytes are hashed and parsed once; the digest binds the loaded
+contract snapshot, not the file's later contents. A formatting-only
+change (including CRLF versus LF) requires a new approved digest.
+This does not sign the report, bind producer arguments or authorize artifact
+contents. Protect the independently approved digest and use the artifact
+checks separately. The public beta.2 does not include this option.

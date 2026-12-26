@@ -68,6 +68,24 @@ def load_contract(path, *, strict_directory_names=False):
     return validate_contract(read_json(path), strict_directory_names=strict_directory_names)
 
 
+def valid_sha256(value):
+    return (isinstance(value, str) and len(value) == 64
+            and all(c in "0123456789abcdef" for c in value))
+
+
+def load_pinned_contract(path, expected, *, strict_directory_names=False):
+    """Hash and validate the same loaded bytes; never reread for parsing."""
+    if not valid_sha256(expected):
+        raise ContractError("required contract SHA-256 must be 64 lowercase hexadecimal digits")
+    raw = path.read_bytes()
+    actual = hashlib.sha256(raw).hexdigest()
+    if actual != expected:
+        raise ContractError("contract SHA-256 does not match the approved bytes")
+    data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                      parse_constant=bad_constant)
+    return validate_contract(data, strict_directory_names=strict_directory_names), actual
+
+
 def validate_contract(data, *, strict_directory_names=False):
     if (not isinstance(data, dict) or set(data) != {"version", "inputs"}
             or type(data["version"]) is not int or data["version"] != 1
@@ -105,8 +123,7 @@ def validate_contract(data, *, strict_directory_names=False):
                 raise ContractError("expected_rows requires kind=csv or jsonl and a nonnegative integer")
             if "expected_sha256" in art:
                 digest = art["expected_sha256"]
-                if (not isinstance(digest, str) or len(digest) != 64
-                        or any(c not in "0123456789abcdef" for c in digest)):
+                if not valid_sha256(digest):
                     raise ContractError("expected_sha256 requires 64 lowercase hexadecimal digits")
             original = output_parts(art["path"])
             parts = tuple(portable_name_key(part) for part in original)
@@ -135,9 +152,16 @@ def validate_contract_main(argv=None):
     )
     parser.add_argument("contract", type=Path)
     parser.add_argument("--strict-directory-names", action="store_true")
+    parser.add_argument("--require-contract-sha256",
+                        help="require exact independently approved contract bytes")
     args = parser.parse_args(argv)
     try:
-        inputs = load_contract(args.contract, strict_directory_names=args.strict_directory_names)
+        if args.require_contract_sha256 is not None:
+            inputs, pinned = load_pinned_contract(args.contract, args.require_contract_sha256,
+                                                  strict_directory_names=args.strict_directory_names)
+        else:
+            inputs = load_contract(args.contract, strict_directory_names=args.strict_directory_names)
+            pinned = None
         kinds = {}
         count = 0
         for item in inputs:
@@ -148,6 +172,8 @@ def validate_contract_main(argv=None):
         report = {"version": 1, "phase": "contract_preflight", "contract_valid": True,
                   "inputs": len(inputs), "artifacts": count, "artifact_kinds": kinds,
                   "strict_directory_names": args.strict_directory_names}
+        if pinned is not None:
+            report["contract_sha256"] = pinned
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"version": 1, "phase": "contract_preflight", "contract_valid": False,
                           "preflight_error": str(exc)}, ensure_ascii=True))
@@ -499,6 +525,8 @@ def main(argv=None):
         epilog="Try --demo, --validate-contract CONTRACT, or --compile-contract TABLE --out CONTRACT.",
     )
     parser.add_argument("--contract", required=True, type=Path)
+    parser.add_argument("--require-contract-sha256",
+                        help="require exact independently approved contract bytes before launch")
     parser.add_argument("--stage", required=True, type=Path,
                         help="new output directory; its parent must exist")
     parser.add_argument("--strict-directory-names", action="store_true",
@@ -516,12 +544,19 @@ def main(argv=None):
     split = args.index("--")
     options = parser.parse_args(args[:split])
     try:
-        result = run_contract(load_contract(options.contract,
-                                            strict_directory_names=options.strict_directory_names),
-                              options.stage, args[split + 1:],
+        if options.require_contract_sha256 is not None:
+            inputs, pinned = load_pinned_contract(options.contract, options.require_contract_sha256,
+                                                  strict_directory_names=options.strict_directory_names)
+        else:
+            inputs = load_contract(options.contract,
+                                   strict_directory_names=options.strict_directory_names)
+            pinned = None
+        result = run_contract(inputs, options.stage, args[split + 1:],
                               timeout_seconds=options.timeout_seconds,
                               exact_stage=options.exact_stage,
                               require_distinct_files=options.require_distinct_files)
+        if pinned is not None:
+            result["contract_sha256"] = pinned
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"version": 1, "ok": False, "preflight_error": str(exc)},
                          ensure_ascii=True))
