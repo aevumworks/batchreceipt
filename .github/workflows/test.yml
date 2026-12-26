@@ -52,6 +52,7 @@ jobs:
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_declared_literal_inputs_reject_stale_formula_cache
           --require test_parquet_timestamp_receipt.ParquetReceiptTest.test_real_delivery_and_reordering
           --require test_parquet_timestamp_replay.ParquetTimestampTest.test_real_serialization_resolution
+          --require test_parquet_decimal_receipt.ParquetDecimalReceiptTest.test_native_float_bridge_schema_and_exact_reordered
           --require test_xlsx_error_receipt.ErrorReceiptTests.test_actual_dataframe_export_collapses_errors
           --require test_xlsx_error_receipt.ErrorReceiptTests.test_typed_error_and_literal_and_blank
           --require test_xlsx_error_receipt.ErrorReceiptTests.test_bounds_and_unavailable

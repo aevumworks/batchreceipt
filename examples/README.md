@@ -284,3 +284,5 @@ These tests report their own optional-dependency skips. A green suite
 does not prove a skipped integration was executed. Review the
 example's exact scope and dependency requirements before relying on
 it. Keep actual private artifacts and report identifiers local.
+
+- **Exact decimal delivery:** [Parquet decimal values and schema](PARQUET-DECIMAL-RECEIPT.md) detects numeric loss despite an identical decimal128 column, and distinguishes a changed fixed scale from numeric loss.
