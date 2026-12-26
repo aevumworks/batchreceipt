@@ -59,6 +59,7 @@ jobs:
           --require test_xlsx_error_receipt.ErrorReceiptTests.test_bounds_and_unavailable
           --require test_xlsx_row_scope_receipt.RowScopeTests.test_native_pandas_exports_hidden_rows
           --require test_example_guide.GuideTests.test_all_example_markdown_guides_are_indexed
+          --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
       - name: Run examples without optional integrations
         if: matrix.os != 'ubuntu-latest' || matrix.python != '3.12'

@@ -300,3 +300,5 @@ it. Keep actual private artifacts and report identifiers local.
 - **End-to-end typed data delivery:** [Parquet three-layer replay](PARQUET-DELIVERY-REPLAY.md) combines actual nonempty artifact receipts, decimal/null acceptance, and PackReceipt transfer checks.
 
 - **Explicit row scope:** [XLSX stored row-hidden flags and CSV membership](XLSX-ROW-SCOPE-RECEIPT.md) distinguishes an all-record export from an independently approved not-hidden selection.
+
+- **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.
