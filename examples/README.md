@@ -58,6 +58,46 @@ under `pipefail`, despite a successful producer. Do not treat an
 unwritten or partial report as acceptance. These shell examples are
 Bash-specific; other shells need their own status handling.
 
+## A successful last result is not a complete batch
+
+For independent status records, `jq -e` exits according to the **last**
+result, not all the results. Even `jq -e -s 'all(.[]; ... )'` cannot
+establish membership in an independently declared request set; it also
+returns true for an empty array. For a Batch API JSONL export, compare
+outputs against the original request IDs and the required response state.
+
+Run the [optional native jq replay](jq_batch_acceptance_replay.py) with
+jq on PATH, from the repository root:
+
+```sh
+python examples/jq_batch_acceptance_replay.py
+```
+
+Actual jq 1.7 and our existing local `batch_id_receipt` CLI evaluated
+eight invented responses. No API calls or model outputs are involved.
+The first two checks test HTTP 200 and explicit null error; the receipt
+compares the two declared IDs and requires a completed Responses body.
+
+| Input fixture | Last result | All observed | Declared receipt |
+| --- | ---: | ---: | ---: |
+| Both completed | 0 | 0 | 0 |
+| First HTTP failure | 0 | 1 | 1 |
+| Last HTTP failure | 1 | 1 | 1 |
+| Empty | 4 | 0 | 1 |
+| Missing request | 0 | 0 | 1 |
+| Repeated ID | 0 | 0 | 1 |
+| Unexpected ID | 0 | 0 | 1 |
+| HTTP 200 but incomplete body | 0 | 0 | 1 |
+
+The numbers are actual process exit codes, not accuracy estimates.
+A stronger jq filter could explicitly compare IDs and body states as
+well; the example demonstrates a missing acceptance contract, not a jq
+bug. Use `python -m examples.batch_id_receipt requests.jsonl --output
+responses.jsonl --require-responses-completed` on local files if every
+request is for /v1/responses. The receipt is not proof of semantic answer
+quality; reports include IDs and should remain private if IDs are sensitive.
+The optional test executes jq when installed; it skips cleanly otherwise.
+
 ## Preserve the acceptance exit in PowerShell scripts
 
 A PowerShell script can finish successfully as a process even after a
