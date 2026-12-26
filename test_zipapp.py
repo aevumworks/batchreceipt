@@ -83,6 +83,14 @@ class ZipappTests(unittest.TestCase):
             self.assertEqual(checked.returncode, 1, checked.stderr)
             self.assertEqual(json.loads(checked.stdout)["inputs"][0]["artifacts"][0]["status"], "wrong_digest")
             self.assertEqual(json.loads(checked.stdout)["contract_sha256"], pin)
+            rechecked = run("--verify-stage", "--contract", "known.json", "--stage", "known",
+                            "--require-contract-sha256", pin)
+            self.assertEqual(rechecked.returncode, 1, rechecked.stderr)
+            review = json.loads(rechecked.stdout)
+            self.assertEqual(review["artifacts_match"], False)
+            self.assertEqual(review["producer_executed"], False)
+            self.assertNotIn("producer_exit", review)
+            self.assertNotIn("ok", review)
 
     def test_builder_refuses_existing_output(self):
         with tempfile.TemporaryDirectory() as tmp:

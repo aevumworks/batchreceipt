@@ -401,6 +401,19 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
                     and os.path.samestat(root_identity, stage.stat()))
     except OSError:
         stage_ok = False
+    observed = inspect_stage(inputs, stage, stage_ok=stage_ok,
+                             exact_stage=exact_stage,
+                             require_distinct_files=require_distinct_files)
+    result = {"version": 1, "ok": exit_code == 0 and observed["ok"],
+              "producer_exit": exit_code, "launch_error": launch_error,
+              **{key: value for key, value in observed.items() if key not in {"version", "ok"}}}
+    if timeout_seconds is not None:
+        result["producer_timed_out"] = timed_out
+    return result
+
+
+def inspect_stage(inputs, stage, *, stage_ok, exact_stage, require_distinct_files):
+    """Shared artifact/inventory checks, without producer or filesystem writes."""
     inventory = None
     regular = set()
     if exact_stage:
@@ -439,8 +452,7 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
         rows.append({"id": ident, "ok": all(a["status"] == "ok" for a in artifacts),
                      "artifacts": artifacts})
     retry = [r["id"] for r in rows if not r["ok"]]
-    result = {"version": 1, "ok": exit_code == 0 and not retry,
-              "producer_exit": exit_code, "launch_error": launch_error,
+    result = {"version": 1, "ok": not retry,
               "inputs": rows, "retry_candidates": retry}
     if inventory is not None:
         result["stage_inventory"] = inventory
@@ -461,9 +473,52 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
                         "alias_groups": None}
         result["file_identities"] = evidence
         result["ok"] = result["ok"] and evidence["complete"] and not evidence["alias_groups"]
-    if timeout_seconds is not None:
-        result["producer_timed_out"] = timed_out
     return result
+
+
+def verify_stage_main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Read-only verification of an existing quiet delivery directory.",
+        allow_abbrev=False)
+    parser.add_argument("--contract", required=True, type=Path)
+    parser.add_argument("--stage", required=True, type=Path)
+    parser.add_argument("--strict-directory-names", action="store_true")
+    parser.add_argument("--require-distinct-files", action="store_true")
+    parser.add_argument("--require-contract-sha256")
+    args = parser.parse_args(argv)
+    try:
+        if args.require_contract_sha256 is not None:
+            inputs, pinned = load_pinned_contract(args.contract, args.require_contract_sha256,
+                                                  strict_directory_names=args.strict_directory_names)
+        else:
+            inputs = load_contract(args.contract, strict_directory_names=args.strict_directory_names)
+            pinned = None
+        stage = args.stage.absolute()
+        before = stage.lstat()
+        if (not stat.S_ISDIR(before.st_mode) or getattr(before, "st_file_attributes", 0)
+                & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+            raise ContractError("stage must be an existing ordinary directory")
+        result = inspect_stage(inputs, stage, stage_ok=True, exact_stage=True,
+                               require_distinct_files=args.require_distinct_files)
+        try:
+            after = stage.lstat()
+            stable = (stat.S_ISDIR(after.st_mode) and os.path.samestat(before, after)
+                      and not getattr(after, "st_file_attributes", 0)
+                      & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0))
+        except OSError:
+            stable = False
+        artifact_ok = result.pop("ok")
+        result.update(phase="stage_verification", producer_executed=False,
+                      artifacts_match=artifact_ok and stable, stage_identity_stable=stable)
+        if pinned is not None:
+            result["contract_sha256"] = pinned
+    except (OSError, ValueError, RecursionError) as exc:
+        print(json.dumps({"version": 1, "phase": "stage_verification",
+                          "producer_executed": False, "artifacts_match": False,
+                          "preflight_error": str(exc)}, ensure_ascii=True))
+        return 2
+    print(json.dumps(result, ensure_ascii=True))
+    return 0 if result["artifacts_match"] else 1
 
 
 def demo():
@@ -512,6 +567,8 @@ def main(argv=None):
         return validate_contract_main(args[1:])
     if args and args[0] == "--compile-contract":
         return contract_main(args[1:])
+    if args and args[0] == "--verify-stage":
+        return verify_stage_main(args[1:])
     if args == ["--demo"]:
         try:
             result = demo()
@@ -522,7 +579,7 @@ def main(argv=None):
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo, --validate-contract CONTRACT, or --compile-contract TABLE --out CONTRACT.",
+        epilog="Try --demo, --validate-contract CONTRACT, --verify-stage, or --compile-contract TABLE --out CONTRACT.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--require-contract-sha256",

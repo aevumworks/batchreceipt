@@ -95,6 +95,16 @@ def main():
                 or digest_receipt["inputs"][0]["artifacts"][0]["sha256_matches"] is not False):
             raise RuntimeError("installed known-byte identity check failed")
         print("Installed CLI: pinned contract refused mismatch; CSV-compiled artifact SHA-256 detected.")
+        observed = subprocess.run([command, "--verify-stage", "--contract", "known.json",
+                                   "--stage", "known", "--require-contract-sha256", plan_digest],
+                                  cwd=work, capture_output=True, text=True)
+        review = json.loads(observed.stdout)
+        if (observed.returncode != 1 or review.get("artifacts_match") is not False
+                or review.get("producer_executed") is not False
+                or "producer_exit" in review or "ok" in review
+                or review.get("contract_sha256") != plan_digest):
+            raise RuntimeError("installed artifact-only recheck failed")
+        print("Installed CLI: read-only stage verification does not claim producer success.")
         print(f"Installed CLI {declared_version}: version and exact inventory verified.")
 
 

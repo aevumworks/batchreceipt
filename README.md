@@ -808,3 +808,28 @@ change (including CRLF versus LF) requires a new approved digest.
 This does not sign the report, bind producer arguments or authorize artifact
 contents. Protect the independently approved digest and use the artifact
 checks separately. The public beta.2 does not include this option.
+
+
+### Recheck a received directory without launching a producer (development source)
+
+```sh
+batchreceipt --verify-stage --contract approved.json --stage received --require-contract-sha256 APPROVED_SHA256
+```
+
+This separate read-only mode validates the existing ordinary directory
+against the declared artifact constraints and **always** checks the exact
+regular-file inventory. Unexpected files, missing files, links and
+unsupported entries fail review. Optionally require distinct file
+identities. The independently approved plan digest is optional; when
+provided it protects the exact loaded contract bytes as in ordinary runs.
+
+The JSON has `phase: "stage_verification"`, `producer_executed: false`
+and `artifacts_match` rather than a producer-success `ok` field. Exit 0
+means the observed artifact constraints matched, 1 means a mismatch or
+unavailable inventory, 2 means invalid invocation, plan or stage.
+It refuses producer arguments and does not mkdir, copy, modify or publish
+anything. An original producer that exited nonzero remains unsuccessful
+even when this later artifact-only review matches. Keep the original
+receipt separately. Use a quiet, trusted local directory; these checks
+do not establish an atomic snapshot or rule out every concurrent change.
+The public beta.2 lacks this mode.
