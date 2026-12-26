@@ -205,6 +205,35 @@ but the actual stage included a third clip. The exact inventory now
 rejects the extra file. [Reproducible FFmpeg segment example](examples/FFMPEG-SEGMENT-DELIVERY.md#extra-output-segments).
 This option is not present in the released beta.2.
 
+### Opt-in distinct file identities (development source)
+
+Use `--require-distinct-files` before the command separator when each
+declared artifact must be a separate filesystem object. Pairwise
+device/inode identities are checked, independent of exact inventory and
+content equality. Identical bytes in separate files remain valid.
+If two names are hard links to the same object, the receipt fails with
+their sorted paths in `file_identities.alias_groups`; it does not invent
+a retry input ID when each artifact itself passes. Absent or unsupported
+identity evidence reports `complete: false` and null alias groups, not
+an empty successful result. The option is absent from released beta.2.
+
+Native Linux regression: two nonempty outputs, same bytes, both expected
+paths, producer exit 0. Ordinary exact inventory passed when the producer
+used `os.link`, but an in-place edit of one output changed the other.
+Distinct-file review rejects that case and accepts separately written
+files with identical bytes. Run:
+
+```sh
+python -m unittest -v test_distinct_files
+```
+
+This is a quiet-directory check of identities reported by the host, not
+a guarantee of independent copy-on-write storage, no alias outside the
+declared paths, future edit semantics, or safety against concurrent
+writers. Nothing is edited by the receipt. The test edits a synthetic
+fixture only. Combine with `--exact-stage` when extra outputs must also
+be rejected.
+
 The stage directory must be new. Identical bytes on successive successful runs are valid; a previous run's output cannot satisfy checks in a reused stage. BatchReceipt does not sandbox the producer; use only commands you trust. It does not judge transcript accuracy, infer provenance from a filename, or prove that JSON identifiers weren't fabricated by the producer.
 
 ## Real CLI example: three font exports, one delivered

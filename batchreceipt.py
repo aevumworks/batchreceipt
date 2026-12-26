@@ -263,7 +263,28 @@ def scan_stage(stage):
     return regular, sorted(unsupported)
 
 
-def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=False):
+def distinct_files(stage, paths):
+    """Check pairwise file identity, not content equality or external link count."""
+    groups = {}
+    for relative in paths:
+        current = stage
+        parts = output_parts(relative)
+        for index, part in enumerate(parts):
+            current = current / part
+            info = current.lstat()
+            reparse = getattr(info, "st_file_attributes", 0) & getattr(
+                stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+            expected_kind = stat.S_ISREG if index == len(parts) - 1 else stat.S_ISDIR
+            if reparse or not expected_kind(info.st_mode):
+                raise OSError("unsupported path for file identity")
+        if not getattr(info, "st_ino", 0):
+            raise OSError("file identity unavailable")
+        groups.setdefault((info.st_dev, info.st_ino), []).append(relative)
+    return sorted(sorted(group) for group in groups.values() if len(group) > 1)
+
+
+def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=False,
+                 require_distinct_files=False):
     if not command or not any("{out}" in arg for arg in command):
         raise ContractError("command must include the {out} output-directory placeholder")
     if timeout_seconds is not None and (not math.isfinite(timeout_seconds)
@@ -333,6 +354,19 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
                         and not inventory["unexpected_files"]
                         and not inventory["missing_files"]
                         and not inventory["unsupported_entries"])
+    if require_distinct_files:
+        paths = [art["path"] for item in inputs for art in item["artifacts"]]
+        try:
+            if not stage_ok or retry:
+                raise OSError("declared artifacts unavailable")
+            aliases = distinct_files(stage, paths)
+            evidence = {"complete": True, "expected_count": len(paths),
+                        "alias_groups": aliases}
+        except OSError:
+            evidence = {"complete": False, "expected_count": len(paths),
+                        "alias_groups": None}
+        result["file_identities"] = evidence
+        result["ok"] = result["ok"] and evidence["complete"] and not evidence["alias_groups"]
     if timeout_seconds is not None:
         result["producer_timed_out"] = timed_out
     return result
@@ -401,6 +435,8 @@ def main(argv=None):
                         help="reject different spellings of canonically caseless parent directories")
     parser.add_argument("--exact-stage", action="store_true",
                         help="require the complete regular-file inventory, refusing extra files and links")
+    parser.add_argument("--require-distinct-files", action="store_true",
+                        help="require different reported filesystem identities for declared artifacts")
     parser.add_argument("--timeout-seconds", type=float,
                         help="optional direct producer deadline, at most 86400 seconds")
     if args in (["--help"], ["-h"]):
@@ -414,7 +450,8 @@ def main(argv=None):
                                             strict_directory_names=options.strict_directory_names),
                               options.stage, args[split + 1:],
                               timeout_seconds=options.timeout_seconds,
-                              exact_stage=options.exact_stage)
+                              exact_stage=options.exact_stage,
+                              require_distinct_files=options.require_distinct_files)
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"version": 1, "ok": False, "preflight_error": str(exc)},
                          ensure_ascii=True))
