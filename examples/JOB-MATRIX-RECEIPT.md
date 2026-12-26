@@ -94,3 +94,43 @@ or assume a new job ID proves a test ran again. GitHub describes
 [how excluded jobs retain their outputs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
 This example has no automatic retry, cross-attempt aggregation,
 log provenance verification, or assertion-coverage inference.
+
+
+## A capacity notice alone does not establish failed execution
+
+On December 26, 2026, we rechecked six selected public BatchReceipt
+workflow summaries and their actual selected-attempt job lists. For
+each run, the matrix and three required step names per job were
+independently obtained from that run's commit workflow: the core suite,
+applicable examples suite, and installed-console smoke step. The
+existing local receipt returned the following results.
+
+| Public run, commit | macOS arm64 queue-capacity notices | Explicit runner-acquisition errors | Jobs passed | Required steps passed | Receipt exit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [#93, 2d3ac5a](https://github.com/aevumworks/batchreceipt/actions/runs/51870286496) | 2 | 0 | 6/6 | 18/18 | 0 |
+| [#92, b543f1e](https://github.com/aevumworks/batchreceipt/actions/runs/51869199970) | 2 | 0 | 6/6 | 18/18 | 0 |
+| [#91, 40f8bdc](https://github.com/aevumworks/batchreceipt/actions/runs/51866400596) | 2 | 1 | 5/6 | 15/18 | 1 |
+| [#86, 8a23b3a](https://github.com/aevumworks/batchreceipt/actions/runs/51824269481) | 2 | 1 | 5/6 | 15/18 | 1 |
+| [#83, c9cfd1f](https://github.com/aevumworks/batchreceipt/actions/runs/51815092412) | 2 | 2 | 4/6 | 12/18 | 1 |
+| [#82, 5fc25f1](https://github.com/aevumworks/batchreceipt/actions/runs/51812643340) | 2 | 1 | 5/6 | 15/18 | 1 |
+
+The five explicitly unacquired lanes were cancelled and their job
+records contained no executed steps. Both passing controls displayed
+the same two queue-capacity notices. An alert rule using the mere
+presence of a capacity notice would flag all six selected runs,
+including both fully passing controls. A rule looking for the
+specific lane-level acquisition error separates these four failed
+runs from the two passing controls. This is a bounded matched
+comparison, not an estimate of long-run alert accuracy or a
+platform-wide incident diagnosis.
+
+Keep causal triage separate from acceptance: a completed and
+successful matrix needs no retry merely because there is a queue
+notice. A cancelled lane with an explicit acquisition error is
+unexecuted, not a test assertion failure. A cancelled lane without
+trustworthy cause remains unknown, and a failed test step should
+be examined separately. Do not treat infrastructure errors as
+passing evidence; inspect the same run, attempt, and commit, and
+retry only if that exact result remains necessary. Success on a
+different commit does not repair an old matrix. No historical job
+was rerun for this comparison.
