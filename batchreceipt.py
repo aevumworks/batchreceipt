@@ -1,5 +1,6 @@
 """Run an existing batch CLI and verify its declared artifacts per input."""
 import argparse
+from contextlib import contextmanager
 import csv
 import hashlib
 import io
@@ -231,6 +232,29 @@ def contract_main(argv=None):
     return 0
 
 
+def csv_field_budget(value):
+    try:
+        limit = int(value)
+    except (TypeError, ValueError):
+        raise argparse.ArgumentTypeError("CSV field limit must be an integer") from None
+    if not 1 <= limit <= 4 * 1024 * 1024:
+        raise argparse.ArgumentTypeError("CSV field limit must be 1–4194304 Unicode characters")
+    return limit
+
+
+@contextmanager
+def cli_csv_field_limit(limit):
+    """Explicit CLI-scoped native parser setting; not a concurrent library API."""
+    if limit is None:
+        yield
+        return
+    previous = csv.field_size_limit(limit)
+    try:
+        yield
+    finally:
+        csv.field_size_limit(previous)
+
+
 def inspect_csv_stream(stream, art):
     """Check parsed record count, not physical lines or file bytes."""
     try:
@@ -246,7 +270,11 @@ def inspect_csv_stream(stream, art):
             if len(row) != len(header):
                 return "invalid_csv"
             count += 1
-    except (UnicodeError, csv.Error):
+    except UnicodeError:
+        return "invalid_csv"
+    except csv.Error as exc:
+        if str(exc) == f"field larger than field limit ({csv.field_size_limit()})":
+            return "csv_field_limit"
         return "invalid_csv"
     if "expected_rows" in art and count != art["expected_rows"]:
         return "wrong_row_count"
@@ -556,6 +584,8 @@ def verify_stage_main(argv=None):
     parser.add_argument("--strict-directory-names", action="store_true")
     parser.add_argument("--require-distinct-files", action="store_true")
     parser.add_argument("--require-contract-sha256")
+    parser.add_argument("--csv-field-limit", type=csv_field_budget,
+                        help="explicit native CSV field limit in Unicode characters (1–4194304)")
     args = parser.parse_args(argv)
     try:
         if args.require_contract_sha256 is not None:
@@ -569,8 +599,11 @@ def verify_stage_main(argv=None):
         if (not stat.S_ISDIR(before.st_mode) or getattr(before, "st_file_attributes", 0)
                 & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
             raise ContractError("stage must be an existing ordinary directory")
-        result = inspect_stage(inputs, stage, stage_ok=True, exact_stage=True,
-                               require_distinct_files=args.require_distinct_files)
+        with cli_csv_field_limit(args.csv_field_limit):
+            result = inspect_stage(inputs, stage, stage_ok=True, exact_stage=True,
+                                   require_distinct_files=args.require_distinct_files)
+        if args.csv_field_limit is not None:
+            result["csv_field_limit"] = args.csv_field_limit
         try:
             after = stage.lstat()
             stable = (stat.S_ISDIR(after.st_mode) and os.path.samestat(before, after)
@@ -663,6 +696,8 @@ def main(argv=None):
                         help="require the complete regular-file inventory, refusing extra files and links")
     parser.add_argument("--require-distinct-files", action="store_true",
                         help="require different reported filesystem identities for declared artifacts")
+    parser.add_argument("--csv-field-limit", type=csv_field_budget,
+                        help="explicit native CSV field limit in Unicode characters (1–4194304)")
     parser.add_argument("--timeout-seconds", type=float,
                         help="optional direct producer deadline, at most 86400 seconds")
     if args in (["--help"], ["-h"]):
@@ -679,10 +714,13 @@ def main(argv=None):
             inputs = load_contract(options.contract,
                                    strict_directory_names=options.strict_directory_names)
             pinned = None
-        result = run_contract(inputs, options.stage, args[split + 1:],
-                              timeout_seconds=options.timeout_seconds,
-                              exact_stage=options.exact_stage,
-                              require_distinct_files=options.require_distinct_files)
+        with cli_csv_field_limit(options.csv_field_limit):
+            result = run_contract(inputs, options.stage, args[split + 1:],
+                                  timeout_seconds=options.timeout_seconds,
+                                  exact_stage=options.exact_stage,
+                                  require_distinct_files=options.require_distinct_files)
+        if options.csv_field_limit is not None:
+            result["csv_field_limit"] = options.csv_field_limit
         if pinned is not None:
             result["contract_sha256"] = pinned
     except (OSError, ValueError, RecursionError) as exc:
