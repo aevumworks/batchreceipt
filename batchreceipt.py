@@ -38,6 +38,8 @@ def read_json(path):
 def output_parts(value):
     if not isinstance(value, str):
         raise ContractError("artifact path must be a string")
+    if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+        raise ContractError(f"artifact path contains an unpaired Unicode surrogate: {value!r}")
     parts = value.split("/")
     forbidden = set('<>:"\\|?*')
     reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"} | {

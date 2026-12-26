@@ -166,6 +166,38 @@ class BatchTests(unittest.TestCase):
                 spec[0]["artifacts"][0]["path"] = path
                 self.assertEqual(self.call(spec=spec)[0], 2)
 
+    def test_unpaired_surrogates_rejected_before_producer(self):
+        # Python's JSON parser can decode escaped unpaired surrogates.
+        # They cannot represent portable Unicode filenames, even on POSIX
+        # where surrogateescape can map some of them to file-name bytes.
+        for index, name in enumerate(("\ud800.txt", "bad\udcff.txt",
+                                      "dir\udfff/file.txt")):
+            with self.subTest(name=ascii(name)):
+                self.stage = self.root / f"surrogate-{index}"
+                marker = self.root / f"producer-{index}"
+                spec = [{"id": "a", "artifacts": [{"path": name}]}]
+                code, receipt = self.call(spec=spec, command=[
+                    sys.executable, "-c",
+                    "from pathlib import Path; import sys; Path(sys.argv[1]).touch()",
+                    str(marker), "{out}"])
+                self.assertEqual(code, 2)
+                self.assertIn("preflight_error", receipt)
+                self.assertFalse(self.stage.exists())
+                self.assertFalse(marker.exists())
+
+    def test_supplementary_unicode_filename_still_delivered(self):
+        # JSON's valid surrogate pair decodes to one Unicode scalar. The
+        # actual producer can create it without loss or normalization.
+        name = "中文 \U0001f600.txt"
+        spec = [{"id": "a", "artifacts": [{"path": name, "kind": "nonempty"}]}]
+        program = ("from pathlib import Path; import sys; "
+                   "(Path(sys.argv[1]) / '\\u4e2d\\u6587 \\U0001f600.txt').write_text('ok')")
+        code, receipt = self.call(spec=spec, command=[
+            sys.executable, "-c", program, "{out}"])
+        self.assertEqual(code, 0)
+        self.assertEqual(receipt["inputs"][0]["artifacts"][0]["path"], name)
+        self.assertEqual((self.stage / name).read_text(), "ok")
+
     def test_explicitly_allowed_empty(self):
         code, r = self.call("empty", spec=inputs("file")[:1])
         self.assertEqual((code, r["inputs"][0]["artifacts"][0]["bytes"]), (0, 0))
