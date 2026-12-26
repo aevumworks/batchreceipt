@@ -166,6 +166,34 @@ class BatchTests(unittest.TestCase):
                 spec[0]["artifacts"][0]["path"] = path
                 self.assertEqual(self.call(spec=spec)[0], 2)
 
+    def test_device_name_space_before_extension_is_not_portable(self):
+        # The portable policy is conservative even on POSIX. DOS device
+        # stem checks ignore ASCII spaces before the extension.
+        names = ("nul .txt", "CON  .csv", "folder/COM¹ .log",
+                 "folder/LPT9 .csv", "CONIN$ .txt", "AUX .x/normal.txt")
+        for index, name in enumerate(names):
+            with self.subTest(name=name):
+                self.stage = self.root / f"device-{index}"
+                marker = self.root / f"marker-{index}"
+                spec = [{"id": "a", "artifacts": [{"path": name}]}]
+                code, receipt = self.call(spec=spec, command=[
+                    sys.executable, "-c",
+                    "from pathlib import Path; import sys; Path(sys.argv[1]).touch()",
+                    str(marker), "{out}"])
+                self.assertEqual(code, 2)
+                self.assertIn("preflight_error", receipt)
+                self.assertFalse(self.stage.exists())
+                self.assertFalse(marker.exists())
+
+    def test_device_stem_matching_preserves_ordinary_spaces(self):
+        names = ("report nul .txt", "NULish .txt", "NUL\u00a0.txt",
+                 "COM10 .log", "report .txt", "合法 空格.txt")
+        spec = [{"id": str(i), "artifacts": [{"path": name}]}
+                for i, name in enumerate(names)]
+        self.contract.write_text(json.dumps({"version": 1, "inputs": spec}),
+                                 encoding="utf-8")
+        self.assertEqual(load_contract(self.contract), spec)
+
     def test_unpaired_surrogates_rejected_before_producer(self):
         # Python's JSON parser can decode escaped unpaired surrogates.
         # They cannot represent portable Unicode filenames, even on POSIX

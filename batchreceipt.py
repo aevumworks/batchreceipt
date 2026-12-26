@@ -47,7 +47,7 @@ def output_parts(value):
         for suffix in "123456789¹²³"
     }
     if any(not part or part in {".", ".."} or part.endswith((".", " "))
-           or part.split(".")[0].upper() in reserved
+           or part.split(".")[0].rstrip(" ").upper() in reserved
            or any(c in forbidden or ord(c) < 32 for c in part)
            for part in parts) or ntpath.isabs(value):
         raise ContractError(f"artifact path must be portable and relative: {value!r}")
