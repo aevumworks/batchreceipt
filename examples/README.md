@@ -302,3 +302,5 @@ it. Keep actual private artifacts and report identifiers local.
 - **Explicit row scope:** [XLSX stored row-hidden flags and CSV membership](XLSX-ROW-SCOPE-RECEIPT.md) distinguishes an all-record export from an independently approved not-hidden selection.
 
 - **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.
+
+- **Hyperlink destinations:** [XLSX stored links versus cell values](XLSX-LINK-RECEIPT.md) catches lost or changed document destinations even when ordinary spreadsheet values agree.
