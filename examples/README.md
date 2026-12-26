@@ -306,6 +306,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **End-to-end typed data delivery:** [Parquet three-layer replay](PARQUET-DELIVERY-REPLAY.md) combines actual nonempty artifact receipts, decimal/null acceptance, and PackReceipt transfer checks.
 
 - **Explicit row scope:** [XLSX stored row-hidden flags and CSV membership](XLSX-ROW-SCOPE-RECEIPT.md) distinguishes an all-record export from an independently approved not-hidden selection.
+- **Merged group layout:** [XLSX merge receipt](XLSX-MERGE-RECEIPT.md) checks independently approved merge declarations when pandas parses all cell values identically.
 
 - **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.
 
