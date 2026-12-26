@@ -9,12 +9,13 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
     "validation": xlsx_validation_receipt.compare,
     "print-scope": xlsx_print_scope_receipt.compare,
+    "navigation": xlsx_navigation_receipt.compare,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -39,7 +40,7 @@ def snapshot(path, destination):
 
 
 def compare(approved, delivered, sheet, checks):
-    if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or not sheet:
+    if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation"} and not sheet):
         raise ValueError("select each requested declaration check exactly once")
     with tempfile.TemporaryDirectory(prefix="xlsx-declarations-") as tmp:
         root = Path(tmp)
@@ -48,7 +49,7 @@ def compare(approved, delivered, sheet, checks):
         results = {}
         for name in checks:
             try:
-                detail = CHECKS[name](a, b, sheet)
+                detail = CHECKS[name](a, b) if name == "navigation" else CHECKS[name](a, b, sheet)
             except UNAVAILABLE:
                 results[name] = {"status": "unavailable"}
             else:
@@ -67,7 +68,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("approved", type=Path)
     p.add_argument("delivered", type=Path)
-    p.add_argument("--sheet", required=True)
+    p.add_argument("--sheet", help="required for selected-sheet checks")
     p.add_argument("--check", action="append", required=True, choices=CHECKS)
     args = p.parse_args(argv)
     try:

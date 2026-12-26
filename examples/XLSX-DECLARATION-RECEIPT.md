@@ -1,15 +1,17 @@
-# One explicit XLSX declaration receipt, not three separate commands
+# One explicit XLSX declaration receipt, not separate commands
 
 When a workbook is a delivered report or editable template, its merged
-ranges, input validation rules and print declarations may be part of
+ranges, input validation rules, print and navigation declarations may be part of
 the acceptance requirements. Check the required declarations together
 instead of inferring them from unchanged cell values.
 
 ```sh
-python -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx   --sheet Report --check merged-ranges --check validation --check print-scope
+python -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx   --sheet Report --check merged-ranges --check validation --check print-scope --check navigation
 ```
 
-Each check is opt-in. The receipt names unchecked categories. It takes
+Each check is opt-in. Navigation applies to the entire workbook; the other
+checks require an explicit sheet. Navigation alone does not require
+`--sheet`. The receipt names unchecked categories. It takes
 bounded local byte snapshots (8 MiB per workbook), records the SHA-256 of
 each, and evaluates the selected checks on the same two snapshots. This
 avoids reading different file versions during the individual checks.
@@ -36,13 +38,24 @@ holds three records, total 60, a separate merged range, a whole-number
 validation rule, a print area and a repeated print title row. Every
 candidate has the identical read-back DataFrame. The real CLI results:
 
-| Approved / candidate | Merged ranges | Validation | Print scope | Exit |
-| --- | --- | --- | --- | ---: |
-| Original / openpyxl round-trip | match | match | match | 0 |
-| Original / cropped print range | match | match | different | 1 |
-| Original / pandas data-only export | different | different | different | 1 |
-| Original / cropped, merge check only | match | not checked | not checked | 0 |
-| Data-only export / original | different | unavailable | unavailable | 2 |
+| Approved / candidate | Merged ranges | Validation | Print scope | Navigation | Exit |
+| --- | --- | --- | --- | --- | ---: |
+| Original / openpyxl round-trip | match | match | match | match | 0 |
+| Original / cropped print range | match | match | different | match | 1 |
+| Original / pandas data-only export | different | different | different | match | 1 |
+| Original / cropped, merge check only | match | not checked | not checked | not checked | 0 |
+| Data-only export / original | different | unavailable | unavailable | match | 2 |
+
+A second actual fixture holds a visible Report and Archive. The named
+Report DataFrame remains identical when Archive becomes veryHidden or
+the Report print area is cropped. The combined receipt keeps the
+independent outcomes:
+
+| Candidate | Print scope | Navigation | Exit |
+| --- | --- | --- | ---: |
+| Very hidden Archive | match | different | 1 |
+| Very hidden Archive, cropped print area | different | different | 1 |
+| Cropped, ambiguous multiple workbook views | different | unavailable | 2 |
 
 The test also checks exact input hashes after review and rejects duplicate
 or empty check selections and oversized files. Native checks are required
@@ -50,7 +63,8 @@ in the optional-dependency CI job.
 
 The component scopes remain narrow: [merged ranges](XLSX-MERGE-RECEIPT.md),
 [validation declarations](XLSX-VALIDATION-RECEIPT.md),
-and [print declarations](XLSX-PRINT-SCOPE-RECEIPT.md). The combined receipt
+[print declarations](XLSX-PRINT-SCOPE-RECEIPT.md), and
+[workbook navigation](XLSX-NAVIGATION-RECEIPT.md). The combined receipt
 does not compare cell values, calculate formulas, render printable pages,
 evaluate validation rules, or certify a workbook. Add independently
 approved data checks separately when data equality is part of the contract.
