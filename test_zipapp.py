@@ -9,6 +9,7 @@ import unittest
 import zipfile
 
 from scripts.build_zipapp import build
+from batchreceipt import __version__
 
 
 SOURCE = Path(__file__).resolve().parent
@@ -40,6 +41,7 @@ class ZipappTests(unittest.TestCase):
             def run(*args):
                 return subprocess.run([sys.executable, str(app), *args], cwd=work,
                                       capture_output=True, text=True)
+            self.assertEqual(run("--version").stdout.strip(), __version__)
             demo = run("--demo")
             self.assertEqual(demo.returncode, 0, demo.stderr)
             self.assertTrue(json.loads(demo.stdout)["demo_ok"])
@@ -52,6 +54,13 @@ class ZipappTests(unittest.TestCase):
                           sys.executable, "-c", producer, "{out}")
             self.assertEqual(receipt.returncode, 1, receipt.stderr)
             self.assertEqual(json.loads(receipt.stdout)["retry_candidates"], ["002"])
+            producer += ";Path(sys.argv[1],'b.json').write_text('{}');Path(sys.argv[1],'extra.txt').touch()"
+            exact = run("--contract", "contract.json", "--stage", "extra", "--exact-stage", "--",
+                        sys.executable, "-c", producer, "{out}")
+            self.assertEqual(exact.returncode, 1, exact.stderr)
+            result = json.loads(exact.stdout)
+            self.assertEqual(result["retry_candidates"], [])
+            self.assertEqual(result["stage_inventory"]["unexpected_files"], ["extra.txt"])
 
     def test_builder_refuses_existing_output(self):
         with tempfile.TemporaryDirectory() as tmp:

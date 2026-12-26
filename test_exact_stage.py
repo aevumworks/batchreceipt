@@ -1,5 +1,6 @@
 """Exact inventory is opt-in and separate from each input's delivery status."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -84,6 +85,41 @@ s=Path(sys.argv[1]); (s/'nested').symlink_to(Path({str(outside)!r}), target_is_d
         self.assertEqual(report["stage_inventory"]["observed_regular_count"], 0)
         self.assertEqual(report["retry_candidates"], ["a"])
         self.assertEqual((outside/"a.txt").read_text(), "old")
+
+    def test_extra_link_alone_fails_despite_complete_expected_inventory(self):
+        outside = self.root/"outside-extra"; outside.mkdir()
+        (outside/"a.txt").write_text("old")
+        try:
+            (self.root/"link-probe").symlink_to(outside, target_is_directory=True)
+        except OSError:
+            self.skipTest("directory symlink unavailable")
+        code, report, _ = self.cli("extra-link", f"""from pathlib import Path
+import sys
+s=Path(sys.argv[1]); (s/'nested').mkdir(); (s/'nested/a.txt').write_text('ok')
+(s/'.link').symlink_to(Path({str(outside)!r}), target_is_directory=True)
+""")
+        self.assertEqual(code, 1)
+        self.assertEqual(report["producer_exit"], 0)
+        self.assertTrue(report["inputs"][0]["ok"])
+        self.assertEqual(report["retry_candidates"], [])
+        inventory = report["stage_inventory"]
+        self.assertTrue(inventory["complete"])
+        self.assertEqual(inventory["unexpected_files"], [])
+        self.assertEqual(inventory["missing_files"], [])
+        self.assertEqual(inventory["unsupported_entries"], [".link"])
+        self.assertEqual((outside/"a.txt").read_text(), "old")
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires POSIX FIFO")
+    def test_extra_fifo_is_not_opened_or_accepted(self):
+        code, report, _ = self.cli("extra-fifo", """from pathlib import Path
+import os,sys
+s=Path(sys.argv[1]); (s/'nested').mkdir(); (s/'nested/a.txt').write_text('ok')
+os.mkfifo(s/'pipe')
+""")
+        self.assertEqual(code, 1)
+        self.assertTrue(report["inputs"][0]["ok"])
+        self.assertEqual(report["retry_candidates"], [])
+        self.assertEqual(report["stage_inventory"]["unsupported_entries"], ["pipe"])
 
     def test_inventory_error_not_success_or_false_empty_list(self):
         with patch("batchreceipt.scan_stage", side_effect=PermissionError("unavailable")):

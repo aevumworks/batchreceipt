@@ -1,4 +1,5 @@
 """Run the installed console entry point from outside the source checkout."""
+from importlib.metadata import version
 import json
 from pathlib import Path
 import shutil
@@ -13,6 +14,10 @@ def main():
     command = shutil.which("batchreceipt")
     if not command:
         raise RuntimeError("install the source distribution first")
+    declared_version = subprocess.run([command, "--version"], capture_output=True,
+                                      text=True, check=True).stdout.strip()
+    if declared_version != version("batchreceipt"):
+        raise RuntimeError("installed CLI and package metadata versions disagree")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         trial = subprocess.run([command, "--demo"], cwd=work,
@@ -47,6 +52,17 @@ def main():
                     or receipt["inputs"][0]["artifacts"][0]["identity_checked"] != checked):
                 raise RuntimeError(f"unexpected installed CLI result: {result.returncode}, {receipt}")
         print("Installed CLI: original and CSV-compiled contracts detect partial delivery.")
+        producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
+                    "(p/'a.json').write_text('{}');(p/'b.json').write_text('{}');"
+                    "(p/'extra.txt').touch()")
+        exact = subprocess.run([command, "--contract", "compiled.json", "--stage", "extra",
+                                "--exact-stage", "--", sys.executable, "-c", producer, "{out}"],
+                               cwd=work, capture_output=True, text=True)
+        report = json.loads(exact.stdout)
+        if (exact.returncode != 1 or report["retry_candidates"] != []
+                or report["stage_inventory"]["unexpected_files"] != ["extra.txt"]):
+            raise RuntimeError("installed exact inventory failed")
+        print(f"Installed CLI {declared_version}: version and exact inventory verified.")
 
 
 

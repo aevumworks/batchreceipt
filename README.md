@@ -19,6 +19,14 @@ python batchreceipt-0.1.0-beta.2.pyz --demo
 ```
 
 Use `python3` if that is your Python command, or `py -3` on Windows.
+Current source builds identify themselves as development version
+`0.1.0b3.dev0` (use `python batchreceipt.py --version`,
+`batchreceipt --version`, or `python batchreceipt-source.pyz --version` for
+a newly built zipapp). The published beta.2 wheel remains version
+`0.1.0b2`; its files and checksums are unchanged. A dev build is not
+a new release or a PyPI publication. Record the source commit or built
+artifact SHA-256 as well if exact reproducibility matters.
+
 The [beta.2 release page](https://github.com/aevumworks/batchreceipt/releases/tag/v0.1.0-beta.2)
 also provides an installable wheel, SHA-256 checksums and the
 [verified release CI run](https://github.com/aevumworks/batchreceipt/actions/runs/51785071456).

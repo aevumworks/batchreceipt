@@ -13,6 +13,9 @@ import tempfile
 import unicodedata
 
 
+__version__ = "0.1.0b3.dev0"
+
+
 class ContractError(ValueError):
     pass
 
@@ -374,6 +377,9 @@ for ident in ("a", "b"):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
+    if args == ["--version"]:
+        print(__version__)
+        return 0
     if args and args[0] == "--compile-contract":
         return contract_main(args[1:])
     if args == ["--demo"]:
