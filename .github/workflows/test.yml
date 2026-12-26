@@ -62,6 +62,7 @@ jobs:
           --require test_xlsx_link_receipt.LinkReceiptTests.test_actual_xlsx_visible_cells_survive_link_loss
           --require test_sqlite_collation_join_replay.SQLiteCollationJoinReplay.test_native_same_count_lookup_can_attach_wrong_payload
           --require test_preview_capability_replay.PreviewCapabilityTest.test_current_portable_cli_capabilities
+          --require test_png_profile_receipt.PNGProfileReceiptTests.test_profile_absence_and_changed_pixels_are_independent
           --require test_example_guide.GuideTests.test_all_example_markdown_guides_are_indexed
           --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations

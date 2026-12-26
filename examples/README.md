@@ -172,6 +172,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Does a tagged PDF retain the approved Poppler structure-text sequence? | [PDF tagged reading order](PDF-TAG-ORDER-REPLAY.md) | Poppler pdfinfo; see replay dependencies |
 | Does the final poster encode the independently approved QR payload? | [QR payload receipt](QR-PAYLOAD-RECEIPT.md) | Pillow, ZXing-C++ |
 | Did JPEG-to-PNG conversion preserve the oriented decoded RGB pixels? | [JPEG–PNG receipt](JPEG-PNG-RECEIPT.md) | Pillow; ImageMagick for the replay |
+| Did a truecolor PNG retain its embedded ICC profile or explicit sRGB-converted samples? | [PNG profile receipt](PNG-PROFILE-RECEIPT.md) | Pillow/LittleCMS; optional ImageMagick |
 | Does a known line have the expected length under the declared DXF units? | [DXF line and batch review](DXF-LINE-RECEIPT.md) | ezdxf |
 | Does a muxed subtitle track match approved cue text and timing? | [Subtitle receipt](subtitle_receipt.cjs) | Node.js, FFmpeg |
 | Did exact CSV identifiers survive import/export? | [CSV ID receipt](id_receipt.py) | None |
