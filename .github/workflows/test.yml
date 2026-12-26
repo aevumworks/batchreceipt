@@ -66,6 +66,7 @@ jobs:
           --require test_xlsx_merge_receipt.MergeReceiptTests.test_native_same_values_different_merges
           --require test_xlsx_merge_receipt.MergeReceiptTests.test_native_relative_relationship_target
           --require test_xlsx_validation_receipt.ValidationReceiptTests.test_native_pandas_export_preserves_values_but_drops_validation
+          --require test_xlsx_print_scope_receipt.PrintScopeTests.test_native_same_values_different_print_declaration
           --require test_xlsx_link_receipt.LinkReceiptTests.test_actual_xlsx_visible_cells_survive_link_loss
           --require test_sqlite_collation_join_replay.SQLiteCollationJoinReplay.test_native_same_count_lookup_can_attach_wrong_payload
           --require test_preview_capability_replay.PreviewCapabilityTest.test_current_portable_cli_capabilities

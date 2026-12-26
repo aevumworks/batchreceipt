@@ -309,6 +309,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **Explicit row scope:** [XLSX stored row-hidden flags and CSV membership](XLSX-ROW-SCOPE-RECEIPT.md) distinguishes an all-record export from an independently approved not-hidden selection.
 - **Merged group layout:** [XLSX merge receipt](XLSX-MERGE-RECEIPT.md) checks independently approved merge declarations when pandas parses all cell values identically.
 - **Input constraints:** [XLSX validation receipt](XLSX-VALIDATION-RECEIPT.md) detects vanished or changed ordinary input-rule declarations even when pandas round-trip preserves the data frame.
+- **Printed report scope:** [XLSX print declaration receipt](XLSX-PRINT-SCOPE-RECEIPT.md) checks explicit print area and repeated title declarations independently of identical worksheet values.
 
 - **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.
 
