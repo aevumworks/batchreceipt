@@ -184,3 +184,54 @@ handoff. The replay is opt-in, pins the input bytes, prints booleans and
 tool versions rather than page contents, and never edits the PDF.
 
 [Frozen named-reader observations](pdf-actualtext-reader-observed.json).
+
+## Check an explicit recipient text contract
+
+Use the source-only `pdf_text_contract` command for a trusted local PDF and
+one independently approved reader-and-page contract, instead of relying
+only on equality to a previous document. An invented contract:
+
+```json
+{
+  "version": 1,
+  "backend": "pymupdf",
+  "reader_version": "PyMuPDF 1.26.6",
+  "pages": [
+    {"page": 1, "required": ["approved phrase"], "forbidden": ["obsolete phrase"]}
+  ]
+}
+```
+
+```sh
+python -m pip install pymupdf==1.26.6
+python -m examples.pdf_text_contract delivery.pdf text-contract.json
+```
+
+The explicit backend can be `pymupdf`, `pdfium`, `pypdf`, or
+`poppler` (the latter requires local pdftotext and pdfinfo).
+An optional exact `reader_version` pin is checked before extraction;
+without it the observed version is still recorded. Each selected physical
+page requires at least one literal substring and may forbid others.
+Checks are case-sensitive, do not normalize whitespace or reconstruct
+text across page boundaries, and do not test word boundaries, reading
+order, text visibility, accessibility conformance or all page content.
+Exit 0 means all selected phrases match as declared, 1 means missing or
+forbidden substrings, 2 means review unavailable. Output contains page
+and one-based phrase indices, byte SHA-256 of the input PDF and contract,
+and the selected reader/version, not raw document text or phrase values.
+
+The same input bytes are read once (PDF up to 64 MiB, contract up to
+256 KiB) and supplied to the selected reader. Up to 32 distinct physical
+pages, 32 required/forbidden items each, 256 characters per phrase, and
+a two-million-character collected text budget. Use trusted local files;
+these are review bounds, not a PDF parser resource or security sandbox.
+
+The existing public G2_06 example was separately run through this
+general contract using its known corrected sentence as required and
+the observed erroneous OCR prefix as forbidden: default PyMuPDF
+passed, and PDFium, pypdf and Poppler failed both literal checks on page
+1. The exact PDF hash matched the linked official repository artifact.
+This confirms the selected reader's output, not whether the PDF is
+accessible or whether different software will behave the same way.
+Four additional synthetic native-reader controls are tested in CI
+without fetching the external example.
