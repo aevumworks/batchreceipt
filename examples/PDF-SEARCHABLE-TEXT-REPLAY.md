@@ -133,3 +133,54 @@ We also downloaded the official five-page [W3C PDF17 teaching example](https://w
 | Controlled synthetic search-text addition on page 2 | none | 2 | not requested | fail |
 
 The fourth candidate is deliberately modified, not an error in the W3C document. The default raster-only command passed it. This public input confirms that the text and navigation-label checks are independent; simply enabling one does not validate the other. No modified copy or extracted text is distributed, and this is not an accessibility certification.
+
+## A public tagged OCR example requires recipient-specific text evidence
+
+The PDF Association's [G2_06 technique](https://pdfa.org/techniques-for-accessible-pdf/actualtext-provides-correct-extractable-characters-in-place-of-ocr-errors/UA1_Tpdf-G2_06/)
+illustrates corrective ActualText on a Span in a tagged scanned PDF.
+The association identifies this as a PASS example of its specific
+technique, with effective use dependent on tagged PDF support, not a
+promise about every extraction program.
+
+Download the [original PDF in the Association's pinned public repository](https://github.com/pdf-association/techniques-for-accessible-pdf/blob/3e31095d8aeea941eccbbb766a23369374c2e9a6/fundamentals/2-text/G2_06-ActualText-provides-correct-extractable-characters-in-place-of-OCR-errors/UA1_Tpdf-G2_06.pdf).
+Our replay uses that official Git version (45,373 bytes, SHA-256
+`d7de1e10e633b7e6b5e93d7c45c9153e225eee5ae1e961186b93ae21d00025f0`),
+not a redistributed copy. The website download itself was not accessible
+from the test terminal; the website sample was rendered by the web research tool and inspected
+separately, and byte identity between these two distribution routes was
+not established.
+
+```sh
+python -m examples.pdf_actualtext_reader_replay UA1_Tpdf-G2_06.pdf
+```
+
+With PyMuPDF 1.26.6, pypdfium2 5.13.0, pypdf 6.21.4 and Poppler 25.03.0,
+we checked one independent expected phrase against the extracted text,
+and separately checked for the erroneous invisible OCR prefix.
+Direct pypdf traversal of the pinned structure found one ActualText
+Span containing the expected corrected wording.
+
+| Native reader and mode | Nonempty text | Correct phrase present | Raw erroneous OCR prefix present |
+| --- | --- | --- | --- |
+| PyMuPDF default | yes | yes | no |
+| PyMuPDF explicit ignore-ActualText flag | yes | yes | yes |
+| PDFium get_text_range | yes | no | yes |
+| pypdf extract_text | yes | no | yes |
+| Poppler pdftotext | yes | no | yes |
+| Poppler pdfinfo -struct-text | yes | no | yes |
+
+Even the explicit ignore-ActualText control returns both strings in
+this PyMuPDF version. A selected-text contract must say whether the
+corrected text alone is required, rather than merely checking for a
+nonempty extraction or its inclusion as a substring. The existing
+**same-document** PDFium render/text pair receipt and Poppler tag
+comparison each return success on this exact PDF, as intended: equality
+to a reference is not an independent assertion about text correctness.
+This is not a defect claim against the example or a universal
+reader/accessibility/assistive-technology assessment. No real end-user
+experience or PDF/UA conformance is measured. Reader versions, flags and
+the independently chosen expected phrase form part of the observed
+handoff. The replay is opt-in, pins the input bytes, prints booleans and
+tool versions rather than page contents, and never edits the PDF.
+
+[Frozen named-reader observations](pdf-actualtext-reader-observed.json).

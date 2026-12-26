@@ -1,0 +1,53 @@
+{
+  "declared_tag_replacement": {
+    "actualtext_nodes": 1,
+    "correct_span_nodes": 1
+  },
+  "readers": {
+    "pdfium": {
+      "expected_phrase": false,
+      "nonempty": true,
+      "raw_ocr_prefix": true,
+      "selected_phrase_matches": false,
+      "version": "5.13.0"
+    },
+    "poppler_pdfinfo_struct_text": {
+      "expected_phrase": false,
+      "nonempty": true,
+      "raw_ocr_prefix": true,
+      "selected_phrase_matches": false,
+      "version": "pdfinfo version 26.05.0"
+    },
+    "poppler_pdftotext": {
+      "expected_phrase": false,
+      "nonempty": true,
+      "raw_ocr_prefix": true,
+      "selected_phrase_matches": false,
+      "version": "pdftotext version 25.03.0"
+    },
+    "pymupdf_default": {
+      "expected_phrase": true,
+      "nonempty": true,
+      "raw_ocr_prefix": false,
+      "selected_phrase_matches": true,
+      "version": "1.26.6"
+    },
+    "pymupdf_ignore_actualtext": {
+      "expected_phrase": true,
+      "nonempty": true,
+      "raw_ocr_prefix": true,
+      "selected_phrase_matches": false,
+      "version": "1.26.6"
+    },
+    "pypdf": {
+      "expected_phrase": false,
+      "nonempty": true,
+      "raw_ocr_prefix": true,
+      "selected_phrase_matches": false,
+      "version": "6.21.4"
+    }
+  },
+  "same_document_pdfium_pair_matches": true,
+  "same_document_poppler_structure_matches": true,
+  "sha256": "d7de1e10e633b7e6b5e93d7c45c9153e225eee5ae1e961186b93ae21d00025f0"
+}

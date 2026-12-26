@@ -169,6 +169,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did a raw model-catalog export end before names were projected? | [Model catalog receipt](MODEL-CATALOG-RECEIPT.md) | Standard library |
 | Did ordered PDF pages survive a merge? | [PDF merge receipt](PDF-MERGE-RECEIPT.md) | PDFium, Pillow |
 | Did the searchable text layer survive in visually matching PDF pages? | [Searchable PDF text replay](PDF-SEARCHABLE-TEXT-REPLAY.md) | PDFium; see replay dependencies |
+| Does the recipient reader expose the corrected tagged OCR text? | [Public ActualText reader replay](PDF-SEARCHABLE-TEXT-REPLAY.md#a-public-tagged-ocr-example-requires-recipient-specific-text-evidence) | Pinned PDF Association source, named native readers |
 | Does a tagged PDF retain the approved Poppler structure-text sequence? | [PDF tagged reading order](PDF-TAG-ORDER-REPLAY.md) | Poppler pdfinfo; see replay dependencies |
 | Does the final poster encode the independently approved QR payload? | [QR payload receipt](QR-PAYLOAD-RECEIPT.md) | Pillow, ZXing-C++ |
 | Did JPEG-to-PNG conversion preserve the oriented decoded RGB pixels? | [JPEG–PNG receipt](JPEG-PNG-RECEIPT.md) | Pillow; ImageMagick for the replay |
