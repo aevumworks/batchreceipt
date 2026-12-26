@@ -72,9 +72,11 @@ def main():
         if (exact.returncode != 1 or report["retry_candidates"] != []
                 or report["stage_inventory"]["unexpected_files"] != ["extra.txt"]):
             raise RuntimeError("installed exact inventory failed")
-        fixed = {"version": 1, "inputs": [{"id": "fixed", "artifacts": [{
-            "path": "a.json", "expected_sha256": hashlib.sha256(b"{}").hexdigest()}]}]}
-        (work/"known.json").write_text(json.dumps(fixed))
+        (work / "known.csv").write_text(
+            "input_id,path,kind,expected_sha256\n"
+            f"fixed,a.json,file,{hashlib.sha256(b'{}').hexdigest()}\n", encoding="utf-8")
+        subprocess.run([compiler, "known.csv", "--out", "known.json"], cwd=work,
+                       capture_output=True, text=True, check=True)
         fixed_result = subprocess.run([command, "--contract", "known.json", "--stage", "known",
                                        "--", sys.executable, "-c",
                                        "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_bytes(b'[]')",
@@ -83,7 +85,7 @@ def main():
         if (fixed_result.returncode != 1 or digest_receipt["retry_candidates"] != ["fixed"]
                 or digest_receipt["inputs"][0]["artifacts"][0]["sha256_matches"] is not False):
             raise RuntimeError("installed known-byte identity check failed")
-        print("Installed CLI: expected SHA-256 mismatch detected.")
+        print("Installed CLI: CSV-compiled expected SHA-256 mismatch detected.")
         print(f"Installed CLI {declared_version}: version and exact inventory verified.")
 
 

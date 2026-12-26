@@ -67,9 +67,11 @@ class ZipappTests(unittest.TestCase):
             result = json.loads(exact.stdout)
             self.assertEqual(result["retry_candidates"], [])
             self.assertEqual(result["stage_inventory"]["unexpected_files"], ["extra.txt"])
-            fixed = {"version": 1, "inputs": [{"id": "fixed", "artifacts": [{
-                "path": "a.json", "expected_sha256": hashlib.sha256(b"{}").hexdigest()}]}]}
-            (work / "known.json").write_text(json.dumps(fixed))
+            (work / "known.csv").write_text(
+                "input_id,path,kind,expected_sha256\n"
+                f"fixed,a.json,file,{hashlib.sha256(b'{}').hexdigest()}\n", encoding="utf-8")
+            compiled_digest = run("--compile-contract", "known.csv", "--out", "known.json")
+            self.assertEqual(compiled_digest.returncode, 0, compiled_digest.stderr)
             checked = run("--contract", "known.json", "--stage", "known", "--",
                           sys.executable, "-c", "from pathlib import Path;import sys;Path(sys.argv[1],'a.json').write_bytes(b'[]')", "{out}")
             self.assertEqual(checked.returncode, 1, checked.stderr)

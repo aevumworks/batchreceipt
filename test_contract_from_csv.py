@@ -1,5 +1,6 @@
 import contextlib
 import io
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -43,6 +44,43 @@ class ContractCSVTests(unittest.TestCase):
         self.write("a,Art/a,file\nb,art/b,file\n")
         with self.assertRaises(ContractError):
             contract_from_csv(self.table, strict_directory_names=True)
+
+    def test_optional_digest_column_preserves_literal_ids_and_empty_cells(self):
+        digest = hashlib.sha256(b"{}").hexdigest()
+        self.table.write_text("input_id,path,kind,expected_sha256\n"
+                              f"001,a.json,json,{digest}\n001,b.txt,file,\n",
+                              encoding="utf-8-sig")
+        expected = contract_from_csv(self.table)
+        self.assertEqual(expected["inputs"], [{"id": "001", "artifacts": [
+            {"path": "a.json", "kind": "json", "expected_sha256": digest},
+            {"path": "b.txt", "kind": "file"}]}])
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(contract_main([str(self.table), "--out", str(self.output)]), 0)
+        self.assertEqual(load_contract(self.output), expected["inputs"])
+        source = Path(__file__).resolve().parent
+        for name, payload, status in (("same", b"{}", 0), ("swap", b"[]", 1)):
+            producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
+                        f"(p/'a.json').write_bytes({payload!r});(p/'b.txt').touch()")
+            proc = subprocess.run([sys.executable, str(source / "batchreceipt.py"),
+                                   "--contract", str(self.output), "--stage", str(self.root / name),
+                                   "--exact-stage", "--", sys.executable, "-c", producer, "{out}"],
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, status, proc.stderr)
+            result = json.loads(proc.stdout)
+            artifacts = result["inputs"][0]["artifacts"]
+            self.assertEqual(result["retry_candidates"], ["001"] if status else [])
+            self.assertEqual(artifacts[0]["sha256_matches"], not status)
+            self.assertNotIn("sha256_matches", artifacts[1])
+
+    def test_optional_digest_column_rejects_malformed_rows_before_output(self):
+        for row in ("a,a,file", "a,a,file,,", "a,a,file, ",
+                    "a,a,file," + "A"*64, "a,a,file," + "0"*63,
+                    "a,a,file," + "g"*64):
+            with self.subTest(row=row):
+                self.table.write_text("input_id,path,kind,expected_sha256\n" + row + "\n")
+                with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                    contract_main([str(self.table), "--out", str(self.output)])
+                self.assertFalse(self.output.exists())
 
     def test_existing_output_never_replaced(self):
         self.write("a,a.json,json\n")

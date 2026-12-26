@@ -203,8 +203,21 @@ the corresponding retry candidate. A match reports true; if a preceding
 check or file read fails, the digest result is null. Artifacts without
 this field retain their prior behavior and output shape. Use
 independently approved digests, not values harvested from the delivery
-under test. The CSV compiler still emits the simple three-column plan;
-add known digests in JSON when appropriate.
+under test. Development source also accepts an explicit fourth CSV column
+named `expected_sha256` after `input_id,path,kind`:
+
+```csv
+input_id,path,kind,expected_sha256
+001,empty.bin,file,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+002,report.json,json,
+```
+
+An exactly empty cell intentionally omits identity checking for that
+artifact; preserve the full four-column row including the final comma.
+Nonempty cells require the same exact lowercase hexadecimal format as JSON.
+The compiler never calculates a digest from delivery files. The released
+beta.2's compiler accepts only the original three-column header; use the
+development source for this fourth-column form.
 
 Native regression swapped two different five-byte binary payloads while
 preserving filenames, byte counts and exact stage inventory. The ordinary

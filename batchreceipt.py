@@ -161,14 +161,22 @@ def contract_from_csv(path, *, strict_directory_names=False):
     by_id = {}
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
-        if next(reader, None) != ["input_id", "path", "kind"]:
-            raise ContractError("expected CSV header input_id,path,kind")
+        header = next(reader, None)
+        legacy = ["input_id", "path", "kind"]
+        with_digest = legacy + ["expected_sha256"]
+        if header not in (legacy, with_digest):
+            raise ContractError("expected CSV header input_id,path,kind"
+                                " (optionally followed by ,expected_sha256)")
         for row in reader:
-            if len(row) != 3:
-                raise ContractError(f"expected three fields at CSV line {reader.line_num}")
-            ident, target, kind = row
+            if len(row) != len(header):
+                raise ContractError(f"expected {len(header)} fields at CSV line {reader.line_num}")
+            ident, target, kind = row[:3]
             item = by_id.setdefault(ident, {"id": ident, "artifacts": []})
-            item["artifacts"].append({"path": target, "kind": kind})
+            artifact = {"path": target, "kind": kind}
+            # A literal empty cell opts out; do not trim or silently normalize.
+            if header == with_digest and row[3] != "":
+                artifact["expected_sha256"] = row[3]
+            item["artifacts"].append(artifact)
     data = {"version": 1, "inputs": list(by_id.values())}
     validate_contract(data, strict_directory_names=strict_directory_names)
     return data
