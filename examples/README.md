@@ -156,6 +156,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | You need to know… | Start here | Optional dependencies |
 | --- | --- | --- |
 | Were all requested files delivered, with expected basic structure? | [Core contract](../README.md) | None |
+| Which options exist in the released beta versus source? | [Portable CLI capability replay](PREVIEW-CAPABILITIES.md) | None; trusted local zipapps |
 | How does build freshness differ from artifact identity? | [GNU Make grouped-target replay](MAKE-GROUPED-REPLAY.md) | GNU Make 4.3+ (POSIX) |
 | Does parseable JSON satisfy an inline schema and, when requested, supported format assertions? | [JSON schema receipt](JSON-SCHEMA-RECEIPT.md) | jsonschema |
 | Did each asynchronous Batch request have one result or recorded error? | [Batch ID reconciliation](BATCH-ID-RECEIPT.md) | None; local JSONL files |
