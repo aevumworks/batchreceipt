@@ -286,3 +286,5 @@ example's exact scope and dependency requirements before relying on
 it. Keep actual private artifacts and report identifiers local.
 
 - **Exact decimal delivery:** [Parquet decimal values and schema](PARQUET-DECIMAL-RECEIPT.md) detects numeric loss despite an identical decimal128 column, and distinguishes a changed fixed scale from numeric loss.
+
+- **Nullable text delivery:** [Parquet null and literal empty text](PARQUET-TEXT-RECEIPT.md) checks row-keyed values independently of CSV reader null/quoting policy.
