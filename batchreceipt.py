@@ -386,17 +386,17 @@ def inspect_artifact(stage, art, ident):
     path = stage
     for part in output_parts(art["path"]):
         path = path / part
-        if path.is_symlink():
+        # Windows directory junctions need not be symbolic links. Apply
+        # the same lstat boundary to every artifact, including unpinned ones.
+        try:
+            info = path.lstat()
+        except (FileNotFoundError, NotADirectoryError):
+            return "missing", None
+        except OSError:
+            return "unreadable", None
+        if (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0)
+                & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
             return "symlink", None
-        if "expected_sha256" in art:
-            try:
-                info = path.lstat()
-            except FileNotFoundError:
-                return "missing", None
-            except OSError:
-                return "unreadable", None
-            if getattr(info, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0):
-                return "symlink", None
     try:
         if not path.exists():
             return "missing", None

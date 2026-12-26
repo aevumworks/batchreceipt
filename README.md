@@ -271,6 +271,12 @@ Error diagnostics can include offending names; keep them local.
 This option does not test the producer, disk availability or output
 contents. It is not present in the published beta.2 zipapp.
 
+In the current development source, declared artifact paths reject symbolic
+links and Windows reparse points (including directory junctions) at every
+path component, with or without an expected byte digest. These paths are
+reported as `symlink`; the producer still must be trusted and the stage
+quiet. This is not a security sandbox or concurrent-write protection.
+
 ### Opt-in exact stage inventory (development source)
 
 For a dedicated deliverable directory, use `--exact-stage` before the
