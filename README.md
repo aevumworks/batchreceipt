@@ -149,7 +149,7 @@ Supply explicit output paths (relative to the new stage) and replace your tool's
 - `json` requires parseable UTF-8 JSON. Add `"identity_key": "input_id"` to require a top-level JSON value equal to the declared input ID. Use this only when the producer (or an independent metadata check in your own workflow) provides that identifier.
 - `jsonl` requires one strict UTF-8 JSON value per LF-delimited record (CRLF allowed, final LF optional), with no blank records, BOM, duplicate keys or non-JSON numbers. Optionally declare `"expected_rows": 3` for an exact value count. Use explicit `expected_rows: 0` for an intentionally empty output; otherwise an empty file fails. This checks structure/count, not record semantics, schema or identity. [JSONL replay](#check-json-lines-delivery).
 - `csv` requires a nonempty, distinct-header UTF-8 CSV (optional BOM) with equal column counts on all parsed records. Optionally declare `"columns": ["id", "note"]` for an exact ordered header and `"expected_rows": 2` for an exact number of data records (not physical lines, excludes the header). Use `expected_rows: 0` for an intentionally header-only export. These are structural checks, not content or identity checks.
-- Portable paths are slash-separated Unicode strings. The current source (not the released beta.2) rejects escaped unpaired surrogates before the producer starts; valid supplementary characters are preserved. A fresh Linux replay confirmed that beta.2 could accept a filename represented by non-UTF-8 bytes through surrogate escape, while the corrected local build refuses the contract before creating a stage. Use valid Unicode filenames with beta.2. The current development source also rejects Windows device-name stems with ASCII spaces immediately before the extension (for example, `nul .txt` or a nested `COM¹ .log`); this matches the conservative [CPython Windows-path rule](https://github.com/python/cpython/blob/3.13/Lib/ntpath.py). A Linux producer could create these names successfully, so a passing preflight was not a portability guarantee. Ordinary internal spaces and non-device stems remain valid. This is a naming check, not an actual Windows filesystem or device-opening test, and the released beta.2 is unchanged. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; any extra files are left alone, not checked.
+- Portable paths are slash-separated Unicode strings. The current source (not the released beta.2) rejects escaped unpaired surrogates before the producer starts; valid supplementary characters are preserved. A fresh Linux replay confirmed that beta.2 could accept a filename represented by non-UTF-8 bytes through surrogate escape, while the corrected local build refuses the contract before creating a stage. Use valid Unicode filenames with beta.2. The current development source also rejects Windows device-name stems with ASCII spaces immediately before the extension (for example, `nul .txt` or a nested `COM¹ .log`); this matches the conservative [CPython Windows-path rule](https://github.com/python/cpython/blob/3.13/Lib/ntpath.py). A Linux producer could create these names successfully, so a passing preflight was not a portability guarantee. Ordinary internal spaces and non-device stems remain valid. This is a naming check, not an actual Windows filesystem or device-opening test, and the released beta.2 is unchanged. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; extras are left alone by default. The development-only exact inventory option below can reject undeclared files.
 
 For contracts that must preserve directory topology when handed off
 between filesystems, optionally add `--strict-directory-names` before
@@ -177,6 +177,25 @@ can take additional time. Use it only where direct-child termination stops
 all writes; otherwise stop the producer's workers and revalidate independently.
 No deadline is imposed by default, and timeout never means a successful job
 even if every declared artifact is present.
+
+### Opt-in exact stage inventory (development source)
+
+For a dedicated deliverable directory, use `--exact-stage` before the
+command separator. This checks the actual regular-file inventory against
+the explicit paths, including hidden files, using exact spelling even on
+case-insensitive filesystems. An extra file fails the whole receipt, but
+does not invent a retry input ID; an expected path absent from the
+inventory is a retry candidate. Linked/reparse and special entries
+fail the inventory without being descended through; empty ordinary
+directories are ignored. Nothing is deleted or renamed. If enumeration
+fails, the receipt fails with `complete: false`, not a falsely empty
+list. Keep the directory quiet; this is not an atomic scan or a sandbox.
+
+For example, with a six-second synthetic FFmpeg source and two declared
+clips, the producer exit was zero and the two required files passed,
+but the actual stage included a third clip. The exact inventory now
+rejects the extra file. [Reproducible FFmpeg segment example](examples/FFMPEG-SEGMENT-DELIVERY.md#extra-output-segments).
+This option is not present in the released beta.2.
 
 The stage directory must be new. Identical bytes on successive successful runs are valid; a previous run's output cannot satisfy checks in a reused stage. BatchReceipt does not sandbox the producer; use only commands you trust. It does not judge transcript accuracy, infer provenance from a filename, or prove that JSON identifiers weren't fabricated by the producer.
 

@@ -6,6 +6,7 @@ import math
 import ntpath
 import os
 from pathlib import Path
+import stat
 import subprocess
 import sys
 import tempfile
@@ -231,7 +232,35 @@ def inspect_artifact(stage, art, ident):
         return "unreadable", None
 
 
-def run_contract(inputs, stage, command, *, timeout_seconds=None):
+def scan_stage(stage):
+    """Enumerate regular file paths in a quiet stage; never descend through links."""
+    root = stage.lstat()
+    if (not stat.S_ISDIR(root.st_mode) or getattr(root, "st_file_attributes", 0)
+            & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        raise OSError("stage is not an ordinary directory")
+    regular, unsupported = set(), []
+    stack = [(stage, ())]
+    while stack:
+        folder, prefix = stack.pop()
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                parts = prefix + (entry.name,)
+                rel = "/".join(parts)
+                info = entry.stat(follow_symlinks=False)
+                reparse = getattr(info, "st_file_attributes", 0) & getattr(
+                    stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+                if stat.S_ISLNK(info.st_mode) or reparse:
+                    unsupported.append(rel)
+                elif stat.S_ISDIR(info.st_mode):
+                    stack.append((Path(entry.path), parts))
+                elif stat.S_ISREG(info.st_mode):
+                    regular.add(rel)
+                else:
+                    unsupported.append(rel)
+    return regular, sorted(unsupported)
+
+
+def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=False):
     if not command or not any("{out}" in arg for arg in command):
         raise ContractError("command must include the {out} output-directory placeholder")
     if timeout_seconds is not None and (not math.isfinite(timeout_seconds)
@@ -257,13 +286,36 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None):
                     and os.path.samestat(root_identity, stage.stat()))
     except OSError:
         stage_ok = False
+    inventory = None
+    regular = set()
+    if exact_stage:
+        expected = {art["path"] for item in inputs for art in item["artifacts"]}
+        try:
+            if not stage_ok:
+                raise OSError("stage replaced")
+            regular, unsupported = scan_stage(stage)
+            inventory = {"complete": True, "expected_count": len(expected),
+                         "observed_regular_count": len(regular),
+                         "unexpected_files": sorted(regular - expected),
+                         "missing_files": sorted(expected - regular),
+                         "unsupported_entries": unsupported}
+        except OSError:
+            inventory = {"complete": False, "expected_count": len(expected),
+                         "observed_regular_count": None, "unexpected_files": None,
+                         "missing_files": None, "unsupported_entries": None}
     rows = []
     for item in inputs:
         ident = item["id"]
         artifacts = []
         for art in item["artifacts"]:
-            status, size = (inspect_artifact(stage, art, ident) if stage_ok
-                            else ("stage_replaced", None))
+            if not stage_ok:
+                status, size = "stage_replaced", None
+            elif inventory is not None and not inventory["complete"]:
+                status, size = "inventory_unavailable", None
+            elif inventory is not None and art["path"] not in regular:
+                status, size = "not_in_inventory", None
+            else:
+                status, size = inspect_artifact(stage, art, ident)
             artifacts.append({"path": art["path"], "status": status, "bytes": size,
                               "identity_checked": status == "ok" and "identity_key" in art})
         rows.append({"id": ident, "ok": all(a["status"] == "ok" for a in artifacts),
@@ -272,6 +324,12 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None):
     result = {"version": 1, "ok": exit_code == 0 and not retry,
               "producer_exit": exit_code, "launch_error": launch_error,
               "inputs": rows, "retry_candidates": retry}
+    if inventory is not None:
+        result["stage_inventory"] = inventory
+        result["ok"] = (result["ok"] and inventory["complete"]
+                        and not inventory["unexpected_files"]
+                        and not inventory["missing_files"]
+                        and not inventory["unsupported_entries"])
     if timeout_seconds is not None:
         result["producer_timed_out"] = timed_out
     return result
@@ -335,6 +393,8 @@ def main(argv=None):
                         help="new output directory; its parent must exist")
     parser.add_argument("--strict-directory-names", action="store_true",
                         help="reject different spellings of canonically caseless parent directories")
+    parser.add_argument("--exact-stage", action="store_true",
+                        help="require the complete regular-file inventory, refusing extra files and links")
     parser.add_argument("--timeout-seconds", type=float,
                         help="optional direct producer deadline, at most 86400 seconds")
     if args in (["--help"], ["-h"]):
@@ -347,7 +407,8 @@ def main(argv=None):
         result = run_contract(load_contract(options.contract,
                                             strict_directory_names=options.strict_directory_names),
                               options.stage, args[split + 1:],
-                              timeout_seconds=options.timeout_seconds)
+                              timeout_seconds=options.timeout_seconds,
+                              exact_stage=options.exact_stage)
     except (OSError, ValueError, RecursionError) as exc:
         print(json.dumps({"version": 1, "ok": False, "preflight_error": str(exc)},
                          ensure_ascii=True))

@@ -101,3 +101,29 @@ and rerun with a fresh stage; do not assume rerunning only slot `003`
 would fix the timeline. Independently validate exact source-frame ranges,
 timing, audio and quality wherever they matter. The FFprobe observations
 above are separate from the artifact receipt.
+
+## Extra output segments
+
+A separate case checks over-delivery rather than missing files. In the
+current development source (not beta.2), two declared nonempty output
+paths, clip-000.mp4 and clip-001.mp4, can be checked with `--exact-stage`.
+On a POSIX shell, make a private temporary directory (`work=$(mktemp -d)`) and save the following contract as `"$work/contract.json"`:
+
+```json
+{"version":1,"inputs":[{"id":"0","artifacts":[{"path":"clip-000.mp4","kind":"nonempty"}]},{"id":"1","artifacts":[{"path":"clip-001.mp4","kind":"nonempty"}]}]}
+```
+
+Run this from the source checkout, using new stage paths each time:
+
+```sh
+python batchreceipt.py --contract "$work/contract.json" --stage "$work/example-clips" --exact-stage -- ffmpeg -v error -f lavfi -i testsrc2=size=64x64:rate=10:duration=6 -an -c:v libx264 -g 20 -sc_threshold 0 -f segment -segment_time 2 -reset_timestamps 1 '{out}/clip-%03d.mp4'
+```
+
+On FFmpeg 7.1.6/Linux (original generated test pattern, no audio), all
+three clips were produced. Without `--exact-stage`, the receipt returned
+0. With it, the receipt returned 1, producer exit 0, no retry IDs,
+and `unexpected_files: ["clip-002.mp4"]`. The two expected artifacts
+are still adequate. Approving or removing the extra is a separate
+delivery decision, not an automatic producer rerun. Declaring all three
+clips beforehand passes exact inventory. This counts paths, not clip
+duration, frame identity, or semantic correctness.
