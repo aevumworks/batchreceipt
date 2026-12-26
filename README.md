@@ -196,14 +196,30 @@ JSON artifact declaration. It requires exactly 64 lowercase hex digits.
 {"path":"empty.bin","kind":"file","expected_sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}
 ```
 
-The example explicitly approves an empty file. Existing kind checks
-still run first; the SHA-256 check then reads in bounded blocks.
+The example explicitly approves an empty file. Kind failures still take
+precedence over digest mismatches; SHA-256 updates use bounded blocks.
 A digest mismatch reports `wrong_digest`, `sha256_matches: false` and
 the corresponding retry candidate. A match reports true; if a preceding
 check or file read fails, the digest result is null. Artifacts without
 this field retain their prior behavior and output shape. Use
 independently approved digests, not values harvested from the delivery
-under test. Development source also accepts an explicit fourth CSV column
+under test.
+
+For digest-pinned CSV, JSON, and JSONL artifacts, development source now
+hashes the raw bytes **as they are supplied to the format parser**, from
+one open file. Earlier source parsed the file and then opened it again
+to measure SHA-256. In a deterministic local regression, an equal-length
+JSON file changed from valid `{}` to invalid `xx` after parsing; the old
+implementation could report success when given the digest of `xx`.
+The new implementation refuses a detectable change and cannot combine a
+successful parse of one stream with a matching digest of a separately
+opened stream. Native file identity/size/time observations around the read
+also reject a changed ordinary file. This does not make a mutable directory
+an atomic snapshot; stop writers before verification. The pinned format
+checks preserve raw BOM, CRLF and byte identity; unpinned checks keep their
+original behavior. No new release is implied.
+
+Development source also accepts an explicit fourth CSV column
 named `expected_sha256` after `input_id,path,kind`:
 
 ```csv

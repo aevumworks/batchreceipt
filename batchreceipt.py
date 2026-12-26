@@ -2,6 +2,7 @@
 import argparse
 import csv
 import hashlib
+import io
 import json
 import math
 import ntpath
@@ -230,22 +231,21 @@ def contract_main(argv=None):
     return 0
 
 
-def inspect_csv(path, art):
+def inspect_csv_stream(stream, art):
     """Check parsed record count, not physical lines or file bytes."""
     try:
-        with path.open(encoding="utf-8-sig", newline="") as stream:
-            reader = csv.reader(stream, strict=True)
-            header = next(reader, None)
-            if (not header or any(not name.strip() for name in header)
-                    or len(set(header)) != len(header)):
+        reader = csv.reader(stream, strict=True)
+        header = next(reader, None)
+        if (not header or any(not name.strip() for name in header)
+                or len(set(header)) != len(header)):
+            return "invalid_csv"
+        if "columns" in art and header != art["columns"]:
+            return "wrong_header"
+        count = 0
+        for row in reader:
+            if len(row) != len(header):
                 return "invalid_csv"
-            if "columns" in art and header != art["columns"]:
-                return "wrong_header"
-            count = 0
-            for row in reader:
-                if len(row) != len(header):
-                    return "invalid_csv"
-                count += 1
+            count += 1
     except (UnicodeError, csv.Error):
         return "invalid_csv"
     if "expected_rows" in art and count != art["expected_rows"]:
@@ -253,23 +253,106 @@ def inspect_csv(path, art):
     return "ok"
 
 
+def inspect_csv(path, art):
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        return inspect_csv_stream(stream, art)
 
-def inspect_jsonl(path, art):
+
+def inspect_jsonl_stream(stream, art):
     """Check one JSON value per LF-delimited UTF-8 record, not splitlines()."""
     count = 0
     try:
-        # Universal newline or splitlines would permit extra separators.
-        # Decode UTF-8 once, splitting only on LF; JSON accepts CRLF.
-        with path.open(encoding="utf-8", newline="\n") as stream:
-            for line in stream:
-                json.loads(line, object_pairs_hook=unique_object,
-                           parse_constant=bad_constant)
-                count += 1
+        for line in stream:
+            json.loads(line, object_pairs_hook=unique_object,
+                       parse_constant=bad_constant)
+            count += 1
     except (UnicodeError, ValueError, RecursionError):
         return "invalid_jsonl"
     if "expected_rows" in art:
         return "ok" if count == art["expected_rows"] else "wrong_row_count"
     return "ok" if count else "empty"
+
+
+def inspect_jsonl(path, art):
+    with path.open(encoding="utf-8", newline="\n") as stream:
+        return inspect_jsonl_stream(stream, art)
+
+
+class HashingInput(io.RawIOBase):
+    """Hash exactly the bytes supplied to the parser, without a second open."""
+    def __init__(self, source):
+        super().__init__()
+        self.source = source
+        self.digest = hashlib.sha256()
+        self.length = 0
+
+    def readable(self):
+        return True
+
+    def readinto(self, buffer):
+        count = self.source.readinto(buffer)
+        if count:
+            self.digest.update(memoryview(buffer)[:count])
+            self.length += count
+        return count
+
+
+def same_file_stamp(a, b, *, same_api=False):
+    return (os.path.samestat(a, b) and a.st_size == b.st_size
+            and a.st_mtime_ns == b.st_mtime_ns
+            and (not same_api or a.st_ctime_ns == b.st_ctime_ns))
+
+
+def inspect_pinned_artifact(path, art, ident):
+    """Read a quiet file once; bind semantic checks to the hashed input bytes."""
+    initial = path.lstat()
+    size = initial.st_size
+    if (not stat.S_ISREG(initial.st_mode)
+            or getattr(initial, "st_file_attributes", 0) & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        return "unreadable", None
+    kind = art.get("kind", "file")
+    if kind == "nonempty" and not size:
+        return "empty", size
+    with path.open("rb") as source:
+        before = os.fstat(source.fileno())
+        if not same_file_stamp(initial, before):
+            return "unreadable", None
+        hashed = HashingInput(source)
+        if kind in ("csv", "jsonl", "json"):
+            encoding = "utf-8-sig" if kind == "csv" else "utf-8"
+            newline = "" if kind == "csv" else "\n" if kind == "jsonl" else None
+            with io.TextIOWrapper(io.BufferedReader(hashed), encoding=encoding, newline=newline) as stream:
+                if kind == "csv":
+                    status = inspect_csv_stream(stream, art)
+                elif kind == "jsonl":
+                    status = inspect_jsonl_stream(stream, art)
+                else:
+                    try:
+                        value = json.load(stream, object_pairs_hook=unique_object,
+                                          parse_constant=bad_constant)
+                        status = "ok"
+                    except (UnicodeError, ValueError, RecursionError):
+                        status = "invalid_json"
+                    if status == "ok" and "identity_key" in art and (
+                            not isinstance(value, dict) or value.get(art["identity_key"]) != ident):
+                        status = "wrong_identity"
+        else:
+            with io.BufferedReader(hashed) as stream:
+                while stream.read(1024 * 1024):
+                    pass
+            status = "ok"
+        after = os.fstat(source.fileno())
+        current = path.lstat()
+        if not same_file_stamp(before, after, same_api=True) or not same_file_stamp(initial, current, same_api=True):
+            return "unreadable", None
+        if status != "ok":
+            return status, size
+        if hashed.length != size:
+            return "unreadable", None
+        if hashed.digest.hexdigest() != art["expected_sha256"]:
+            return "wrong_digest", size
+        return "ok", size
+
 
 def inspect_artifact(stage, art, ident):
     path = stage
@@ -291,6 +374,8 @@ def inspect_artifact(stage, art, ident):
             return "missing", None
         if not path.is_file():
             return "not_regular_file", None
+        if "expected_sha256" in art:
+            return inspect_pinned_artifact(path, art, ident)
         size = path.stat().st_size
         kind = art.get("kind", "file")
         if kind == "nonempty" and not size:
@@ -307,20 +392,6 @@ def inspect_artifact(stage, art, ident):
             if "identity_key" in art:
                 if not isinstance(value, dict) or value.get(art["identity_key"]) != ident:
                     return "wrong_identity", size
-        if "expected_sha256" in art:
-            digest = hashlib.sha256()
-            length = 0
-            with path.open("rb") as stream:
-                before = os.fstat(stream.fileno())
-                while block := stream.read(1024 * 1024):
-                    digest.update(block)
-                    length += len(block)
-                after = os.fstat(stream.fileno())
-            if (length != size or length != before.st_size or length != after.st_size
-                    or before.st_mtime_ns != after.st_mtime_ns):
-                return "unreadable", None
-            if digest.hexdigest() != art["expected_sha256"]:
-                return "wrong_digest", size
         return "ok", size
     except OSError:
         return "unreadable", None

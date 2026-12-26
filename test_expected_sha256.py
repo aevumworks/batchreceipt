@@ -1,5 +1,7 @@
 import hashlib
 import json
+import os
+from unittest.mock import patch
 from pathlib import Path
 import subprocess
 import sys
@@ -63,3 +65,48 @@ class ExpectedDigestTests(unittest.TestCase):
             with self.subTest(bad=bad),self.assertRaises(ContractError):
                 validate_contract({"version":1,"inputs":[{"id":"a","artifacts":[
                     {"path":"a","expected_sha256":bad}]}]})
+
+
+    def test_pinned_formats_read_once_and_hash_exact_raw_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            cases = [
+                ("json", b'{"id":"a"}', {"identity_key":"id"}),
+                ("csv", b"\xef\xbb\xbfid,note\r\na,\"a\r\nb\"\r\n",
+                 {"columns":["id","note"],"expected_rows":1}),
+                ("jsonl", b"{}\r\n[]", {"expected_rows":2}),
+                ("file", bytes(range(256))*9000, {}),
+            ]
+            real_open = Path.open
+            for kind, raw, extra in cases:
+                p = root/"a.bin"
+                p.write_bytes(raw)
+                art = {"path":"a.bin","kind":kind,
+                       "expected_sha256":hashlib.sha256(raw).hexdigest(), **extra}
+                opens = []
+                def observe(path, *args, **kwargs):
+                    opens.append((path,args))
+                    return real_open(path,*args,**kwargs)
+                with self.subTest(kind=kind), patch.object(Path,"open",observe):
+                    self.assertEqual(inspect_artifact(root,art,"a"),("ok",len(raw)))
+                self.assertEqual(opens, [(p,("rb",))])
+
+    def test_change_after_actual_json_parse_is_not_accepted(self):
+        # Deterministically exercise the boundary where the previous implementation
+        # parsed one file revision then reopened it to hash different bytes.
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            p=root/"a.json"
+            p.write_bytes(b"{}")
+            art = {"path":"a.json","kind":"json","expected_sha256":hashlib.sha256(b"xx").hexdigest()}
+            real_load = json.load
+            def mutate(stream,*args,**kwargs):
+                result = real_load(stream,*args,**kwargs)
+                stamp=p.stat()
+                p.write_bytes(b"xx")
+                os.utime(p,ns=(stamp.st_atime_ns,stamp.st_mtime_ns+2_000_000_000))
+                return result
+            with patch.object(json,"load",mutate):
+                self.assertEqual(inspect_artifact(root,art,"a"),("unreadable",None))
+            self.assertEqual(p.read_bytes(),b"xx")
+            self.assertEqual(inspect_artifact(root,art,"a"),("invalid_json",2))
