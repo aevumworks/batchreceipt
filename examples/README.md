@@ -177,6 +177,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did a truecolor PNG retain its embedded ICC profile or explicit sRGB-converted samples? | [PNG profile receipt](PNG-PROFILE-RECEIPT.md) | Pillow/LittleCMS; optional ImageMagick |
 | Does a known line have the expected length under the declared DXF units? | [DXF line and batch review](DXF-LINE-RECEIPT.md) | ezdxf |
 | Is a single block-inserted line in the approved digital modelspace coordinates? | [DXF INSERT line receipt](DXF-INSERT-LINE-RECEIPT.md) | ezdxf |
+| Did a vertex-identical polyline retain the approved arcs and closure? | [DXF polyline receipt](DXF-POLYLINE-RECEIPT.md) | ezdxf |
 | Does a muxed subtitle track match approved cue text and timing? | [Subtitle receipt](subtitle_receipt.cjs) | Node.js, FFmpeg |
 | Did exact CSV identifiers survive import/export? | [CSV ID receipt](id_receipt.py) | None |
 | Did selected CSV text fields retain embedded line endings and values by stable row key? | [CSV text receipt](CSV-TEXT-RECEIPT.md) | None |
