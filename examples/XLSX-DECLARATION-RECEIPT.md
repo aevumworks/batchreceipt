@@ -1,8 +1,8 @@
 # One explicit XLSX declaration receipt, not separate commands
 
 When a workbook is a delivered report or editable template, its merged
-ranges, input validation rules, print and navigation declarations may be part of
-the acceptance requirements. Check the required declarations together
+ranges, input validation rules, print, AutoFilter and navigation declarations
+may be part of the acceptance requirements. Check the required declarations together
 instead of inferring them from unchanged cell values.
 
 ```sh
@@ -28,8 +28,9 @@ The snapshot hashes identify the bytes reviewed, not their authenticity.
 An unavailable check does not suppress a detected difference in another
 check. A reference with no explicit validation or print rules is
 unavailable for those checks; absent merge declarations are an explicit
-empty roster. Invalid check selection or an unavailable snapshot exits
-2 with a short diagnostic; per-check unavailability retains JSON results.
+empty roster. A selected AutoFilter check requires an explicit reference
+filter, and supports ordinary stored value lists only. Invalid check selection
+or an unavailable snapshot exits 2 with a short diagnostic; per-check unavailability retains JSON results.
 
 ## Real native replay
 
@@ -57,19 +58,52 @@ independent outcomes:
 | Very hidden Archive, cropped print area | different | different | 1 |
 | Cropped, ambiguous multiple workbook views | different | unavailable | 2 |
 
+## Filter and print declarations on the very same snapshots
+
+```sh
+python -S -B -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx --sheet Report --check autofilter --check print-scope --normalize-filter-defaults
+```
+
+The default AutoFilter policy remains literal. The optional
+`--normalize-filter-defaults` switch is accepted only when `autofilter`
+is selected; it applies the three [scoped schema defaults](XLSX-FILTER-RECEIPT.md)
+and retains the literal match result. It does not change other checks.
+
+An actual openpyxl 3.1.5 / XlsxWriter 3.3.5 experiment uses identical
+three-record DataFrames and the same specified print area. Both writers
+store equivalent filter default booleans, but their literal print
+declarations differ: openpyxl quotes the sheet name and XlsxWriter does
+not. Under the independently selected exact print policy, that difference
+remains visible; this is not evidence of changed rendered print output.
+
+| Candidate | Normalize filter defaults | Filter | Print | Exit |
+| --- | --- | --- | --- | ---: |
+| Same workbook | no | match | match | 0 |
+| Other writer | no | different | different | 1 |
+| Other writer | yes | match | different | 1 |
+| Changed ordinary criterion | yes | different | match | 1 |
+| Changed criterion and cropped print area | yes | different | different | 1 |
+| Unsupported custom filter and cropped print area | yes | unavailable | different | 2 |
+
+Filter-only comparison of the other writer returns 0 and explicitly
+lists print scope as unchecked. Both input hashes are retained and the
+source files are unchanged. The receipt does not evaluate filter visibility
+or normalize print formulas.
+
 The test also checks exact input hashes after review and rejects duplicate
 or empty check selections and oversized files. Native checks are required
 in the optional-dependency CI job.
 
 The component scopes remain narrow: [merged ranges](XLSX-MERGE-RECEIPT.md),
 [validation declarations](XLSX-VALIDATION-RECEIPT.md),
-[print declarations](XLSX-PRINT-SCOPE-RECEIPT.md), and
-[workbook navigation](XLSX-NAVIGATION-RECEIPT.md). The combined receipt
+[print declarations](XLSX-PRINT-SCOPE-RECEIPT.md),
+[workbook navigation](XLSX-NAVIGATION-RECEIPT.md), and
+[worksheet filters](XLSX-FILTER-RECEIPT.md). The combined receipt
 does not compare cell values, calculate formulas, render printable pages,
 evaluate validation rules, or certify a workbook. Add independently
 approved data checks separately when data equality is part of the contract.
 
 ```sh
-python -m pip install pandas==2.2.3 openpyxl==3.1.5
+python -m pip install pandas==2.2.3 openpyxl==3.1.5 XlsxWriter==3.3.5
 python -m unittest discover -s examples -p test_xlsx_declaration_receipt.py -v
 ```

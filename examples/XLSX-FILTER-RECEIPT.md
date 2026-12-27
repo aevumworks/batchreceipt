@@ -76,3 +76,7 @@ its nested `OfficeOpenXML-XMLSchema-Transitional.zip` contained
 The receipt does not redistribute or need this schema at runtime.
 This is a scoped schema declaration comparison, not actual Excel filtering
 or display equivalence across applications.
+
+For one snapshot-pinned receipt alongside independently selected print,
+validation, merge and navigation checks, see the
+[combined declaration receipt](XLSX-DECLARATION-RECEIPT.md#filter-and-print-declarations-on-the-very-same-snapshots).

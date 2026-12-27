@@ -9,13 +9,14 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
     "validation": xlsx_validation_receipt.compare,
     "print-scope": xlsx_print_scope_receipt.compare,
     "navigation": xlsx_navigation_receipt.compare,
+    "autofilter": xlsx_filter_receipt.compare,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -39,9 +40,11 @@ def snapshot(path, destination):
     return hashlib.sha256(data).hexdigest()
 
 
-def compare(approved, delivered, sheet, checks):
+def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False):
     if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation"} and not sheet):
         raise ValueError("select each requested declaration check exactly once")
+    if normalize_filter_defaults and "autofilter" not in checks:
+        raise ValueError("filter defaults require the autofilter check")
     with tempfile.TemporaryDirectory(prefix="xlsx-declarations-") as tmp:
         root = Path(tmp)
         a, b = root / "approved.xlsx", root / "delivered.xlsx"
@@ -49,7 +52,12 @@ def compare(approved, delivered, sheet, checks):
         results = {}
         for name in checks:
             try:
-                detail = CHECKS[name](a, b) if name == "navigation" else CHECKS[name](a, b, sheet)
+                if name == "navigation":
+                    detail = CHECKS[name](a, b)
+                elif name == "autofilter":
+                    detail = CHECKS[name](a, b, sheet, normalize_defaults=normalize_filter_defaults)
+                else:
+                    detail = CHECKS[name](a, b, sheet)
             except UNAVAILABLE:
                 results[name] = {"status": "unavailable"}
             else:
@@ -70,9 +78,12 @@ def main(argv=None):
     p.add_argument("delivered", type=Path)
     p.add_argument("--sheet", help="required for selected-sheet checks")
     p.add_argument("--check", action="append", required=True, choices=CHECKS)
+    p.add_argument("--normalize-filter-defaults", action="store_true",
+                   help="apply scoped schema defaults only to the explicitly selected autofilter check")
     args = p.parse_args(argv)
     try:
-        result, code = compare(args.approved, args.delivered, args.sheet, args.check)
+        result, code = compare(args.approved, args.delivered, args.sheet, args.check,
+                               normalize_filter_defaults=args.normalize_filter_defaults)
     except UNAVAILABLE:
         p.exit(2, "workbook review unavailable or invalid check selection\n")
     print(json.dumps(result, sort_keys=True))

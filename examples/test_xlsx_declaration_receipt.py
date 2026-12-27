@@ -21,6 +21,8 @@ class DeclarationReceiptTests(unittest.TestCase):
             for checks in ([], ["unknown"], ["validation", "validation"]):
                 with self.assertRaises(ValueError):
                     compare(a, b, "Report", checks)
+            with self.assertRaises(ValueError):
+                compare(a, b, "Report", ["navigation"], normalize_filter_defaults=True)
             oversized = root / "large"
             with oversized.open("wb") as stream:
                 stream.truncate(8*1024*1024 + 1)
@@ -69,7 +71,7 @@ class DeclarationReceiptTests(unittest.TestCase):
                 self.assertEqual(result["delivered_sha256"], hashlib.sha256(original[right]).hexdigest())
                 self.assertIs(result["matches"], None if expected_code == 2 else expected_code == 0)
 
-            names = list(CHECKS)
+            names = ["merged-ranges", "validation", "print-scope", "navigation"]
             run(a, equivalent, names, 0, dict.fromkeys(names, "match"))
             run(a, changed, names, 1, {"merged-ranges": "match", "validation": "match", "print-scope": "different", "navigation": "match"})
             run(a, dropped, names, 1, {**dict.fromkeys(["merged-ranges", "validation", "print-scope"], "different"), "navigation": "match"})
@@ -112,6 +114,83 @@ class DeclarationReceiptTests(unittest.TestCase):
             self.assertEqual(json.loads(proc.stdout)["checks"]["navigation"]["detail"]["different"],["visibility"])
             with self.assertRaises(ValueError):
                 compare(a,b,None,["navigation","print-scope"])
+
+
+    @unittest.skipUnless(all(importlib.util.find_spec(m) for m in
+                             ("openpyxl", "pandas", "xlsxwriter")),
+                         "optional native spreadsheet dependencies")
+    def test_native_autofilter_and_print_scope_same_snapshots(self):
+        import openpyxl as ox
+        import pandas as pd
+        import xlsxwriter
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            a, b, c, d, e = (root / name for name in
+                            ("approved.xlsx", "other-writer.xlsx", "changed.xlsx",
+                             "changed-print.xlsx", "unsupported.xlsx"))
+            rows = [["ID", "Status"], ["A", "Ready"], ["B", "Hold"], ["C", "Ready"]]
+            w = ox.Workbook(); s = w.active; s.title = "Report"
+            for row in rows:
+                s.append(row)
+            s.auto_filter.ref = "A1:B4"; s.auto_filter.add_filter_column(1, ["Ready"])
+            s.print_area = "A1:B4"; w.save(a); w.close()
+            w = xlsxwriter.Workbook(b); s = w.add_worksheet("Report")
+            for i, row in enumerate(rows):
+                s.write_row(i, 0, row)
+            s.autofilter("A1:B4"); s.filter_column_list("B", ["Ready"])
+            s.print_area("A1:B4"); w.close()
+            w = ox.load_workbook(a); s = w["Report"]
+            s.auto_filter.filterColumn[0].filters.filter = ["Hold"]; w.save(c)
+            s.print_area = "A1:B3"; w.save(d)
+            from openpyxl.worksheet.filters import CustomFilter, CustomFilters
+            col = s.auto_filter.filterColumn[0]
+            col.filters = None
+            col.customFilters = CustomFilters(customFilter=[CustomFilter(operator="equal", val="Hold")])
+            w.save(e); w.close()
+            original = {p: p.read_bytes() for p in (a, b, c, d, e)}
+            frame = pd.read_excel(a)
+            for path in (b, c, d, e):
+                pd.testing.assert_frame_equal(frame, pd.read_excel(path))
+            checks = ["autofilter", "print-scope"]
+            for path, normalize, expected_code, states in (
+                (a, False, 0, ("match", "match")),
+                (b, False, 1, ("different", "different")),
+                (b, True, 1, ("match", "different")),
+                (c, True, 1, ("different", "match")),
+                (d, True, 1, ("different", "different")),
+                (e, True, 2, ("unavailable", "different")),
+            ):
+                argv = [sys.executable, "-S", "-B", "-m", "examples.xlsx_declaration_receipt",
+                        str(a), str(path), "--sheet", "Report", "--check", "autofilter",
+                        "--check", "print-scope"]
+                if normalize:
+                    argv.append("--normalize-filter-defaults")
+                proc = subprocess.run(argv, capture_output=True)
+                self.assertEqual(proc.returncode, expected_code, proc.stderr)
+                result = json.loads(proc.stdout)
+                self.assertEqual(tuple(result["checks"][k]["status"] for k in checks), states, result)
+                self.assertEqual(result["approved_sha256"], hashlib.sha256(original[a]).hexdigest())
+                self.assertEqual(result["delivered_sha256"], hashlib.sha256(original[path]).hexdigest())
+                self.assertEqual(result["not_checked"], sorted(CHECKS.keys() - set(checks)))
+                self.assertNotIn("Ready", proc.stdout.decode())
+                self.assertNotIn("Hold", proc.stdout.decode())
+                if normalize and path == b:
+                    self.assertFalse(result["checks"]["autofilter"]["detail"]["literal_declarations_match"])
+            # Filter normalization does not change the independent literal print policy.
+            only_filter, code = compare(a, b, "Report", ["autofilter"], normalize_filter_defaults=True)
+            self.assertEqual(code, 0)
+            self.assertIn("print-scope", only_filter["not_checked"])
+            from zipfile import ZipFile
+            from xml.etree import ElementTree as ET
+            from examples.xlsx_merge_receipt import S, tag
+            names = []
+            for path in (a, b):
+                with ZipFile(path) as z:
+                    book = ET.fromstring(z.read("xl/workbook.xml"))
+                names.append(next(n.text for n in book.iter(tag(S, "definedName"))
+                                  if n.get("name") == "_xlnm.Print_Area"))
+            self.assertEqual(names, ["'Report'!$A$1:$B$4", "Report!$A$1:$B$4"])
+            self.assertEqual(original, {p:p.read_bytes() for p in original})
 
 
 if __name__ == "__main__":
