@@ -61,3 +61,38 @@ class FilterReceiptTests(unittest.TestCase):
                         dst.writestr(name,raw)
                 with self.assertRaises(ValueError):compare(a,bad,"Report")
             with self.assertRaises(ValueError):compare(e,a,"Report")
+
+    @unittest.skipUnless(importlib.util.find_spec("xlsxwriter"),"optional XlsxWriter")
+    def test_native_cross_writer_schema_defaults(self):
+        import openpyxl as ox
+        import pandas as pd
+        import xlsxwriter
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);a=p/"openpyxl.xlsx";b=p/"xlsxwriter.xlsx";c=p/"changed.xlsx"
+            rows=[["ID","Status"],["A","Ready"],["B","Hold"]]
+            w=ox.Workbook();s=w.active;s.title="Report"
+            for row in rows:s.append(row)
+            s.auto_filter.ref="A1:B3";s.auto_filter.add_filter_column(1,["Ready"]);w.save(a);w.close()
+            w=xlsxwriter.Workbook(b);s=w.add_worksheet("Report")
+            for i,row in enumerate(rows):s.write_row(i,0,row)
+            s.autofilter("A1:B3");s.filter_column_list("B",["Ready"]);w.close()
+            pd.testing.assert_frame_equal(pd.read_excel(a),pd.read_excel(b))
+            self.assertFalse(compare(a,b,"Report")["matches"])
+            report=compare(a,b,"Report",normalize_defaults=True)
+            self.assertTrue(report["matches"]);self.assertFalse(report["literal_declarations_match"])
+            # Explicit true is not the false default; same data, different declaration.
+            w=ox.load_workbook(a);w["Report"].auto_filter.filterColumn[0].hiddenButton=True;w.save(c);w.close()
+            self.assertFalse(compare(a,c,"Report",normalize_defaults=True)["matches"])
+            w=ox.load_workbook(a);w["Report"].auto_filter.filterColumn[0].filters.blank=True;w.save(c);w.close()
+            self.assertFalse(compare(a,c,"Report",normalize_defaults=True)["matches"])
+            # Explicit spelling of equivalent booleans is normalized, not ignored.
+            with ZipFile(a) as src,ZipFile(c,"w") as dst:
+                for name in src.namelist():
+                    raw=src.read(name)
+                    if name=="xl/worksheets/sheet1.xml":
+                        raw=raw.replace(b'hiddenButton="0"',b'hiddenButton="false"').replace(b'showButton="1"',b'showButton="true"').replace(b'blank="0"',b'blank="false"')
+                    dst.writestr(name,raw)
+            self.assertTrue(compare(a,c,"Report",normalize_defaults=True)["matches"])
+            proc=subprocess.run([sys.executable,"-S","-B","-m","examples.xlsx_filter_receipt",str(a),str(b),"--sheet","Report","--normalize-defaults"],capture_output=True)
+            self.assertEqual(proc.returncode,0,proc.stderr)
+            self.assertEqual(json.loads(proc.stdout),report)

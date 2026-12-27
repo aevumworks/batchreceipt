@@ -69,6 +69,7 @@ jobs:
           --require test_xlsx_validation_receipt.ValidationReceiptTests.test_native_pandas_export_preserves_values_but_drops_validation
           --require test_xlsx_print_scope_receipt.PrintScopeTests.test_native_same_values_different_print_declaration
           --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_same_values_different_filter_declarations
+          --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_cross_writer_schema_defaults
           --require test_xlsx_navigation_receipt.NavigationReceiptTests.test_native_equal_sheet_data_different_navigation
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_independent_declaration_delivery
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_navigation_and_selected_sheet_are_independent
