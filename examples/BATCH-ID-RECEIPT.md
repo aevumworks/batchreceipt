@@ -98,3 +98,56 @@ not the creation of input files, network, model inference, or realistic
 large response bodies. It is a single controlled local run, not a
 throughput guarantee for full-size paid batches. A small-count replay
 is part of the regression suite.
+
+## Publish a streamed result only after complete reconciliation
+
+[OpenAI Python issue #2959](https://github.com/openai/openai-python/issues/2959)
+describes interrupted large result downloads. A separate local question:
+what remains at a path after a streaming write fails, and can a successful
+HTTP transfer still deliver the wrong request roster?
+
+With the actual OpenAI Python 3.76.1 SDK and HTTPX2 2.18.2 against a
+fictional loopback server, each direct streaming call began with an
+existing 204-byte valid result. A premature socket close left just 68
+bytes at that path; the SDK raised RemoteProtocolError as expected.
+An honestly framed short 200 body returned normally with one valid
+record, and an equal-byte-count wrong-ID body also returned normally.
+Neither reconciled against the approved three-request roster.
+
+| Local HTTP fixture | SDK direct write | Existing full result retained | Guarded new path |
+|---|---|---|---|
+| Complete, correct roster | success | yes (identical bytes) | published |
+| Premature close | RemoteProtocolError | no | absent |
+| Short but accurate Content-Length | success | no | absent |
+| Same length, duplicate/wrong IDs | success | no | absent |
+
+These are controlled local fixtures, not an OpenAI service measurement
+or evidence of the reported 200 MB threshold. The SDK writes to a caller
+supplied path; preserving prior artifacts is the caller's responsibility.
+
+`examples.batch_download_gate.receive` accepts a bytes iterator and an
+independently retained SHA-256 of the original request JSONL. It stages
+the exact stream in a private temporary sibling directory, reconciles
+against a pinned snapshot, and creates a **new** output path using an
+exclusive same-filesystem hard link only when all requested HTTP
+success envelopes match. It refuses an existing path, even if created
+during receipt, and propagates stream errors without publishing.
+Optionally require Responses completion as above. No API call, retry or
+remote-state verification is built into the helper. It is a conservative
+all-success gate, not a tool for publishing mixed failure files. It
+requires a trusted quiet destination directory with hard-link support;
+not a crash-durability or adversarial filesystem guarantee. Limits:
+64 MiB request snapshot, 512 MiB result by default; smaller caller
+limits are supported.
+
+A caller with its own authorized SDK response can pass its
+`response.iter_bytes()` iterator and a new destination. No credentials
+are needed for the reproducible fictional test:
+
+```sh
+python -B -m unittest examples.test_batch_download_gate -v
+# Optional native replay with the pinned SDK installed:
+python -B -m examples.batch_download_native_replay
+```
+
+[Recorded native results](batch-download-observed.json).

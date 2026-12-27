@@ -1,0 +1,34 @@
+{
+  "complete": {
+    "direct_bytes": 204,
+    "direct_ids_match": true,
+    "guarded_error": null,
+    "guarded_published": true,
+    "old_bytes_preserved": true,
+    "sdk_error": null
+  },
+  "cut": {
+    "direct_bytes": 68,
+    "direct_ids_match": false,
+    "guarded_error": "RemoteProtocolError",
+    "guarded_published": false,
+    "old_bytes_preserved": false,
+    "sdk_error": "RemoteProtocolError"
+  },
+  "same-count": {
+    "direct_bytes": 204,
+    "direct_ids_match": false,
+    "guarded_error": null,
+    "guarded_published": false,
+    "old_bytes_preserved": false,
+    "sdk_error": null
+  },
+  "short": {
+    "direct_bytes": 68,
+    "direct_ids_match": false,
+    "guarded_error": null,
+    "guarded_published": false,
+    "old_bytes_preserved": false,
+    "sdk_error": null
+  }
+}
