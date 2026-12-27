@@ -482,7 +482,10 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
         raise ContractError("timeout seconds must be finite, positive and at most 86400")
     stage = stage.absolute()
     stage.mkdir(exist_ok=False)
-    root_identity = stage.stat()
+    root_identity = stage.lstat()
+    if (not stat.S_ISDIR(root_identity.st_mode) or getattr(root_identity, "st_file_attributes", 0)
+            & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        raise ContractError("stage must be a newly created ordinary directory")
     argv = [arg.replace("{out}", str(stage)) for arg in command]
     launch_error = None
     timed_out = False
@@ -496,8 +499,11 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
         launch_error = exc.__class__.__name__
         exit_code = None
     try:
-        stage_ok = (not stage.is_symlink() and stage.is_dir()
-                    and os.path.samestat(root_identity, stage.stat()))
+        after = stage.lstat()
+        stage_ok = (stat.S_ISDIR(after.st_mode)
+                    and not getattr(after, "st_file_attributes", 0)
+                    & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+                    and os.path.samestat(root_identity, after))
     except OSError:
         stage_ok = False
     observed = inspect_stage(inputs, stage, stage_ok=stage_ok,
