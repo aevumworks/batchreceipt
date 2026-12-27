@@ -26,6 +26,11 @@ def main():
                                capture_output=True, text=True, check=True)
         if not json.loads(trial.stdout)["demo_ok"] or any(work.iterdir()):
             raise RuntimeError("installed demo failed or wrote to the working directory")
+        recovery_demo = subprocess.run([command, "--demo-recovery"], cwd=work,
+                                       capture_output=True, text=True, check=True)
+        if not json.loads(recovery_demo.stdout)["demo_ok"] or any(work.iterdir()):
+            raise RuntimeError("installed recovery demo failed or wrote to working directory")
+        print("Installed CLI: recovery demo verified in an unrelated empty directory.")
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
         compiler = shutil.which("batchreceipt-contract")

@@ -1,6 +1,6 @@
 """Run an existing batch CLI and verify its declared artifacts per input."""
 import argparse
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 import csv
 import hashlib
 import io
@@ -862,6 +862,101 @@ for ident in ("a", "b"):
             "temporary_artifacts_removed": True, "cases": cases}
 
 
+
+def recovery_demo():
+    """Replay a failed delivery and two explicitly separate fictional reruns."""
+    plan = {"version": 1, "inputs": [
+        {"id": "a", "artifacts": [{"path": "a.json", "kind": "json", "identity_key": "id"}]},
+        {"id": "b", "artifacts": [
+            {"path": "b.json", "kind": "json", "identity_key": "id"},
+            {"path": "b.csv", "kind": "csv", "expected_rows": 1, "columns": ["id"]},
+        ]},
+    ]}
+    producer = """
+from pathlib import Path
+import sys
+stage, mode = Path(sys.argv[1]), sys.argv[2]
+if mode == "first":
+    (stage / "a.json").write_bytes(b'{"id":"a"}')
+    (stage / "b.json").write_bytes(b'{"id":"b"}')
+else:
+    (stage / "b.csv").write_bytes(b"id\\nb\\n")
+    if mode == "complete":
+        (stage / "b.json").write_bytes(b'{"id":"b"}')
+"""
+    def invoke(*args):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(list(map(str, args)))
+        return code, json.loads(out.getvalue())
+
+    def snapshot(folder):
+        return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                for p in folder.rglob("*") if p.is_file()}
+
+    with tempfile.TemporaryDirectory(prefix="batchreceipt-recovery-demo-") as directory:
+        root = Path(directory)
+        contract, receipt, selected = (root / n for n in ("contract.json", "receipt.json", "selected.json"))
+        contract.write_bytes(json.dumps(plan, ensure_ascii=True).encode("utf-8"))
+        pin = hashlib.sha256(contract.read_bytes()).hexdigest()
+        original = root / "original"
+        first_code, first = invoke("--contract", contract, "--require-contract-sha256", pin,
+                                   "--stage", original, "--exact-stage", "--timeout-seconds", "30",
+                                   "--", sys.executable, "-c", producer, "{out}", "first")
+        receipt.write_bytes(json.dumps(first, ensure_ascii=True).encode("utf-8"))
+        original_before = snapshot(original)
+        stages_before_selection = sorted(p.name for p in root.iterdir())
+        select_code, selection = invoke("--select-retry-contract", "--contract", contract,
+                                        "--receipt", receipt, "--require-contract-sha256", pin,
+                                        "--out", selected)
+        selected_only = sorted(p.name for p in root.iterdir()) == sorted(stages_before_selection + ["selected.json"])
+        cases = {}
+        for mode in ("partial", "complete"):
+            stage = root / mode
+            # These are fixed demo producers, not an automatic retry of a user command.
+            rerun_code, rerun = invoke("--contract", selected, "--require-contract-sha256",
+                                       selection["selected_contract_sha256"], "--stage", stage,
+                                       "--exact-stage", "--timeout-seconds", "30",
+                                       "--", sys.executable, "-c", producer, "{out}", mode)
+            before = snapshot(root)
+            verify_code, verified = invoke("--verify-recovery", "--contract", contract,
+                                           "--receipt", receipt, "--require-contract-sha256", pin,
+                                           "--original-stage", original, "--recovered-stage", stage)
+            cases[mode] = {
+                "producer_exit": rerun["producer_exit"], "producer_receipt_exit": rerun_code,
+                "verification_exit": verify_code, "artifacts_match": verified["artifacts_match"],
+                "unmatched_inputs": verified["unmatched_inputs"],
+                "source_stages": {r["id"]: r["source_stage"] for r in verified["inputs"]},
+                "verification_read_only": before == snapshot(root) and not verified["producer_executed"],
+            }
+        first_summary = {"producer_exit": first["producer_exit"], "receipt_exit": first_code,
+                         "retry_candidates": first["retry_candidates"]}
+        selection_summary = {
+            "exit": select_code, "selected_input_ids": selection["selected_input_ids"],
+            "selected_paths": [a["path"] for i in read_json(selected)["inputs"] for a in i["artifacts"]],
+            "producer_executed": selection["producer_executed"], "retry_authorized": selection["retry_authorized"],
+            "only_selection_created": selected_only,
+        }
+        original_unchanged = original_before == snapshot(original)
+    removed = not root.exists()
+    expected_sources = {"a": "original", "b": "recovered"}
+    matched = (
+        first_summary == {"producer_exit": 0, "receipt_exit": 1, "retry_candidates": ["b"]}
+        and selection_summary == {"exit": 0, "selected_input_ids": ["b"],
+                                  "selected_paths": ["b.json", "b.csv"], "producer_executed": False,
+                                  "retry_authorized": False, "only_selection_created": True}
+        and all(cases[m] == {"producer_exit": 0, "producer_receipt_exit": code,
+                             "verification_exit": code, "artifacts_match": code == 0,
+                             "unmatched_inputs": unmatched, "source_stages": expected_sources,
+                             "verification_read_only": True}
+                for m, code, unmatched in (("partial", 1, ["b"]), ("complete", 0, [])))
+        and original_unchanged and removed
+    )
+    return {"demo_ok": matched, "synthetic": True, "first": first_summary,
+            "selection": selection_summary, "cases": cases,
+            "original_unchanged": original_unchanged, "temporary_artifacts_removed": removed}
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
     if args == ["--version"]:
@@ -877,17 +972,17 @@ def main(argv=None):
         return verify_recovery_main(args[1:])
     if args and args[0] == "--verify-stage":
         return verify_stage_main(args[1:])
-    if args == ["--demo"]:
+    if args in (["--demo"], ["--demo-recovery"]):
         try:
-            result = demo()
-        except (OSError, ValueError) as exc:
+            result = recovery_demo() if args == ["--demo-recovery"] else demo()
+        except (OSError, ValueError, KeyError, RuntimeError) as exc:
             print(json.dumps({"demo_ok": False, "error": str(exc)}, ensure_ascii=True))
             return 2
         print(json.dumps(result, ensure_ascii=True, indent=2))
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, --select-retry-contract, or --verify-recovery.",
+        epilog="Try --demo, --demo-recovery, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, --select-retry-contract, or --verify-recovery.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--require-contract-sha256",

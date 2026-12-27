@@ -90,6 +90,25 @@ Two source copies with identical bytes and different mtimes build an
 identical application on the tested runtime. A locally built file reflects the source checkout; the fixed beta.2
 zipapp is available above.
 
+### Try whole-input recovery without your files (development source)
+
+Build the source zipapp above, then run:
+
+```sh
+python batchreceipt.pyz --demo-recovery
+```
+
+Three fixed fictional producers all exit 0. The first omits one of
+input `b`'s two artifacts. Selection keeps both paths but does not run
+or authorize a rerun. A separate partial fictional rerun delivers only
+the other artifact: logical recovery still fails because it cannot
+borrow the old JSON. A complete fictional rerun passes without mixing
+stages. Look for `demo_ok: true`, verification exits 1 and 0, and
+`original_unchanged: true`. Only private temporary demo files are
+created and cleaned up; no real input, network request, automatic
+retry, merge, or existing directory change. The fixed beta.2 binary
+does not have this development command.
+
 ### Try the installed command without a repository checkout
 
 After installing the release wheel or building from a source checkout, run:

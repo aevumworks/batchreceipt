@@ -36,7 +36,9 @@ these are source-only capabilities, not a new beta.2 release. The newer
 source also supports `--select-retry-contract` for pinned exact-stage
 receipts; it only writes a selected contract and never reruns a producer. A
 separate `--verify-recovery` checks whole groups across disjoint stages
-without copying or launching anything.
+without copying or launching anything. The source-only `--demo-recovery`
+command exercises both operations on fixed fictional producers and verifies
+whole-group recovery without mixing stages.
 
 Exit 2 is not a failed delivery receipt; it signals invocation or
 preflight failure. The released binary rejected unsupported digest
