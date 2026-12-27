@@ -118,3 +118,55 @@ class RetrySelectionTests(unittest.TestCase):
                               "--out", "selected.json")
         self.assertEqual(denied.returncode, 2)
         self.assertFalse(self.selected.exists())
+
+    def test_read_only_recovery_uses_whole_inputs_and_rechecks_original(self):
+        self.failed_receipt()
+        first = self.root / "original-out"
+        second = self.root / "recovered"
+        second.mkdir()
+        (second / "b.json").write_text('{"id":"002"}', encoding="utf-8")
+        (second / "b.csv").write_text("id\n002\n", encoding="utf-8")
+        (second / "c.bin").write_bytes(b"OK")
+        args = ("--verify-recovery", "--contract", "original.json", "--receipt", "receipt.json",
+                "--require-contract-sha256", self.pin, "--original-stage", "original-out",
+                "--recovered-stage", "recovered")
+
+        def check(code):
+            observed = self.run_cli(*args)
+            self.assertEqual(observed.returncode, code, observed.stdout)
+            report = json.loads(observed.stdout)
+            self.assertFalse(report["producer_executed"])
+            self.assertEqual(report["artifacts_match"], code == 0)
+            self.assertNotIn("producer_exit", report)
+            self.assertNotIn("ok", report)
+            return report
+
+        def snapshot():
+            return {p.relative_to(self.root).as_posix(): p.read_bytes()
+                    for p in self.root.rglob("*") if p.is_file()}
+        before = snapshot()
+        report = check(0)
+        self.assertEqual([r["source_stage"] for r in report["inputs"]],
+                         ["original", "recovered", "recovered"])
+        self.assertEqual(report["unmatched_inputs"], [])
+        self.assertEqual(snapshot(), before)
+        # A previously accepted original input can become invalid.
+        (first / "a.json").write_text('{"id":"wrong"}', encoding="utf-8")
+        self.assertEqual(check(1)["unmatched_inputs"], ["001"])
+        (first / "a.json").write_text('{"id":"001"}', encoding="utf-8")
+        # Do not mix an old passing artifact with a partial recovered input.
+        (second / "b.json").unlink()
+        self.assertEqual(check(1)["unmatched_inputs"], ["002"])
+        self.assertTrue((first / "b.json").exists())
+        (second / "b.json").write_text('{"id":"002"}', encoding="utf-8")
+        (second / "extra").touch()
+        self.assertEqual(check(1)["recovered_inventory"]["unexpected_files"], ["extra"])
+        (second / "extra").unlink()
+        self.assertTrue(check(0)["stage_identities_stable"])
+        same = list(args)
+        same[-1] = "original-out"
+        self.assertEqual(self.run_cli(*same).returncode, 2)
+        nested = first / "nested"
+        nested.mkdir()
+        same[-1] = "original-out/nested"
+        self.assertEqual(self.run_cli(*same).returncode, 2)

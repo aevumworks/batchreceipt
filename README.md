@@ -224,6 +224,45 @@ and receipt remained unchanged. Seventeen inconsistent receipts and
 ambiguous cases were rejected. This source-only command is not in
 the fixed beta.2 release.
 
+### Verify a recovered delivery without merging stages (development source)
+
+After a separately approved recovery run, recheck the original and new
+quiet output folders against the independent original contract and its
+pinned candidate-selection receipt:
+
+```sh
+python batchreceipt-source.pyz --verify-recovery --contract contract.json --receipt receipt.json --require-contract-sha256 <original-approved-sha256> --original-stage original-out --recovered-stage second-out
+```
+
+The command derives the exact selected whole inputs from the same
+receipt rules as `--select-retry-contract`. It verifies unselected inputs
+from the original stage and **all** selected input artifacts from the
+recovered stage. It never mixes a passing old artifact with an incomplete
+new group. Both roots must be separate ordinary directories, neither
+inside the other. The original inventory cannot contain unknown or
+unsupported entries, and the recovered inventory must match the full
+selected contract. A recorded explicit CSV field limit is reapplied;
+its absence uses the current native default.
+
+Output contains `artifacts_match`, `source_stage` for each input,
+`unmatched_inputs`, both inventory checks and the original contract/receipt
+hashes. It never asserts a producer exit or authorization, never writes
+a file, and does not merge, transfer or publish outputs. Exit 0 is a
+logical artifact match, 1 a mismatch, 2 an unavailable preflight. It
+requires the same trusted, complete original receipt as the selector,
+not a fabricated or independently authenticated receipt. Stop all
+writers: the directory identity recheck is not an atomic multi-stage
+snapshot or a sandbox. The command does not prove exactly-once effects,
+idempotence, or safe overwrite; it assumes the independently approved
+contract describes sufficient output evidence.
+
+In a real local synthetic recovery, one original unaffected input plus
+two recovered groups pass. Changing the formerly accepted original
+input is detected; removing a selected artifact fails even though that
+artifact exists in the old stage; an extra recovery file separately
+fails. Neither stage or receipt is modified by the check. These are
+source-only capabilities, not the fixed beta.2 release.
+
 
 For a trusted, single-process producer, optionally set `--timeout-seconds`
 before `--` (positive, at most 86400). On expiration the direct child is

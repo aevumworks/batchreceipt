@@ -96,6 +96,20 @@ def main():
                 or selected["retry_authorized"]):
             raise RuntimeError("installed candidate selection failed")
         print("Installed CLI: candidate-input contract selection verified without execution.")
+        recovered = work / "recovered"
+        recovered.mkdir()
+        (recovered / "a.json").write_text('{"id":"001"}', encoding="utf-8")
+        (recovered / "b.csv").write_text("id\n1\n2\n", encoding="utf-8")
+        check = subprocess.run([command, "--verify-recovery", "--contract", "extended.json",
+                                "--receipt", "extended-receipt.json", "--require-contract-sha256",
+                                extended_pin, "--original-stage", "extended-out", "--recovered-stage",
+                                "recovered"], cwd=work, capture_output=True, text=True, check=True)
+        combined = json.loads(check.stdout)
+        if (combined["producer_executed"] or not combined["artifacts_match"]
+                or any(row["source_stage"] != "recovered" for row in combined["inputs"])):
+            raise RuntimeError("installed logical recovery verification failed")
+        print("Installed CLI: disjoint-stage logical recovery verified without merging.")
+
 
 
         producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"

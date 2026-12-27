@@ -738,6 +738,93 @@ def verify_stage_main(argv=None):
     return 0 if result["artifacts_match"] else 1
 
 
+
+def recovery_root(path):
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or getattr(info, "st_file_attributes", 0)
+            & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+        raise ContractError("recovery stages must be existing ordinary directories")
+    return info
+
+
+def recovery_matches(inputs, receipt, pin, original_stage, recovered_stage):
+    """Recheck complete input groups across disjoint stages; never combine files."""
+    selection = retry_selection(inputs, receipt, pin)["inputs"]
+    original_stage, recovered_stage = original_stage.absolute(), recovered_stage.absolute()
+    a, b = recovery_root(original_stage), recovery_root(recovered_stage)
+    ar, br = original_stage.resolve(), recovered_stage.resolve()
+    if os.path.samestat(a, b) or ar.is_relative_to(br) or br.is_relative_to(ar):
+        raise ContractError("recovery stages must be disjoint")
+    limit = receipt.get("csv_field_limit")
+    if limit is not None and (type(limit) is not int or not 1 <= limit <= 4 * 1024 * 1024):
+        raise ContractError("invalid receipt CSV field limit")
+    with cli_csv_field_limit(limit):
+        before = inspect_stage(inputs, original_stage, stage_ok=True, exact_stage=True,
+                               require_distinct_files=False)
+        recovered = inspect_stage(selection, recovered_stage, stage_ok=True, exact_stage=True,
+                                  require_distinct_files=False)
+    try:
+        stable = (os.path.samestat(a, recovery_root(original_stage))
+                  and os.path.samestat(b, recovery_root(recovered_stage)))
+    except (OSError, ContractError):
+        stable = False
+    selected_ids = {i["id"] for i in selection}
+    old_rows = {r["id"]: r for r in before["inputs"]}
+    new_rows = {r["id"]: r for r in recovered["inputs"]}
+    rows = []
+    for item in inputs:
+        ident = item["id"]
+        source = "recovered" if ident in selected_ids else "original"
+        row = (new_rows if source == "recovered" else old_rows)[ident]
+        rows.append(dict(row, source_stage=source))
+    old_inventory = before["stage_inventory"]
+    new_inventory = recovered["stage_inventory"]
+    clean_old = (old_inventory["complete"] and not old_inventory["unexpected_files"]
+                 and not old_inventory["unsupported_entries"])
+    clean_new = (new_inventory["complete"] and not new_inventory["unexpected_files"]
+                 and not new_inventory["unsupported_entries"] and not new_inventory["missing_files"])
+    matches = stable and clean_old and clean_new and all(row["ok"] for row in rows)
+    result = {"version": 1, "phase": "recovery_verification", "producer_executed": False,
+              "artifacts_match": matches, "stage_identities_stable": stable,
+              "source_contract_sha256": pin, "inputs": rows,
+              "unmatched_inputs": [row["id"] for row in rows if not row["ok"]],
+              "original_inventory": old_inventory, "recovered_inventory": new_inventory}
+    if limit is not None:
+        result["csv_field_limit"] = limit
+    return result
+
+
+def verify_recovery_main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Read-only logical acceptance across original and recovered delivery stages.",
+        allow_abbrev=False)
+    parser.add_argument("--contract", type=Path, required=True)
+    parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--require-contract-sha256", required=True)
+    parser.add_argument("--original-stage", type=Path, required=True)
+    parser.add_argument("--recovered-stage", type=Path, required=True)
+    parser.add_argument("--strict-directory-names", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        inputs, pin = load_pinned_contract(args.contract, args.require_contract_sha256,
+                                           strict_directory_names=args.strict_directory_names)
+        with args.receipt.open("rb") as stream:
+            raw = stream.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024:
+            raise ContractError("receipt exceeds 8 MiB selection budget")
+        receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                             parse_constant=bad_constant)
+        result = recovery_matches(inputs, receipt, pin, args.original_stage, args.recovered_stage)
+        result["receipt_sha256"] = hashlib.sha256(raw).hexdigest()
+    except (OSError, ValueError, RecursionError, RuntimeError) as exc:
+        print(json.dumps({"version": 1, "phase": "recovery_verification",
+                          "producer_executed": False, "artifacts_match": False,
+                          "preflight_error": str(exc)}, ensure_ascii=True))
+        return 2
+    print(json.dumps(result, ensure_ascii=True))
+    return 0 if result["artifacts_match"] else 1
+
+
 def demo():
     """Run three real synthetic producer cases in a private temporary directory."""
     inputs = validate_contract({"version": 1, "inputs": [
@@ -786,6 +873,8 @@ def main(argv=None):
         return contract_main(args[1:])
     if args and args[0] == "--select-retry-contract":
         return retry_contract_main(args[1:])
+    if args and args[0] == "--verify-recovery":
+        return verify_recovery_main(args[1:])
     if args and args[0] == "--verify-stage":
         return verify_stage_main(args[1:])
     if args == ["--demo"]:
@@ -798,7 +887,7 @@ def main(argv=None):
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, or --select-retry-contract.",
+        epilog="Try --demo, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, --select-retry-contract, or --verify-recovery.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--require-contract-sha256",
