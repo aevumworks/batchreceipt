@@ -77,6 +77,30 @@ class ParamDigestTest(unittest.TestCase):
             with self.assertRaises(ValueError):parameter_digest({"x":value})
 
 
+    def test_literal_matrix_compiler_without_pytest(self):
+        compiler=SCRIPT.with_name("compile_pytest_params.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/"matrix.json";out=root/"approved.json"
+            valid={"test_fixture.py::test_contract[boundary]":{"payload":"-1","expected":False},
+                   "test_fixture.py::test_null":{"values":[None,True,1,"中文"]}}
+            source.write_text(json.dumps(valid),encoding="utf8")
+            original=source.read_bytes()
+            command=[sys.executable,"-S","-B",str(compiler),str(source),"--out",str(out)]
+            p=subprocess.run(command,capture_output=True,timeout=10)
+            self.assertEqual(p.returncode,0,p.stderr)
+            report=json.loads(p.stdout)
+            expected={k:parameter_digest(v) for k,v in valid.items()}
+            self.assertEqual(json.loads(out.read_bytes()),expected)
+            self.assertEqual(report,{"node_count":2,"sha256":hashlib.sha256(out.read_bytes()).hexdigest()})
+            data=out.read_bytes();self.assertEqual(subprocess.run(command,capture_output=True,timeout=10).returncode,2)
+            self.assertEqual(out.read_bytes(),data);self.assertEqual(source.read_bytes(),original)
+            for i,bad in enumerate(['{"a":{},"a":{}}','{"a":{"x":1,"x":2}}','{"a":{"x":1.2}}',
+                                   '{"a":{"x":{"nested":1}}}','{"":{}}','[]','{}','{"a":{"x":9007199254740992}}']):
+                source.write_text(bad,encoding="utf8")
+                dest=root/f"bad-{i}.json"
+                p=subprocess.run(command[:-1]+[str(dest)],capture_output=True,timeout=10)
+                self.assertEqual(p.returncode,2,bad);self.assertFalse(dest.exists())
+
     def test_collection_and_runtime_observations_remain_distinct(self):
         item=SimpleNamespace(nodeid="case",callspec=SimpleNamespace(params={"x":"approved"}))
         wanted=parameter_digest(item.callspec.params)
@@ -193,8 +217,15 @@ def test_contract(payload, expected):
             for i,(variant,digest,status,param_status,native) in enumerate([
                 ("intended",negative,1,"match",1),("weak",negative,1,"different",0),
                 ("weak",positive,0,"match",0)]):
-                contract.write_text(json.dumps({ident:digest}),encoding="utf8")
-                pin=hashlib.sha256(contract.read_bytes()).hexdigest()
+                matrix=root/f"matrix-{i}.json"
+                matrix.write_text(json.dumps({ident:{"payload":"-1" if digest==negative else "17","expected":digest==positive}}),encoding="utf8")
+                contract=root/f"params-{i}.json"
+                compiled=subprocess.run([sys.executable,"-S","-B",str(SCRIPT.with_name("compile_pytest_params.py")),
+                    str(matrix),"--out",str(contract)],capture_output=True,timeout=10)
+                self.assertEqual(compiled.returncode,0,compiled.stderr)
+                self.assertEqual(json.loads(contract.read_bytes()),{ident:digest})
+                pin=json.loads(compiled.stdout)["sha256"]
+                self.assertEqual(pin,hashlib.sha256(contract.read_bytes()).hexdigest())
                 out=root/f"param-{i}.json"
                 cmd=[sys.executable,"-B",str(SCRIPT),"--require",ident,"--out",str(out),
                      "--param-contract",str(contract),"--require-param-contract-sha256",pin,ident]

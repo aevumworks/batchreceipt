@@ -144,18 +144,33 @@ pytest and the previous identity/phase-only receipt both pass.
 
 The optional parameter-contract receipt requires the exact declared
 `callspec.params` digest at collection, setup and call observation.
-Create the approved mapping from the intended test cases, independently
-of a candidate test run (from the trusted source checkout):
+Create an independently authored, human-reviewable JSON test matrix
+(for instance `intended-params.json`):
 
-```python
-import json
-from pathlib import Path
-from examples.required_pytest_receipt import parameter_digest
-Path("approved-params.json").write_text(json.dumps({
-    "test_fixture.py::test_contract[boundary]":
-        parameter_digest({"payload":"-1","expected":False})
-}), encoding="utf8")
+```json
+{
+  "test_fixture.py::test_contract[boundary]": {
+    "payload": "-1",
+    "expected": false
+  }
+}
 ```
+
+Compile it without importing pytest or running candidate tests:
+
+```sh
+python -S -B examples/compile_pytest_params.py intended-params.json --out approved-params.json
+```
+
+The compiler prints only the node count and exact SHA-256 of the new
+digest contract. Retain that digest independently from the test job.
+It refuses duplicate JSON keys (including nested keys), unsupported
+values, empty or oversized matrices and existing output paths. The JSON
+route supports literal null, boolean, safe integer, string and list
+parameters; tuple-valued declarations must use the Python
+`parameter_digest` helper (JSON arrays are lists). Do not compile a
+contract from the candidate run or treat digest-only output as encryption
+of the inputs.
 
 ```sh
 python /path/to/batchreceipt/examples/required_pytest_receipt.py --require "test_fixture.py::test_contract[boundary]" --param-contract approved-params.json --require-param-contract-sha256 "$APPROVED_SHA256" --out receipt.json test_fixture.py

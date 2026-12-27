@@ -200,7 +200,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did month membership change under different date interpretations? | [Date receipt](date_receipt.py) | None |
 | Did month membership change under different explicit time zones? | [Timestamp month receipt](timestamp_month_receipt.py) | IANA time-zone data (tzdata where unavailable) |
 | Did the required CI matrix and applicable named steps all pass? | [CI matrix receipt](JOB-MATRIX-RECEIPT.md) | Local job records |
-| Did the explicitly required test actually pass rather than skip? | [Required-test receipt](REQUIRED-TEST-RECEIPT.md) | Your trusted unittest suite |
+| Did the required test pass with the independently approved parameters? | [Required-test receipt](REQUIRED-TEST-RECEIPT.md) | Your trusted unittest or pytest suite |
 
 The detailed usage, evidence and limits for the standalone scripts
 without their own guides are in the [root README](../README.md).
