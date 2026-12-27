@@ -4,6 +4,8 @@
 
 [Choose a use case and a working example](examples/README.md).
 
+**Batch API result recovery (development source):** [download the source ZIP](https://github.com/aevumworks/batchreceipt/archive/refs/heads/main.zip), extract it, and run `python -S -B -m examples.try_batch_recovery` from the extracted directory. One local, fictional trial checks incomplete downloads, exact request-row candidates, and independently verified recovery without making any model/API calls. [Guide](examples/BATCH-ID-RECEIPT.md).
+
 **Exit zero is not a delivery receipt.** BatchReceipt checks which outputs one existing batch command actually delivered for each input, without making you move jobs into another workflow engine.
 
 If two recordings would write to the same destination, it rejects the contract before running the producer. When a batch writes only two out of three reports, it emits the failed input ID and the exact missing path, not just "job failed".

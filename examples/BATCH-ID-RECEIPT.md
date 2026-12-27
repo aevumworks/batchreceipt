@@ -6,6 +6,22 @@ not arrive in request order, and identifies a separate error file for
 failed requests. A line count alone cannot establish which requests
 have a result.
 
+## Try the complete local workflow in one command
+
+From a source checkout (not the older beta.2 zipapp), Python 3.10+
+with no installed dependencies, network, or API key:
+
+```sh
+python -S -B -m examples.try_batch_recovery
+```
+
+The demo creates fictional requests and results in a temporary folder,
+accepts a full stream, refuses short and interrupted streams, selects
+one original request row for review, refuses a same-count wrong
+recovered ID, assembles exactly three correct results, and verifies
+that an existing destination cannot be overwritten. It never submits
+a request and all input files stay intact.
+
 This local-only example reads the already downloaded JSONL files. For
 example, from the source checkout:
 
