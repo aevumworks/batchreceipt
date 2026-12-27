@@ -92,3 +92,42 @@ The source fixture stays unchanged. All databases are disposable and
 in memory; neither product accesses a user's database or prescribes a
 collation for a business rule. This is a source-only synthetic replay,
 not a field error-rate measurement.
+
+## One-to-one validation can pass with an unintended NULL match
+
+[pandas documents its null-key matching policy](https://pandas.pydata.org/docs/reference/api/pandas.merge.html):
+null keys on opposing sides may match, unlike ordinary SQL equality.
+This is not a defect. The appropriate policy depends on the independently
+approved relationship.
+
+```sh
+python -B examples/pandas_null_join_replay.py
+python -B -m unittest discover -s examples -p test_pandas_null_join_replay.py -v
+```
+
+The native replay uses pandas 2.2.3 and SQLite 3.55.0 with five
+invented source IDs, including a typed missing key, a literal empty
+string, literal "NA", a normal key and an unmatched normal key.
+Both pandas merges run with `validate="one_to_one"`. Ordinary SQL
+`=` and a deliberately null-safe SQLite `IS` lookup are independent
+comparison policies. The approved CSV is authored separately under
+the ordinary equality policy; the separate lookup-kind column
+preserves the difference between missing and literal empty text.
+
+| Lookup policy | Rows | Structural receipt | Row-grain receipt | Exact selected text |
+| --- | ---: | --- | --- | --- |
+| SQLite equality | 5 | pass | pass | pass |
+| SQLite null-safe equality | 5 | pass | pass | record 2 changed |
+| pandas default left merge | 5 | pass | pass | record 2 changed |
+| pandas left merge with null lookup rows removed | 5 | pass | pass | pass |
+
+The second and third output attach a payload to the missing key, while
+all IDs and original key fields remain intact. The literal empty and
+"NA" keys still match their explicit lookup rows. Filtering the
+right-side null keys is a control for **this** left-join equality
+contract, not a universal rule for joins. For your own export, retain
+an independently approved expected match/payload column pair in the
+text receipt. Row-grain checks alone establish neither the matching
+policy nor associated values. This is typed in-memory input; CSV
+import null coercion is a separate issue. Nothing reads user data or
+modifies the approved fixture.
