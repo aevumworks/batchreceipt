@@ -29,7 +29,7 @@ checks distinguish the actual clip durations from mere file presence.
 
 ## Check JPEG orientation independently of raw pixels
 
-[An exact JPEG orientation receipt](JPEG-ORIENTATION-RECEIPT.md) distinguishes raw decoded RGB from EXIF-oriented RGB. Actual eight-orientation fixtures retain the same compressed image but change decoded display order.
+[An exact JPEG orientation receipt](JPEG-ORIENTATION-RECEIPT.md) distinguishes raw decoded RGB from EXIF-oriented RGB. Actual eight-orientation fixtures retain the same compressed image but change decoded display order; a real JPEG-to-PNG batch demonstrates why all 8 files can arrive while seven are incorrectly oriented.
 
 ## Keep failures visible when saving the receipt in CI
 

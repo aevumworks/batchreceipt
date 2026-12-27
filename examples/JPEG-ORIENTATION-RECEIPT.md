@@ -56,3 +56,46 @@ It is optional when the ImageMagick 7 CLI is absent; the Pillow-only
 metadata and exact-pixel check is separately required in native CI.
 This is a reproducible local fixture, not evidence of a defect in
 a specific camera, image viewer or export tool.
+
+## Practical conversion workflow: JPEG to PNG with metadata stripped
+
+A recipient may need a metadata-free PNG that looks like the original
+photo after orientation. Use the explicit PNG delivery option:
+
+```sh
+magick input.jpg -auto-orient -strip PNG24:delivered.png
+python -m examples.jpeg_orientation_receipt input.jpg delivered.png --policy oriented --delivered-format png
+```
+
+The command compares exact Pillow-decoded RGB8 pixels, not file hashes
+or total bytes across formats. Output PNG support is opt-in and limited
+to a single opaque 8-bit truecolour image. Palettes, alpha, transparent
+RGB, higher bit depth and animated PNG are outside the scope. The
+approved source remains an ordinary RGB JPEG. No color profile
+or color-management equivalence is implied.
+
+A native ImageMagick 7.1.1-43 batch replay uses eight independently
+declared source IDs, each with the same stored JPEG image and its own
+orientation. Both conversion batches exit zero for every input,
+both deliver the complete expected PNG roster, and both pass the
+ordinary BatchReceipt `--verify-stage` nonempty-file contract.
+
+| Actual producer flags | Delivered files | Oriented RGB matches | Inputs requiring review |
+| --- | ---: | ---: | --- |
+| `-strip` | 8/8 | 1/8 | frame-2 through frame-8 |
+| `-auto-orient -strip` | 8/8 | 8/8 | none |
+
+The first producer removes the orientation information without
+applying it. The second applies it before stripping. In this particular
+fictional fixture the Pillow-oriented RGB8 results match the lossless
+PNG pixels exactly after the second conversion. This does not imply
+universal decoder equivalence or that a recompressed output should be
+bit-exact. No user input or automatic retry is involved.
+
+```sh
+python -m unittest -v examples.test_jpeg_png_conversion_receipt
+```
+
+The required native Pillow test also saves raw and orientation-corrected
+PNG fixtures without relying on ImageMagick. The separate ImageMagick
+test is optional when its CLI is absent.
