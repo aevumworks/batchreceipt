@@ -195,3 +195,48 @@ The exact three original request rows are selected; no service used.
 ```sh
 python -B -m unittest examples.test_batch_candidate_selection -v
 ```
+
+## Assemble a complete delivery without replacing original successes
+
+Once separately obtained missing results are available, a second
+independent local gate verifies the original request and result files,
+the candidate request file and the recovered result file. This narrower
+assembly supports only an unambiguous subset of originally successful
+outputs plus **missing** IDs. It refuses prior failed/incomplete or
+ambiguous rows rather than replace them. The selected request file must
+be the exact original byte subset of those missing IDs; even a changed
+numeric token with identical `custom_id` is rejected. The recovered
+file must contain exactly one successful envelope for each selected ID
+and no extra/duplicate IDs, with optional Responses completion checks.
+
+```sh
+python -S -B -m examples.batch_recovered_assembly \
+  --requests requests.jsonl --require-requests-sha256 REQUEST_HASH \
+  --original original.jsonl --require-original-sha256 ORIGINAL_HASH \
+  --candidates candidates.jsonl --require-candidates-sha256 CANDIDATE_HASH \
+  --recovered recovered.jsonl --require-recovered-sha256 RECOVERED_HASH \
+  --out complete.jsonl
+```
+
+All four digests must be independently retained. The output is
+assembled in original request order, retaining each source row's bytes
+(and adding LF if a source's final row lacks a terminator). A final
+independent reconciliation must pass before an exclusive hard-link
+publication to a new destination. Existing files never change. Use a
+trusted, quiet destination with hard-link support; the same bounded
+source snapshots apply, with a 512 MiB assembled result ceiling. This
+does not validate answer content, prove provenance or whether previous
+requests were charged, or authorize remote work. It never calls an API.
+
+Exit 0: new full delivery; 1: insufficient/ambiguous evidence; 2:
+invalid inputs or unavailable filesystem. Actual CLI tests reject a
+same-ID modified candidate request, recovered overlap/duplicates and
+incomplete body states, preserve all source files, and accept a correct
+missing-only delivery. A fictional 50,000-request scale test verifies
+49,997 original and 3 recovered successes independently; output exactly
+matches all 50,000 rows in original request order. No inference or
+remote submission.
+
+```sh
+python -B -m unittest examples.test_batch_recovered_assembly -v
+```
