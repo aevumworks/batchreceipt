@@ -691,6 +691,10 @@ Motivating reports: [Whisper returns success without an output](https://github.c
 
 MIT licensed.
 
+## Check named-range binding independently of formulas and caches
+
+The [selected XLSX name binding receipt](examples/XLSX-NAMED-REFERENCE-RECEIPT.md) compares scoped local absolute references. Four native workbooks retain byte-identical worksheet XML, formulas and saved caches; a changed global reference and a same-name local override both point to a different cell. A same-target override is a declaration difference, not a calculation error. No workbook is edited or formula evaluated.
+
 ## Check selected XLSX formula caches
 
 A spreadsheet export may contain the right formula but the wrong saved

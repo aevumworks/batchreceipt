@@ -1,0 +1,144 @@
+{
+  "cases": {
+    "approved": {
+      "cache": 10,
+      "direct_target_value": 10,
+      "formula": "=ApprovedTotal",
+      "global": [
+        [
+          "Data",
+          "$B$2"
+        ]
+      ],
+      "local": null,
+      "same_declaration": true,
+      "same_effective_scope": true,
+      "same_effective_target": true,
+      "same_sheet_xml": true
+    },
+    "same_target_local": {
+      "cache": 10,
+      "direct_target_value": 10,
+      "formula": "=ApprovedTotal",
+      "global": [
+        [
+          "Data",
+          "$B$2"
+        ]
+      ],
+      "local": [
+        [
+          "Data",
+          "$B$2"
+        ]
+      ],
+      "same_declaration": false,
+      "same_effective_scope": false,
+      "same_effective_target": true,
+      "same_sheet_xml": true
+    },
+    "wrong_global": {
+      "cache": 10,
+      "direct_target_value": 20,
+      "formula": "=ApprovedTotal",
+      "global": [
+        [
+          "Data",
+          "$B$3"
+        ]
+      ],
+      "local": null,
+      "same_declaration": false,
+      "same_effective_scope": true,
+      "same_effective_target": false,
+      "same_sheet_xml": true
+    },
+    "wrong_local": {
+      "cache": 10,
+      "direct_target_value": 20,
+      "formula": "=ApprovedTotal",
+      "global": [
+        [
+          "Data",
+          "$B$2"
+        ]
+      ],
+      "local": [
+        [
+          "Data",
+          "$B$3"
+        ]
+      ],
+      "same_declaration": false,
+      "same_effective_scope": false,
+      "same_effective_target": false,
+      "same_sheet_xml": true
+    }
+  },
+  "office_import_export": {
+    "cases": {
+      "approved": {
+        "cache": 10,
+        "direct_target_value": 10,
+        "formula": "=ApprovedTotal",
+        "global": [
+          [
+            "Data",
+            "$B$2"
+          ]
+        ],
+        "local": null
+      },
+      "same_target_local": {
+        "cache": 10,
+        "direct_target_value": 10,
+        "formula": "=ApprovedTotal",
+        "global": [
+          [
+            "Data",
+            "$B$2"
+          ]
+        ],
+        "local": [
+          [
+            "Data",
+            "$B$2"
+          ]
+        ]
+      },
+      "wrong_global": {
+        "cache": 10,
+        "direct_target_value": 20,
+        "formula": "=ApprovedTotal",
+        "global": [
+          [
+            "Data",
+            "$B$3"
+          ]
+        ],
+        "local": null
+      },
+      "wrong_local": {
+        "cache": 10,
+        "direct_target_value": 20,
+        "formula": "=ApprovedTotal",
+        "global": [
+          [
+            "Data",
+            "$B$2"
+          ]
+        ],
+        "local": [
+          [
+            "Data",
+            "$B$3"
+          ]
+        ]
+      }
+    },
+    "version": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5"
+  },
+  "openpyxl": "3.1.5",
+  "source_unchanged": true,
+  "xlsxwriter": "3.3.5"
+}

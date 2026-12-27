@@ -75,6 +75,7 @@ jobs:
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_navigation_and_selected_sheet_are_independent
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_autofilter_and_print_scope_same_snapshots
           --require test_xlsx_link_receipt.LinkReceiptTests.test_actual_xlsx_visible_cells_survive_link_loss
+          --require test_xlsx_named_reference_receipt.SelectedNameTests.test_actual_named_scope_and_identical_sheet_body
           --require test_sqlite_collation_join_replay.SQLiteCollationJoinReplay.test_native_same_count_lookup_can_attach_wrong_payload
           --require test_pandas_null_join_replay.PandasNullJoinReplay.test_same_grain_and_one_to_one_do_not_establish_null_policy
           --require test_preview_capability_replay.PreviewCapabilityTest.test_current_portable_cli_capabilities
@@ -88,6 +89,12 @@ jobs:
           --require test_example_guide.GuideTests.test_all_example_markdown_guides_are_indexed
           --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
+      - name: Reproduce selected named-reference declaration matrix
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -B -m examples.xlsx_named_reference_replay > observed-named-reference.json
+          cat observed-named-reference.json
+          python -c 'import json; a=json.load(open("observed-named-reference.json")); b=json.load(open("examples/xlsx-named-reference-observed.json")); b.pop("office_import_export"); assert a == b'
       - name: Run examples without optional integrations
         if: matrix.os != 'ubuntu-latest' || matrix.python != '3.12'
         run: python -m unittest discover -s examples -v
