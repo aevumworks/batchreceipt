@@ -1048,3 +1048,10 @@ even when this later artifact-only review matches. Keep the original
 receipt separately. Use a quiet, trusted local directory; these checks
 do not establish an atomic snapshot or rule out every concurrent change.
 The public beta.2 lacks this mode.
+
+The [selected XLSX table binding receipt](examples/XLSX-TABLE-BINDING-RECEIPT.md)
+checks a named table's declared rectangular range, ordered column names,
+and header/total row roles via the selected worksheet's own relationship.
+Seven native variants preserve the same DataFrame; five change or remove
+the table declaration while the ordinary resave and cross-writer equivalent
+match. No Excel/structured-reference evaluation or workbook edit.

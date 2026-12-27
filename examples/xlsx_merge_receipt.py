@@ -42,7 +42,7 @@ def rectangle(ref):
     return x1,y1,x2,y2
 
 
-def selected_worksheet(path,sheet_name):
+def selected_worksheet(path,sheet_name, *, with_part=False):
     if not path.is_file() or path.stat().st_size>MAX_FILE or not sheet_name:
         raise ValueError("expected small trusted XLSX and explicit sheet")
     with ZipFile(path) as archive:
@@ -76,7 +76,7 @@ def selected_worksheet(path,sheet_name):
         page=xml(archive,name)
         if page.tag!=tag(S,"worksheet"):
             raise ValueError("unsupported worksheet namespace")
-        return page
+        return (page,name) if with_part else page
 
 
 def read(path,sheet_name):
