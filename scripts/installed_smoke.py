@@ -2,6 +2,7 @@
 from importlib.metadata import version
 import json
 import hashlib
+import csv
 from pathlib import Path
 import shutil
 import subprocess
@@ -62,6 +63,28 @@ def main():
                     or receipt["inputs"][0]["artifacts"][0]["identity_checked"] != checked):
                 raise RuntimeError(f"unexpected installed CLI result: {result.returncode}, {receipt}")
         print("Installed CLI: original and CSV-compiled contracts detect partial delivery.")
+        with (work / "extended.csv").open("w", encoding="utf-8", newline="") as stream:
+            csv.writer(stream).writerows([
+                ["input_id", "path", "kind", "identity_key", "expected_rows", "columns_json"],
+                ["001", "a.json", "json", "id", "", ""],
+                ["002", "b.csv", "csv", "", "2", '["id"]'],
+            ])
+        subprocess.run([compiler, "extended.csv", "--out", "extended.json"],
+                       cwd=work, capture_output=True, text=True, check=True)
+        producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
+                    "(p/'a.json').write_text('{\"id\":\"bad\"}');"
+                    "(p/'b.csv').write_text('id\\n1\\n')")
+        checked = subprocess.run([command, "--contract", "extended.json", "--stage", "extended-out",
+                                  "--exact-stage", "--", sys.executable, "-c", producer, "{out}"],
+                                 cwd=work, capture_output=True, text=True)
+        extended = json.loads(checked.stdout)
+        if (checked.returncode != 1 or extended["producer_exit"] != 0
+                or extended["retry_candidates"] != ["001", "002"]
+                or [r["artifacts"][0]["status"] for r in extended["inputs"]]
+                != ["wrong_identity", "wrong_row_count"]):
+            raise RuntimeError("installed extended CSV plan acceptance failed")
+        print("Installed CLI: extended CSV plan detects wrong identity and row count.")
+
         producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
                     "(p/'a.json').write_text('{}');(p/'b.json').write_text('{}');"
                     "(p/'extra.txt').touch()")

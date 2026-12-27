@@ -134,10 +134,10 @@ directory policy. Existing contract files are never overwritten. Choose
 the actual intended output paths yourself; this command does not inspect
 your producer, rename files, or infer identity from output names. Export
 IDs as literal text in the spreadsheet: the compiler cannot recover
-leading zeros already lost by another application. This simple table
-does not specify optional JSON identity keys or CSV/JSONL row counts;
-add them to the generated JSON if needed. Then run the regular command
-with the new contract as described below.
+leading zeros already lost by another application. This simple table does not specify optional JSON identity keys or CSV/JSONL
+row counts. Use the development compiler columns below or add those
+constraints to the generated JSON. Then run the regular command with
+the new contract as described below.
 
 ## Point it at your CLI
 
@@ -233,7 +233,7 @@ input_id,path,kind,expected_sha256
 002,report.json,json,
 ```
 
-An exactly empty cell intentionally omits identity checking for that
+An exactly empty cell intentionally omits the digest pin for that
 artifact; preserve the full four-column row including the final comma.
 Nonempty cells require the same exact lowercase hexadecimal format as JSON.
 The compiler never calculates a digest from delivery files. The released
@@ -248,6 +248,46 @@ check, not a guarantee about dynamically produced content, provenance
 or an atomic scan of concurrently changing files. Keep the stage quiet;
 use PackReceipt separately to freeze an accepted package for transfer.
 This feature is not in the released beta.2.
+
+### Declare artifact structure in the spreadsheet (development source)
+
+The required first three columns stay `input_id,path,kind`. Add any
+unique optional columns in any order after them: `identity_key`,
+`expected_rows`, `columns_json`, `expected_sha256`. This compiles the
+same existing JSON contract fields, without hand-editing JSON.
+
+```csv
+input_id,path,kind,identity_key,expected_rows,columns_json,expected_sha256
+001,a.json,json,id,,,
+002,b.csv,csv,,2,"[""id"",""note,说明""]",
+003,c.jsonl,jsonl,,0,,
+004,d.bin,file,,,,565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3
+```
+
+Empty optional cells omit checks; literal zero requires zero records.
+`expected_rows` accepts 1–19 ASCII digits (leading zeros are numeric
+only here), not whitespace, sign, decimal or exponent notation.
+`columns_json` is a JSON array of distinct nonblank exact column names
+inside a CSV field, with normal CSV quoting for embedded quotes.
+`identity_key` is valid only for JSON artifacts, `expected_rows`
+for CSV/JSONL, and `columns_json` for CSV. The exact digest option is
+unchanged. Invalid rows or duplicate/unknown column names are refused
+before writing a contract. An existing output remains untouched.
+
+```sh
+python scripts/build_zipapp.py --out batchreceipt-source.pyz
+python batchreceipt-source.pyz --compile-contract plan.csv --out contract.json
+python batchreceipt-source.pyz --validate-contract contract.json
+```
+
+The installed `batchreceipt-contract` command from development source
+supports the same fields. This is not included in the older beta.2
+preview. A native test compiled one plan in a Unicode directory using
+the standalone application, then ran three actual producer processes.
+All exited zero and produced all four names: the complete contract
+passed, wrong identity/header/row count/digest flagged four IDs, and a
+separate short CSV flagged only input `002`. The plan and compiled
+contract stayed unchanged.
 
 ### Validate a plan before launching a producer (development source)
 

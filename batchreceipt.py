@@ -190,20 +190,36 @@ def contract_from_csv(path, *, strict_directory_names=False):
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream, strict=True)
         header = next(reader, None)
-        legacy = ["input_id", "path", "kind"]
-        with_digest = legacy + ["expected_sha256"]
-        if header not in (legacy, with_digest):
-            raise ContractError("expected CSV header input_id,path,kind"
-                                " (optionally followed by ,expected_sha256)")
+        required = ["input_id", "path", "kind"]
+        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json"}
+        if (header is None or header[:3] != required
+                or len(set(header)) != len(header)
+                or any(name not in optional for name in header[3:])):
+            raise ContractError("expected CSV header input_id,path,kind followed by unique optional"
+                                " expected_sha256,identity_key,expected_rows,columns_json columns")
         for row in reader:
             if len(row) != len(header):
                 raise ContractError(f"expected {len(header)} fields at CSV line {reader.line_num}")
             ident, target, kind = row[:3]
             item = by_id.setdefault(ident, {"id": ident, "artifacts": []})
             artifact = {"path": target, "kind": kind}
-            # A literal empty cell opts out; do not trim or silently normalize.
-            if header == with_digest and row[3] != "":
-                artifact["expected_sha256"] = row[3]
+            # A literal empty cell opts out; do not trim identifiers, names,
+            # digests or values. Structural options use the same JSON validator.
+            for name, value in zip(header[3:], row[3:]):
+                if value == "":
+                    continue
+                if name == "expected_rows":
+                    if not value.isascii() or not value.isdecimal() or len(value) > 19:
+                        raise ContractError("expected_rows CSV cell must contain 1–19 ASCII digits")
+                    artifact[name] = int(value)
+                elif name == "columns_json":
+                    try:
+                        artifact["columns"] = json.loads(value, object_pairs_hook=unique_object,
+                                                         parse_constant=bad_constant)
+                    except (ValueError, RecursionError) as exc:
+                        raise ContractError("columns_json CSV cell must contain a JSON array") from exc
+                else:
+                    artifact[name] = value
             item["artifacts"].append(artifact)
     data = {"version": 1, "inputs": list(by_id.values())}
     validate_contract(data, strict_directory_names=strict_directory_names)

@@ -29,6 +29,11 @@ no installation or external services. Actual process exit codes:
 | Wrong `--require-contract-sha256` | 2 (option unsupported) | 2 (pin rejected) |
 | `--verify-stage` with extra file | 2 | 1 |
 
+
+The development compiler now also accepts optional identity, row-count and
+JSON-array header columns, checked in `test_extended_contract_csv.py`;
+these are source-only capabilities, not a new beta.2 release.
+
 Exit 2 is not a failed delivery receipt; it signals invocation or
 preflight failure. The released binary rejected unsupported digest
 contracts rather than silently ignoring them; the stage was not created.
