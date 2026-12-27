@@ -175,6 +175,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Does the final poster encode the independently approved QR payload? | [QR payload receipt](QR-PAYLOAD-RECEIPT.md) | Pillow, ZXing-C++ |
 | Did JPEG-to-PNG conversion preserve the oriented decoded RGB pixels? | [JPEG–PNG receipt](JPEG-PNG-RECEIPT.md) | Pillow; ImageMagick for the replay |
 | Did a truecolor PNG retain its embedded ICC profile or explicit sRGB-converted samples? | [PNG profile receipt](PNG-PROFILE-RECEIPT.md) | Pillow/LittleCMS; optional ImageMagick |
+| Does a transparent PNG preserve alpha or match on declared backgrounds? | [PNG alpha receipt](PNG-ALPHA-RECEIPT.md) | Pillow |
 | Does a known line have the expected length under the declared DXF units? | [DXF line and batch review](DXF-LINE-RECEIPT.md) | ezdxf |
 | Is a single block-inserted line in the approved digital modelspace coordinates? | [DXF INSERT line receipt](DXF-INSERT-LINE-RECEIPT.md) | ezdxf |
 | Did a vertex-identical polyline retain the approved arcs and closure? | [DXF polyline receipt](DXF-POLYLINE-RECEIPT.md) | ezdxf |
