@@ -107,3 +107,61 @@ class PDFMarkerTests(unittest.TestCase):
                 path.write_text(json.dumps(bad), encoding="utf8")
                 with self.assertRaises(ValueError):
                     markers(path)
+
+    def test_actual_hidden_annotation_form_and_bookmark_strings(self):
+        try:
+            import pymupdf
+            import pypdf
+        except ImportError:
+            self.skipTest("native PDF dependencies")
+        if not shutil.which("pdftoppm"):
+            self.skipTest("Poppler renderer unavailable")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp); hashes = {}; poppler_hashes = {}
+            paths = {}
+            for name in ("clean", "annotation", "form", "bookmark"):
+                path = folder / (name + ".pdf"); paths[name] = path
+                with pymupdf.open() as doc:
+                    page = doc.new_page(width=300,height=160)
+                    page.insert_text((36,125),"PUBLIC TEXT",fontsize=12)
+                    # Use a normal UTF-16 PDF text string so the raw ASCII/hex
+                    # probes alone cannot establish the decoded value.
+                    pdf_text = "<FEFF"+MARKER.encode("utf-16-be").hex()+">"
+                    if name == "annotation":
+                        a = page.add_text_annot((36,30),MARKER)
+                        a.set_flags(pymupdf.PDF_ANNOT_IS_HIDDEN);a.update()
+                        doc.xref_set_key(a.xref,"Contents",pdf_text)
+                    elif name == "form":
+                        w = pymupdf.Widget();w.field_name="fictional"
+                        w.field_type=pymupdf.PDF_WIDGET_TYPE_TEXT
+                        w.rect=pymupdf.Rect(30,30,250,50);w.field_value=MARKER
+                        page.add_widget(w)
+                        w=next(page.widgets())
+                        doc.xref_set_key(w.xref,"F","2")
+                        doc.xref_set_key(w.xref,"V",pdf_text)
+                        doc.xref_set_key(w.xref,"AP","null")
+                    elif name == "bookmark":
+                        doc.set_toc([[1,MARKER,1]])
+                        xref=doc.get_toc(simple=False)[0][3]["xref"]
+                        doc.xref_set_key(xref,"Title",pdf_text)
+                    doc.save(path,garbage=4,deflate=True)
+                with pymupdf.open(path) as doc:
+                    hashes[name]=hashlib.sha256(doc[0].get_pixmap().samples).hexdigest()
+                pix=subprocess.run(["pdftoppm","-r","72","-singlefile",str(path)],
+                                   check=True,capture_output=True,timeout=20)
+                poppler_hashes[name]=hashlib.sha256(pix.stdout).hexdigest()
+            self.assertEqual(len(set(hashes.values())),1)
+            self.assertEqual(len(set(poppler_hashes.values())),1)
+            expected={"annotation":"annotation_strings","form":"form_strings","bookmark":"bookmark_titles"}
+            original={n:p.read_bytes() for n,p in paths.items()}
+            for name,path in paths.items():
+                r=probe(path,[MARKER]);channels=r["channels"]
+                for key in ("raw_literal","raw_contiguous_hex","mupdf_page_text","pypdf_page_text",
+                            "mupdf_metadata","pypdf_metadata","attachment_literal_bytes"):
+                    self.assertEqual(channels[key],0,(name,key))
+                self.assertEqual(r["status"],"marker_detected" if name in expected else "no_marker_detected_in_named_channels")
+                if name in expected:
+                    for reader in ("mupdf","pypdf"):
+                        self.assertEqual(channels[reader+"_"+expected[name]],1)
+            self.assertEqual(original,{n:p.read_bytes() for n,p in paths.items()})
+            print("PDF marker probes: four equal two-renderer images; native decoded annotation/form/bookmark channels detect three known markers missed by raw and page-text probes")

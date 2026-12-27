@@ -41,6 +41,8 @@ def probe(path, values):
     bytes_values = [x.encode("ascii") for x in values]
 
     def text_hits(docs):
+        if len(docs)>4096 or sum(len(s) for s in docs)>LIMIT:
+            raise ValueError("text evidence budget")
         return sum(any(x in s for s in docs) for x in values)
 
     channels = {"raw_literal": sum(x in raw for x in bytes_values)}
@@ -57,6 +59,20 @@ def probe(path, values):
         channels["mupdf_page_text"] = text_hits(texts)
         channels["mupdf_metadata"] = text_hits([str(v) for v in doc.metadata.values() if v is not None])
         channels["mupdf_xml_metadata"] = text_hits([doc.get_xml_metadata()])
+        annotations = []
+        widgets = []
+        for page in doc:
+            for annotation in page.annots() or []:
+                annotations.extend(str(v) for v in annotation.info.values() if v is not None)
+            for widget in page.widgets() or []:
+                widgets.extend(str(x) for x in (widget.field_name, widget.field_label, widget.field_value)
+                               if x is not None)
+            if len(annotations)>4096 or len(widgets)>4096:
+                raise ValueError("annotation or form budget")
+        toc = doc.get_toc()
+        channels["mupdf_annotation_strings"] = text_hits(annotations)
+        channels["mupdf_form_strings"] = text_hits(widgets)
+        channels["mupdf_bookmark_titles"] = text_hits([str(row[1]) for row in toc])
         attachments = doc.embfile_names()
         if len(attachments) > 32:
             raise ValueError("attachment count budget")
@@ -84,6 +100,43 @@ def probe(path, values):
         raise ValueError("independent page text budget")
     channels["pypdf_page_text"] = text_hits(other)
     channels["pypdf_metadata"] = text_hits([str(x) for x in (reader.metadata or {}).values()])
+    annotations = []
+    for page in reader.pages:
+        refs = page.get("/Annots", [])
+        if hasattr(refs,"get_object"):
+            refs = refs.get_object()
+        for ref in refs:
+            annotation = ref.get_object()
+            if annotation.get("/Subtype") != "/Widget":
+                annotations.extend(str(annotation.get(k)) for k in ("/Contents","/T","/Subj","/NM")
+                                   if annotation.get(k) is not None)
+        if len(annotations)>4096:
+            raise ValueError("annotation budget")
+    channels["pypdf_annotation_strings"] = text_hits(annotations)
+    fields = reader.get_fields() or {}
+    if len(fields)>1024:
+        raise ValueError("form field budget")
+    form = []
+    for name, field in fields.items():
+        form.append(str(name))
+        form.extend(str(field.get(k)) for k in ("/T","/TU","/V","/DV")
+                    if field.get(k) is not None)
+    channels["pypdf_form_strings"] = text_hits(form)
+    titles = []
+    def visit(items, depth=0):
+        if depth>32:
+            raise ValueError("outline depth budget")
+        for item in items:
+            if isinstance(item,list):
+                visit(item,depth+1)
+            elif isinstance(item,dict) and item.get("/Title") is not None:
+                titles.append(str(item["/Title"]))
+                if len(titles)>4096:
+                    raise ValueError("outline budget")
+            else:
+                raise ValueError("outline unavailable")
+    visit(reader.outline)
+    channels["pypdf_bookmark_titles"] = text_hits(titles)
     return {"status": "marker_detected" if any(channels.values()) else "no_marker_detected_in_named_channels",
             "marker_count": len(values), "channels": channels, "page_count": actual_pages,
             "artifact_sha256": hashlib.sha256(raw).hexdigest()}

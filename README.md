@@ -896,7 +896,7 @@ Both CLI checks are read-only.
 
 ### Identical-looking redacted PDFs can retain different disclosure channels
 
-[Known-marker probes and two-renderer replay](examples/PDF-MARKER-RECEIPT.md): actual PyMuPDF and Poppler render three fictional redacted PDFs identically, while two retain the marker in metadata, an attachment or historical bytes. The local read-only command reports exact selected marker counts separately, no marker values. A negative probe is not a sanitization certificate.
+[Known-marker probes and two-renderer replay](examples/PDF-MARKER-RECEIPT.md): actual PyMuPDF and Poppler render three fictional redacted PDFs identically, while two retain the marker in metadata, an attachment or historical bytes. The local read-only command reports exact selected marker counts separately, no marker values. Four further matching-render controls show three decoded annotation/form/bookmark strings missed by raw-byte and page-text probes. A negative probe is not a sanitization certificate.
 
 ### Public country codes: a valid ID can look like a missing value
 
