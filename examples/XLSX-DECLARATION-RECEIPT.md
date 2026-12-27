@@ -195,3 +195,20 @@ Actual workbook controls: both match (0), only notes lost (1),
 only print range changed (1), both changed (1), unsupported
 threaded notes with changed print range (2, retaining the detected
 print difference). No formula evaluation, rendering or note editing.
+
+### Try real workbook acceptance without your own files
+
+```sh
+python -B -m examples.try_xlsx_review
+```
+
+Requires openpyxl 3.1.5 and pandas 2.2.3. The trial builds a small
+fictional report with two review notes, a whole-number validation
+rule, and a print area. Four actual candidate workbooks read back
+with identical selected table values: one round-trip copy passes;
+one loses a note; one changes the print area; a regular pandas export
+loses all three kinds of declarations. The CLI compares the fixed
+approved bytes to each candidate and refuses a wrong approval pin.
+It tests an explicit contract, not every facet of spreadsheet
+presentation. No user data, network or external links. Use
+`--json` for the [recorded machine-readable result](observed-xlsx-review-trial.json).
