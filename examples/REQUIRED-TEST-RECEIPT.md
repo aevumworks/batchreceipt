@@ -108,3 +108,27 @@ python -m unittest discover -s examples -p test_required_pytest_receipt.py -v
 The native integration is optional locally; the Linux Python 3.12
 CI job installs pinned pytest and requires the named integration
 test to actually execute.
+
+### A green required pytest node can still have an erased assertion
+
+Native pytest 8.4.2 / Python 3.12.16 fixture: the same two false
+assertions, one directly inside the test and one in an ordinary imported
+helper (not registered for assertion rewriting), produce:
+
+| Runtime | Pytest assertion mode | Direct false assertion | Helper false assertion |
+| --- | --- | --- | --- |
+| Normal Python | rewrite | fail | fail |
+| Python `-O` | rewrite | fail | pass |
+| Python `-O` | plain | pass | pass (helper) |
+
+The previous receipt accepted the false-green ordinary phase sequence in
+the optimized cases. Rewriting only a test module does not establish
+that assertions in its imported helpers ran. The companion now checks
+`sys.flags.optimize` before importing pytest or collecting any tests;
+optimized runtimes create an unavailable report (exit 2, no test starts).
+It records the runtime flag and the actual configured assertion mode on
+normal runs. The guard itself is not an assert and also detects
+`PYTHONOPTIMIZE=1`. This policy intentionally refuses all optimized
+runs, even when a directly rewritten assertion would still fail. It is
+a scoped safeguard for trusted suites, not a proof that assertions,
+imports, plugins, or malicious test code cannot be altered.

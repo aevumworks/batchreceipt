@@ -18,9 +18,12 @@ class Observer:
         self.starts = Counter()
         self.phases = defaultdict(list)
         self.runxfail = None
+        self.python_optimize = sys.flags.optimize
+        self.assertion_mode = None
 
     def pytest_configure(self, config):
         self.runxfail = bool(config.getoption("runxfail"))
+        self.assertion_mode = config.getoption("assertmode")
 
     def pytest_runtest_logstart(self, nodeid, location):
         self.starts[nodeid] += 1
@@ -49,10 +52,12 @@ class Observer:
             else:
                 state = "not_passed"
             cases[ident] = {"state": state, "starts": starts, "phases": phases}
-        matched = (suite_exit == 0 and self.runxfail is False and
+        matched = (self.python_optimize == 0 and suite_exit == 0 and self.runxfail is False and
                    all(case["state"] == "passed" for case in cases.values()))
         return {"matched": matched, "pytest_exit": suite_exit,
-                "runxfail": self.runxfail, "required": cases}
+                "runxfail": self.runxfail,"python_optimize":self.python_optimize,
+                "assertion_mode":self.assertion_mode,"runtime_preflight_passed":self.python_optimize==0,
+                "required": cases}
 
 
 def main(argv=None):
@@ -69,12 +74,17 @@ def main(argv=None):
         parser.error("selectors must be paths or node IDs, not pytest options")
     if args.out.exists() or not args.out.parent.is_dir():
         parser.error("report must be a new file in an existing directory")
-    try:
-        import pytest
-    except ImportError:
-        parser.exit(2, "pytest is not installed\n")
     observer = Observer()
-    code = int(pytest.main(args.selectors, plugins=[observer]))
+    # Not an assert: Python's optimized interpreter can erase ordinary
+    # assertions in imported helpers even when pytest rewrites test modules.
+    if observer.python_optimize != 0:
+        code = None
+    else:
+        try:
+            import pytest
+        except ImportError:
+            parser.exit(2, "pytest is not installed\n")
+        code = int(pytest.main(args.selectors, plugins=[observer]))
     result = observer.receipt(code, args.require)
     # Write separately from test stdout. Refuse to overwrite any file.
     try:
@@ -83,6 +93,9 @@ def main(argv=None):
             stream.write("\n")
     except OSError as exc:
         print(f"Cannot write receipt: {exc}", file=sys.stderr)
+        return 2
+    if not result["runtime_preflight_passed"]:
+        print("Required-test evidence unavailable: optimized Python is not admitted.",file=sys.stderr)
         return 2
     return 0 if result["matched"] else 1
 

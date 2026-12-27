@@ -98,6 +98,7 @@ jobs:
           --require test_example_guide.GuideTests.test_all_example_markdown_guides_are_indexed
           --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
+          --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_optimized_helper_can_appear_to_pass
       - name: Reproduce selected named-reference declaration matrix
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |

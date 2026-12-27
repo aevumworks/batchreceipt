@@ -103,3 +103,45 @@ class ActualPytestReceiptTest(unittest.TestCase):
                     self.assertEqual(data["required"][ident]["state"], state)
                     self.assertEqual(data["matched"], receipt == 0)
                     self.assertEqual(data["runxfail"], options == "--runxfail")
+
+
+    def test_native_optimized_helper_can_appear_to_pass(self):
+        cases=[
+            ("direct",False,"rewrite",1),("direct",True,"rewrite",1),
+            ("direct",True,"plain",0),("helper",False,"rewrite",1),
+            ("helper",True,"rewrite",0),("helper",True,"plain",0),
+        ]
+        env=dict(os.environ,PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+        env.pop("PYTEST_ADDOPTS",None);env.pop("PYTHONOPTIMIZE",None)
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            (root/"test_fixture.py").write_text("from pathlib import Path\nPath('collected').write_text('yes')\nfrom helper import check\ndef test_direct(): assert False\ndef test_helper(): check()\n",encoding="utf8")
+            (root/"helper.py").write_text("def check(): assert False\n",encoding="utf8")
+            for index,(test,optimized,mode,native) in enumerate(cases):
+                ident=f"test_fixture.py::test_{test}"
+                options=dict(env,PYTEST_ADDOPTS="--assert="+mode)
+                prefix=[sys.executable]+(["-O"] if optimized else [])+["-B"]
+                direct=subprocess.run(prefix+["-m","pytest",ident],cwd=root,env=options,
+                                      capture_output=True,text=True,timeout=30)
+                self.assertEqual(direct.returncode,native,direct.stdout+direct.stderr)
+                marker=root/"collected";self.assertTrue(marker.exists());marker.unlink()
+                out=root/f"receipt-{index}.json"
+                result=subprocess.run(prefix+[str(SCRIPT),"--require",ident,"--out",str(out),ident],
+                                      cwd=root,env=options,capture_output=True,text=True,timeout=30)
+                self.assertEqual(result.returncode,2 if optimized else 1,result.stdout+result.stderr)
+                report=json.loads(out.read_text(encoding="utf8"))
+                self.assertFalse(report["matched"])
+                self.assertEqual(report["python_optimize"],int(optimized))
+                self.assertEqual(report["runtime_preflight_passed"],not optimized)
+                self.assertEqual(report["pytest_exit"],None if optimized else native)
+                self.assertEqual(report["assertion_mode"],None if optimized else mode)
+                self.assertEqual(marker.exists(),not optimized)
+                if optimized:self.assertEqual(report["required"][ident]["starts"],0)
+            # The environment-controlled optimization path must also stop before collection.
+            marker.unlink(missing_ok=True)
+            out=root/"env.json"
+            result=subprocess.run([sys.executable,"-B",str(SCRIPT),"--require",ident,"--out",str(out),ident],
+                                  cwd=root,env=dict(env,PYTHONOPTIMIZE="1"),capture_output=True,timeout=30)
+            self.assertEqual(result.returncode,2)
+            self.assertFalse(marker.exists())
+            self.assertEqual(json.loads(out.read_text())["python_optimize"],1)
