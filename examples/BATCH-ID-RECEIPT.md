@@ -151,3 +151,47 @@ python -B -m examples.batch_download_native_replay
 ```
 
 [Recorded native results](batch-download-observed.json).
+
+## Select exact original request rows for review, not automatic retries
+
+After a partially recovered download it is tempting to send the entire
+batch again. The local selector below uses independently pinned bytes
+of the original request file and each observed result/error file instead.
+Choose which evidence classes to extract explicitly.
+
+```sh
+python -S -B -m examples.batch_candidate_selection requests.jsonl \
+  --require-requests-sha256 REQUEST_HASH \
+  --output recovered.jsonl --require-output-sha256 OUTPUT_HASH \
+  --reason unobserved --out candidates.jsonl
+```
+
+Optional classes: `recorded_failures` (membership in the designated
+error file, not evidence of retryability), and `responses_not_completed`
+with `--require-responses-completed`. Include an error file with
+`--errors` and its independent `--require-errors-sha256` if applicable.
+No selection occurs if duplicate, unexpected, or unclassified result IDs
+make the roster ambiguous. Explicitly omitted output/error files are
+not assumed empty; at least one observed file is required. The helper
+never rewrites request bodies, IDs, numeric spelling or LF/CRLF. It
+preserves original request row order and exact bytes; the new file
+is created exclusively on a trusted, quiet, hard-link-capable
+filesystem only after validation. Existing files remain intact.
+Limits: 64 MiB request snapshot and 512 MiB per observed result file.
+
+Exit 0: unambiguous selection (possibly empty, in which case no file);
+1: ambiguous evidence; 2: invalid or unavailable sources. A receipt
+includes the selected digest, IDs and `retry_authorized: false`.
+Unobserved means not seen in the provided local files, **not that a
+remote request was never processed, billed, or completed**. Investigate
+and independently approve before any retry. This example makes no
+network requests and never submits or resubmits anything.
+
+Tests exercise actual CLI byte preservation (CRLF, Unicode and a
+large integer), wrong pins, ambiguous/empty inputs and a 50,000-request
+fictional roster with reversed result order and three unobserved IDs.
+The exact three original request rows are selected; no service used.
+
+```sh
+python -B -m unittest examples.test_batch_candidate_selection -v
+```
