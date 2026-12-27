@@ -3,13 +3,14 @@ import argparse
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import stat
 import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
@@ -18,6 +19,7 @@ CHECKS = {
     "navigation": xlsx_navigation_receipt.compare,
     "autofilter": xlsx_filter_receipt.compare,
     "named-reference": xlsx_named_reference_receipt.compare,
+    "table-binding": xlsx_table_binding_receipt.compare,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -41,7 +43,7 @@ def snapshot(path, destination):
     return hashlib.sha256(data).hexdigest()
 
 
-def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False, name=None):
+def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False, name=None, table=None, approved_sha256=None):
     if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation"} and not sheet):
         raise ValueError("select each requested declaration check exactly once")
     if normalize_filter_defaults and "autofilter" not in checks:
@@ -51,10 +53,20 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
             raise ValueError("named-reference requires one ordinary ASCII name")
     elif name is not None:
         raise ValueError("name requires the selected named-reference check")
+    if "table-binding" in checks:
+        if not isinstance(table,str) or not xlsx_named_reference_receipt.NAME.fullmatch(table):
+            raise ValueError("table-binding requires one ordinary ASCII table name")
+    elif table is not None:
+        raise ValueError("table requires the selected table-binding check")
+    if approved_sha256 is not None and (not isinstance(approved_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",approved_sha256)):
+        raise ValueError("invalid approved digest")
     with tempfile.TemporaryDirectory(prefix="xlsx-declarations-") as tmp:
         root = Path(tmp)
         a, b = root / "approved.xlsx", root / "delivered.xlsx"
-        digests = [snapshot(approved, a), snapshot(delivered, b)]
+        approved_digest=snapshot(approved,a)
+        if approved_sha256 is not None and approved_digest!=approved_sha256:
+            raise ValueError("approved workbook SHA-256 mismatch")
+        digests = [approved_digest, snapshot(delivered, b)]
         results = {}
         for check in checks:
             try:
@@ -64,6 +76,8 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
                     detail = CHECKS[check](a, b, sheet, normalize_defaults=normalize_filter_defaults)
                 elif check == "named-reference":
                     detail = CHECKS[check](a, b, sheet, name)
+                elif check == "table-binding":
+                    detail = CHECKS[check](a, b, sheet, table)
                 else:
                     detail = CHECKS[check](a, b, sheet)
             except UNAVAILABLE:
@@ -89,12 +103,17 @@ def main(argv=None):
     p.add_argument("--normalize-filter-defaults", action="store_true",
                    help="apply scoped schema defaults only to the explicitly selected autofilter check")
     p.add_argument("--name", action="append", help="one explicit ordinary ASCII defined name for named-reference")
+    p.add_argument("--table",action="append",help="one explicit ordinary ASCII table name for table-binding")
+    p.add_argument("--require-approved-sha256",help="independently retained exact approved workbook bytes")
     args = p.parse_args(argv)
     if args.name is not None and len(args.name)!=1:
         p.exit(2,"select exactly one named reference\n")
+    if args.table is not None and len(args.table)!=1:
+        p.exit(2,"select exactly one table binding\n")
     try:
         result, code = compare(args.approved, args.delivered, args.sheet, args.check,
-                               normalize_filter_defaults=args.normalize_filter_defaults, name=None if args.name is None else args.name[0])
+                               normalize_filter_defaults=args.normalize_filter_defaults, name=None if args.name is None else args.name[0],
+                               table=None if args.table is None else args.table[0], approved_sha256=args.require_approved_sha256)
     except UNAVAILABLE:
         p.exit(2, "workbook review unavailable or invalid check selection\n")
     print(json.dumps(result, sort_keys=True))

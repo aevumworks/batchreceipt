@@ -44,3 +44,9 @@ match, 1 different, 2 unavailable. This checks declaration binding only: not
 structured-reference evaluation, cell data values, formulas, filters within
 the table, calculated column formulas, table styles, Excel repairs, or
 complete OOXML validity. No workbook is modified or opened by Excel.
+
+
+For a fixed-snapshot comparison and optional independent approved hash pin,
+use the [combined declaration receipt](XLSX-DECLARATION-RECEIPT.md) with
+`--check table-binding --table Parts`. It can preserve independent statuses
+for selected name, filter, print, merge, navigation or validation checks.

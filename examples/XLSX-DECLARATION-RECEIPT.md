@@ -1,7 +1,7 @@
 # One explicit XLSX declaration receipt, not separate commands
 
 When a workbook is a delivered report or editable template, its merged
-ranges, input validation rules, print, AutoFilter, selected name bindings and navigation declarations
+ranges, input validation rules, print, AutoFilter, selected name and table bindings, and navigation declarations
 may be part of the acceptance requirements. Check the required declarations together
 instead of inferring them from unchanged cell values.
 
@@ -17,7 +17,9 @@ each, and evaluates the selected checks on the same two snapshots. This
 avoids reading different file versions during the individual checks.
 Use trusted, quiet input files. The copies exist only in temporary space;
 no source file is rewritten, and no external links or network are opened.
-The snapshot hashes identify the bytes reviewed, not their authenticity.
+The snapshot hashes identify the bytes reviewed, not their authenticity. An optional
+`--require-approved-sha256 HEX` binds the exact approved snapshot to an
+independently retained SHA-256; a wrong pin stops the review before the delivered file is read.
 
 | Exit | Meaning |
 | ---: | --- |
@@ -142,3 +144,34 @@ approved data checks separately when data equality is part of the contract.
 python -m pip install pandas==2.2.3 openpyxl==3.1.5 XlsxWriter==3.3.5
 python -m unittest discover -s examples -p test_xlsx_declaration_receipt.py -v
 ```
+
+
+## Selected Excel table binding alongside name, filter and print declarations
+
+```sh
+python -S -B -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx --sheet Report --check table-binding --table Parts --check named-reference --name ApprovedTotal --check autofilter --check print-scope --require-approved-sha256 "$APPROVED_SHA256"
+```
+
+The [table binding receipt](XLSX-TABLE-BINDING-RECEIPT.md) is a separate
+explicit selection. Its scope is a locally declared table range, ordered
+column-name digest and header/totals row role counts, not calculation of
+structured references. An actual XlsxWriter fixture preserves worksheet
+cells, the `SUM(Parts[Amount])` formula and saved total 60, including the
+third record amount 30. The independent approved workbook still differs
+from variants with changed table ref, named reference or separate filter:
+
+| Variant | Table binding | Named reference | Filter | Print | Exit |
+| --- | --- | --- | --- | --- | ---: |
+| Reference | match | match | match | match | 0 |
+| Table shrinks | different | match | match | match | 1 |
+| Name changes | match | different | match | match | 1 |
+| Filter changes | match | match | different | match | 1 |
+| All three change | different | different | different | match | 1 |
+| Unsupported table target + other changes | unavailable | different | different | match | 2 |
+
+All four checks operate on identical fixed snapshots. The saved formula
+cache is an observation, not recalculated Excel output. A wrong approved
+hash returns 2 without reporting a declaration match. The selected table
+and name must be supplied explicitly and exactly once for their respective
+checks; unselected names or tables are rejected. No raw table column labels
+or filter values appear in reports. Source bytes remain unchanged.

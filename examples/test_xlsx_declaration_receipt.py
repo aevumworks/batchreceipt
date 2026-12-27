@@ -263,5 +263,85 @@ class NamedReferenceCompositionTests(unittest.TestCase):
             self.assertEqual(original,{p:p.read_bytes() for p in original})
 
 
+class TableBindingCompositionTests(unittest.TestCase):
+    def test_table_binding_scope_is_explicit(self):
+        path=Path("not_read.xlsx")
+        for checks,table in ((["table-binding"],None),(["navigation"],"Parts"),(["table-binding"],"=invalid")):
+            with self.assertRaises(ValueError):compare(path,path,"Report",checks,table=table)
+        for checks,table,pin in ((["table-binding"],"Parts","bad"),(["navigation"],None,False)):
+            with self.assertRaises(ValueError):compare(path,path,"Report",checks,table=table,approved_sha256=pin)
+
+    @unittest.skipUnless(importlib.util.find_spec("xlsxwriter") and importlib.util.find_spec("openpyxl"),
+                         "optional native XLSX dependencies")
+    def test_native_table_binding_independent_same_snapshot(self):
+        import openpyxl
+        import xlsxwriter
+        from zipfile import ZipFile
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);paths={}
+            cases=(("approved","A1:B4","Ready","Data!$B$2"),
+                   ("table_only","A1:B3","Ready","Data!$B$2"),
+                   ("name_only","A1:B4","Ready","Data!$B$3"),
+                   ("filter_only","A1:B4","Hold","Data!$B$2"),
+                   ("all_three","A1:B3","Hold","Data!$B$3"))
+            for case,ref,choice,name in cases:
+                path=root/(case+".xlsx");paths[case]=path
+                with xlsxwriter.Workbook(path) as w:
+                    report=w.add_worksheet("Report");data=w.add_worksheet("Data")
+                    for i,row in enumerate((("Code","Amount"),("P1",10),("P2",20),("P3",30))):
+                        report.write_row(i,0,row)
+                    report.add_table(ref,{"name":"Parts","columns":[{"header":"Code"},{"header":"Amount"}]})
+                    for i,row in enumerate((("Item","State"),("A","Ready"),("B","Hold"))):
+                        report.write_row(i,3,row)
+                    report.autofilter("D1:E3");report.filter_column_list("E",[choice])
+                    report.write_formula("G2","=SUM(Parts[Amount])",None,60)
+                    report.write_formula("H2","=ApprovedTotal",None,10)
+                    report.print_area("A1:H4")
+                    data.write("B2",10);data.write("B3",20)
+                    w.define_name("ApprovedTotal","="+name)
+            approved=paths["approved"]
+            bad=root/"unsupported.xlsx";paths["unsupported"]=bad
+            with ZipFile(paths["all_three"]) as src,ZipFile(bad,"w") as dst:
+                for n in src.namelist():
+                    data=src.read(n)
+                    if n=="xl/worksheets/_rels/sheet1.xml.rels":
+                        data=data.replace(b"../tables/table1.xml",b"https://example.invalid/table.xml")
+                    dst.writestr(n,data)
+            original={path:path.read_bytes() for path in paths.values()}
+            pin=hashlib.sha256(original[approved]).hexdigest()
+            for key,path in paths.items():
+                if key=="unsupported":continue # malformed relationship not passed to native reader
+                wb=openpyxl.load_workbook(path,data_only=True)
+                self.assertEqual(wb["Report"]["G2"].value,60)
+                self.assertEqual(wb["Report"]["H2"].value,10)
+                self.assertEqual(wb["Report"]["B4"].value,30)
+                wb.close()
+            checks=["table-binding","named-reference","autofilter","print-scope"]
+            for case,expected_code,states in (
+                ("approved",0,("match","match","match","match")),
+                ("table_only",1,("different","match","match","match")),
+                ("name_only",1,("match","different","match","match")),
+                ("filter_only",1,("match","match","different","match")),
+                ("all_three",1,("different","different","different","match")),
+                ("unsupported",2,("unavailable","different","different","match"))):
+                path=paths[case]
+                argv=[sys.executable,"-S","-B","-m","examples.xlsx_declaration_receipt",str(approved),str(path),
+                      "--sheet","Report","--table","Parts","--name","ApprovedTotal","--require-approved-sha256",pin]
+                for check in checks:argv.extend(["--check",check])
+                proc=subprocess.run(argv,capture_output=True,timeout=20)
+                self.assertEqual(proc.returncode,expected_code,proc.stderr)
+                result=json.loads(proc.stdout)
+                self.assertEqual(tuple(result["checks"][c]["status"] for c in checks),states,result)
+                self.assertEqual(result["approved_sha256"],pin)
+                self.assertEqual(result["delivered_sha256"],hashlib.sha256(original[path]).hexdigest())
+                self.assertEqual(result["not_checked"],sorted(CHECKS.keys()-set(checks)))
+                self.assertNotIn("Amount",proc.stdout.decode())
+                self.assertNotIn("Ready",proc.stdout.decode())
+            argv[argv.index("--require-approved-sha256")+1]="0"*64
+            bad_pin=subprocess.run(argv,capture_output=True,timeout=20)
+            self.assertEqual(bad_pin.returncode,2);self.assertEqual(bad_pin.stdout,b"")
+            self.assertEqual(original,{path:path.read_bytes() for path in original})
+
+
 if __name__ == "__main__":
     unittest.main()
