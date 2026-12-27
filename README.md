@@ -40,7 +40,9 @@ build. The linked compatibility table was tested on both real zipapps.
 The demo runs three local synthetic producers, all exiting zero.
 Look for `demo_ok: true`: a complete delivery passes, a missing file
 and a present JSON file with the wrong identity both identify input
-`b` for retry. The demo cleans up only its own temporary files.
+`b` for retry. The demo cleans up only its own temporary files. Use a clean new folder and
+a trusted Python environment; the published beta.2 does not include the
+source demo child-process import-path isolation described below.
 
 中文版：下载上面的便携版，直接运行 `--demo`。三个模拟任务都返回
 退出码 0，但回执能区分完整交付、漏文件和错误身份，后两种都指出
@@ -108,6 +110,15 @@ stages. Look for `demo_ok: true`, verification exits 1 and 0, and
 created and cleaned up; no real input, network request, automatic
 retry, merge, or existing directory change. The fixed beta.2 binary
 does not have this development command.
+For the development zipapp, `python -I -S batchreceipt.pyz --demo-recovery`
+also isolates the top-level Python interpreter from local import paths
+and site initialization. Both source demo commands now start their fixed
+synthetic child processes with `-I -S` as well. This avoids incidental
+imports from the current directory or PYTHONPATH in the tested Python
+runtime; it is not an execution sandbox. Normal caller-supplied producer
+commands are unchanged. For the unchanged beta.2 demo, use a clean new
+folder and trusted Python environment.
+
 
 ### Try the installed command without a repository checkout
 

@@ -847,7 +847,7 @@ for ident in ("a", "b"):
     with tempfile.TemporaryDirectory(prefix="batchreceipt-demo-") as directory:
         for mode in ("complete", "missing", "wrong_identity"):
             cases[mode] = run_contract(inputs, Path(directory) / mode,
-                                       [sys.executable, "-c", producer, "{out}", mode],
+                                       [sys.executable, "-I", "-S", "-c", producer, "{out}", mode],
                                        timeout_seconds=30)
     expected = {"complete": "ok", "missing": "missing", "wrong_identity": "wrong_identity"}
     matched = all(
@@ -902,7 +902,7 @@ else:
         original = root / "original"
         first_code, first = invoke("--contract", contract, "--require-contract-sha256", pin,
                                    "--stage", original, "--exact-stage", "--timeout-seconds", "30",
-                                   "--", sys.executable, "-c", producer, "{out}", "first")
+                                   "--", sys.executable, "-I", "-S", "-c", producer, "{out}", "first")
         receipt.write_bytes(json.dumps(first, ensure_ascii=True).encode("utf-8"))
         original_before = snapshot(original)
         stages_before_selection = sorted(p.name for p in root.iterdir())
@@ -917,7 +917,7 @@ else:
             rerun_code, rerun = invoke("--contract", selected, "--require-contract-sha256",
                                        selection["selected_contract_sha256"], "--stage", stage,
                                        "--exact-stage", "--timeout-seconds", "30",
-                                       "--", sys.executable, "-c", producer, "{out}", mode)
+                                       "--", sys.executable, "-I", "-S", "-c", producer, "{out}", mode)
             before = snapshot(root)
             verify_code, verified = invoke("--verify-recovery", "--contract", contract,
                                            "--receipt", receipt, "--require-contract-sha256", pin,

@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -52,6 +53,32 @@ class DemoTests(unittest.TestCase):
                                     cwd=root, capture_output=True, text=True, timeout=30)
             self.assertEqual(denied.returncode, 2)
             self.assertEqual(list(root.iterdir()), [marker])
+
+    def test_fixed_demo_children_ignore_cwd_and_pythonpath(self):
+        from scripts.build_zipapp import build
+        source = Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = root / "demo.pyz"
+            app.write_bytes(build(source))
+            work, hooks = root / "work", root / "hooks"
+            work.mkdir()
+            hooks.mkdir()
+            shadow, marker = work / "pathlib.py", root / "marker.txt"
+            shadow.write_text("raise RuntimeError('synthetic cwd shadow')\n", encoding="utf-8")
+            (hooks / "sitecustomize.py").write_text(
+                "import os\nwith open(os.environ['DEMO_TEST_MARKER'], 'a') as f:"
+                " f.write('synthetic startup marker')\n", encoding="utf-8")
+            environment = dict(os.environ, PYTHONPATH=str(hooks), DEMO_TEST_MARKER=str(marker))
+            for mode in ("--demo", "--demo-recovery"):
+                with self.subTest(mode=mode):
+                    result = subprocess.run([sys.executable, "-I", "-S", str(app), mode],
+                                            cwd=work, env=environment, capture_output=True,
+                                            text=True, timeout=30)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertTrue(json.loads(result.stdout)["demo_ok"])
+                    self.assertFalse(marker.exists())
+                    self.assertEqual(list(work.iterdir()), [shadow])
 
     def test_demo_cannot_combine_with_other_flags(self):
         entry = Path(__file__).resolve().with_name("batchreceipt.py")
