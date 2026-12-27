@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,7 +9,7 @@ import tempfile
 import unittest
 from types import SimpleNamespace
 
-from required_pytest_receipt import Observer, PASS
+from required_pytest_receipt import Observer, PASS, parameter_digest
 
 SCRIPT = Path(__file__).with_name("required_pytest_receipt.py").resolve()
 FIXTURE = """import pytest
@@ -65,6 +66,27 @@ class ReceiptObserverTest(unittest.TestCase):
         self.assertEqual(observer.receipt(0, ["a"])["required"]["a"]["state"],
                          "expected_failure_or_xpass")
         self.assertFalse(observer.receipt(0, ["a"])["matched"])
+
+
+class ParamDigestTest(unittest.TestCase):
+    def test_canonical_bounded_declarations(self):
+        self.assertEqual(parameter_digest({"a":1,"b":True}),parameter_digest({"b":True,"a":1}))
+        self.assertNotEqual(parameter_digest({"x":True}),parameter_digest({"x":1}))
+        self.assertNotEqual(parameter_digest({"x":[1]}),parameter_digest({"x":(1,)}))
+        for value in (object(),3.14,2**53,{"x":1},["x"*4097]):
+            with self.assertRaises(ValueError):parameter_digest({"x":value})
+
+
+    def test_collection_and_runtime_observations_remain_distinct(self):
+        item=SimpleNamespace(nodeid="case",callspec=SimpleNamespace(params={"x":"approved"}))
+        wanted=parameter_digest(item.callspec.params)
+        observer=Observer({"case":wanted},"a"*64)
+        observer.runxfail=False;observer.starts["case"]=1;observer.phases["case"]=list(PASS)
+        observer.record_params(item,"collection")
+        observer.record_params(item,"setup");item.callspec.params["x"]="changed"
+        observer.record_params(item,"call")
+        self.assertFalse(observer.receipt(0,["case"])["matched"])
+        self.assertEqual(observer.receipt(0,["case"])["required"]["case"]["parameter_status"],"different")
 
 
 @unittest.skipUnless(importlib.util.find_spec("pytest"), "optional pytest unavailable")
@@ -145,3 +167,51 @@ class ActualPytestReceiptTest(unittest.TestCase):
             self.assertEqual(result.returncode,2)
             self.assertFalse(marker.exists())
             self.assertEqual(json.loads(out.read_text())["python_optimize"],1)
+
+
+    def test_native_same_node_id_changed_parameter_case(self):
+        # One literal source and explicit node ID. Environment changes only
+        # the parametrized declaration, not code or observer identity.
+        source="""import os
+import pytest
+def accepts(value): return True
+@pytest.mark.parametrize("payload, expected", [("17",True)] if os.getenv("FIXTURE_CASE")=="weak" else [("-1",False)], ids=["boundary"])
+def test_contract(payload, expected):
+    assert accepts(payload) is expected
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);fixture=root/"test_fixture.py";fixture.write_text(source,encoding="utf8")
+            ident="test_fixture.py::test_contract[boundary]"
+            negative=parameter_digest({"payload":"-1","expected":False})
+            positive=parameter_digest({"payload":"17","expected":True})
+            contract=root/"params.json"
+            # Independent authorization: the negative boundary, not the
+            # digest observed from a successful weak test run.
+            env=dict(os.environ,PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+            env.pop("PYTEST_ADDOPTS",None);env.pop("PYTHONOPTIMIZE",None)
+            before=fixture.read_bytes()
+            for i,(variant,digest,status,param_status,native) in enumerate([
+                ("intended",negative,1,"match",1),("weak",negative,1,"different",0),
+                ("weak",positive,0,"match",0)]):
+                contract.write_text(json.dumps({ident:digest}),encoding="utf8")
+                pin=hashlib.sha256(contract.read_bytes()).hexdigest()
+                out=root/f"param-{i}.json"
+                cmd=[sys.executable,"-B",str(SCRIPT),"--require",ident,"--out",str(out),
+                     "--param-contract",str(contract),"--require-param-contract-sha256",pin,ident]
+                proc=subprocess.run(cmd,cwd=root,env=dict(env,FIXTURE_CASE=variant),capture_output=True,text=True,timeout=30)
+                self.assertEqual(proc.returncode,status,proc.stdout+proc.stderr)
+                report=json.loads(out.read_text(encoding="utf8"));self.assertEqual(report["pytest_exit"],native)
+                self.assertEqual(report["parameter_contract_sha256"],pin)
+                self.assertEqual(report["required"][ident]["parameter_status"],param_status)
+                self.assertEqual(report["required"][ident]["parameter_observation_counts"],{"collection":1,"setup":1,"call":1})
+                self.assertEqual(report["matched"],status==0)
+                self.assertNotIn('"payload"',out.read_text(encoding="utf8"))
+            out=root/"legacy.json"
+            proc=subprocess.run([sys.executable,"-B",str(SCRIPT),"--require",ident,"--out",str(out),ident],
+                                cwd=root,env=dict(env,FIXTURE_CASE="weak"),capture_output=True,text=True,timeout=30)
+            self.assertEqual(proc.returncode,0,proc.stdout+proc.stderr)
+            self.assertTrue(json.loads(out.read_text())["matched"])
+            self.assertEqual(fixture.read_bytes(),before)
+            out=root/"wrong-pin.json";cmd[cmd.index("--out")+1]=str(out);cmd[cmd.index("--require-param-contract-sha256")+1]="0"*64
+            proc=subprocess.run(cmd,cwd=root,env=dict(env,FIXTURE_CASE="weak"),capture_output=True,text=True,timeout=30)
+            self.assertEqual(proc.returncode,2);self.assertFalse(out.exists())

@@ -132,3 +132,48 @@ normal runs. The guard itself is not an assert and also detects
 runs, even when a directly rewritten assertion would still fail. It is
 a scoped safeguard for trusted suites, not a proof that assertions,
 imports, plugins, or malicious test code cannot be altered.
+
+### A stable pytest node ID does not prove the test case stayed the same
+
+A native pytest 8.4.2 fixture has identical source bytes and literal node
+ID `test_fixture.py::test_contract[boundary]`. The intentionally defective
+function accepts every value. With the declared negative case (payload
+`-1`, expected false), the test fails. A configuration change selects a
+positive case (payload `17`, expected true) under exactly the same ID;
+pytest and the previous identity/phase-only receipt both pass.
+
+The optional parameter-contract receipt requires the exact declared
+`callspec.params` digest at collection, setup and call observation.
+Create the approved mapping from the intended test cases, independently
+of a candidate test run (from the trusted source checkout):
+
+```python
+import json
+from pathlib import Path
+from examples.required_pytest_receipt import parameter_digest
+Path("approved-params.json").write_text(json.dumps({
+    "test_fixture.py::test_contract[boundary]":
+        parameter_digest({"payload":"-1","expected":False})
+}), encoding="utf8")
+```
+
+```sh
+python /path/to/batchreceipt/examples/required_pytest_receipt.py --require "test_fixture.py::test_contract[boundary]" --param-contract approved-params.json --require-param-contract-sha256 "$APPROVED_SHA256" --out receipt.json test_fixture.py
+```
+
+The optional pin is the independently retained SHA-256 of the complete
+contract bytes. The ordinary test result and parameter status are separate;
+an otherwise-green substituted positive case is rejected under the
+negative contract, while a separately approved positive control matches.
+Only bounded literal null, boolean, safe integer, string, list and tuple
+declarations are admitted. Type tags distinguish true from 1 and list
+from tuple; parameter name order is canonicalized. A missing, repeated,
+unsupported or changed observation cannot match. No raw parameter values
+are output or object repr called. All required IDs must appear in the
+contract exactly once; no extra IDs are admitted.
+
+This is a declaration receipt for trusted pytest configurations, not
+resolved indirect fixture values, complete runtime input provenance,
+an anti-tampering sandbox or a guarantee that a plugin cannot mutate a
+parameter between observer hooks. The suite is still run normally; a
+parameter mismatch is a gate verdict, not an execution sandbox.
