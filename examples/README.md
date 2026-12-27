@@ -311,6 +311,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **Merged group layout:** [XLSX merge receipt](XLSX-MERGE-RECEIPT.md) checks independently approved merge declarations when pandas parses all cell values identically.
 - **Input constraints:** [XLSX validation receipt](XLSX-VALIDATION-RECEIPT.md) detects vanished or changed ordinary input-rule declarations even when pandas round-trip preserves the data frame.
 - **Printed report scope:** [XLSX print declaration receipt](XLSX-PRINT-SCOPE-RECEIPT.md) checks explicit print area and repeated title declarations independently of identical worksheet values.
+- **Stored worksheet filters:** [XLSX AutoFilter receipt](XLSX-FILTER-RECEIPT.md) checks the declared range and ordinary value lists independently of data values.
 - [XLSX navigation receipt](XLSX-NAVIGATION-RECEIPT.md): named tables can stay equal while sheet order, active tab or visibility changes.
 - **One receipt for workbook declarations:** [Combined XLSX declaration review](XLSX-DECLARATION-RECEIPT.md) runs selected merge, validation, print and navigation checks against fixed byte snapshots, retaining mismatches and unavailable checks separately.
 
