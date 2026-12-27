@@ -1,7 +1,7 @@
 # One explicit XLSX declaration receipt, not separate commands
 
 When a workbook is a delivered report or editable template, its merged
-ranges, input validation rules, print, AutoFilter and navigation declarations
+ranges, input validation rules, print, AutoFilter, selected name bindings and navigation declarations
 may be part of the acceptance requirements. Check the required declarations together
 instead of inferring them from unchanged cell values.
 
@@ -90,6 +90,41 @@ lists print scope as unchecked. Both input hashes are retained and the
 source files are unchanged. The receipt does not evaluate filter visibility
 or normalize print formulas.
 
+## Named reference, filter and print scope in one receipt
+
+```sh
+python -S -B -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx --sheet Report --name ApprovedTotal --check named-reference --check autofilter --check print-scope
+```
+
+The name check requires one explicit ordinary ASCII `--name` and the selected
+sheet. The option is refused without `named-reference`, and cannot be repeated.
+It is never inferred from formulas. The [selected name binding scope](XLSX-NAMED-REFERENCE-RECEIPT.md)
+reviews direct absolute local references, resolving local and global names on
+the selected worksheet. The receipt records the selected sheet/name and retains
+the independent same-effective-target and same-effective-scope fields. As with
+other selected checks, all read the fixed byte snapshots identified by the
+receipt hashes and leave the sources unchanged. This remains a declaration
+comparison, not a calculation engine or a print or filter visibility audit.
+Keep receipts containing internal sheet names and addresses private.
+
+Five actual XlsxWriter 3.3.5 workbooks have identical visible cell payloads,
+stored formula and cache, and print declarations. The global name points to
+the approved Data cell; a local name can override it independently of the
+ordinary AutoFilter criterion. The native CLI test uses openpyxl to check
+the read-back cells and preserves both original byte hashes.
+
+| Candidate | Named reference | AutoFilter | Print scope | Exit |
+| --- | --- | --- | --- | ---: |
+| Approved | match | match | match | 0 |
+| Local named override only | different | match | match | 1 |
+| Filter criterion only | match | different | match | 1 |
+| Both changed | different | different | match | 1 |
+| Dynamic named reference + changed criterion | unavailable | different | match | 2 |
+
+A missing or unsupported selected name does not erase the detected filter
+difference. Old invocations without a name do not activate this new check;
+it is now listed among the unchecked categories.
+
 The test also checks exact input hashes after review and rejects duplicate
 or empty check selections and oversized files. Native checks are required
 in the optional-dependency CI job.
@@ -98,7 +133,7 @@ The component scopes remain narrow: [merged ranges](XLSX-MERGE-RECEIPT.md),
 [validation declarations](XLSX-VALIDATION-RECEIPT.md),
 [print declarations](XLSX-PRINT-SCOPE-RECEIPT.md),
 [workbook navigation](XLSX-NAVIGATION-RECEIPT.md), and
-[worksheet filters](XLSX-FILTER-RECEIPT.md). The combined receipt
+[worksheet filters](XLSX-FILTER-RECEIPT.md), and [selected name binding](XLSX-NAMED-REFERENCE-RECEIPT.md). The combined receipt
 does not compare cell values, calculate formulas, render printable pages,
 evaluate validation rules, or certify a workbook. Add independently
 approved data checks separately when data equality is part of the contract.

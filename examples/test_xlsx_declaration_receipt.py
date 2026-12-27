@@ -193,5 +193,75 @@ class DeclarationReceiptTests(unittest.TestCase):
             self.assertEqual(original, {p:p.read_bytes() for p in original})
 
 
+class NamedReferenceCompositionTests(unittest.TestCase):
+    def test_named_reference_scope_is_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"not_read.xlsx"
+            for checks,name in ((["named-reference"],None),(["print-scope"],"ApprovedTotal"),
+                                (["named-reference"],"=invalid"),(["named-reference"],"_xlnm.Print_Area")):
+                with self.subTest(checks=checks,name=name), self.assertRaises(ValueError):
+                    compare(path,path,"Report",checks,name=name)
+            proc=subprocess.run([sys.executable,"-B","-m","examples.xlsx_declaration_receipt",str(path),str(path),
+                                 "--sheet","Report","--check","named-reference","--name","First","--name","Second"],
+                                capture_output=True)
+            self.assertEqual(proc.returncode,2)
+            self.assertIn(b"select exactly one",proc.stderr)
+
+    @unittest.skipUnless(importlib.util.find_spec("xlsxwriter") and importlib.util.find_spec("openpyxl"),
+                         "optional native XLSX dependencies")
+    def test_native_named_binding_and_autofilter_independent_same_snapshot(self):
+        import openpyxl
+        import xlsxwriter
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            paths={}
+            for case,choice,local in (("approved","Ready",None),("name_only","Ready","Data!$B$3"),
+                                      ("filter_only","Hold",None),("both","Hold","Data!$B$3"),
+                                      ("unsupported","Hold","OFFSET(Data!$B$2,1,0)")):
+                path=root/(case+".xlsx")
+                paths[case]=path
+                with xlsxwriter.Workbook(path) as w:
+                    report=w.add_worksheet("Report"); data=w.add_worksheet("Data")
+                    for i,row in enumerate((("ID","State"),("A","Ready"),("B","Hold"))):
+                        report.write_row(i,0,row)
+                    report.autofilter("A1:B3"); report.filter_column_list("B",[choice])
+                    report.print_area("A1:B3"); report.write_formula("D2","=ApprovedTotal",None,10)
+                    data.write("B2",10); data.write("B3",20)
+                    w.define_name("ApprovedTotal","=Data!$B$2")
+                    if local is not None:
+                        w.define_name("Report!ApprovedTotal","="+local)
+            approved=paths["approved"]
+            original={p:p.read_bytes() for p in paths.values()}
+            for path in paths.values():
+                b=openpyxl.load_workbook(path,data_only=True)
+                self.assertEqual(b["Report"]["D2"].value,10)
+                self.assertEqual(b["Data"]["B3"].value,20)
+                b.close()
+            checks=["named-reference","autofilter","print-scope"]
+            for case,expected_code,states in (
+                ("approved",0,("match","match","match")),
+                ("name_only",1,("different","match","match")),
+                ("filter_only",1,("match","different","match")),
+                ("both",1,("different","different","match")),
+                ("unsupported",2,("unavailable","different","match")),
+            ):
+                path=paths[case]
+                argv=[sys.executable,"-S","-B","-m","examples.xlsx_declaration_receipt",
+                      str(approved),str(path),"--sheet","Report","--name","ApprovedTotal"]
+                for check in checks:
+                    argv.extend(["--check",check])
+                proc=subprocess.run(argv,capture_output=True)
+                self.assertEqual(proc.returncode,expected_code,proc.stderr)
+                result=json.loads(proc.stdout)
+                self.assertEqual(tuple(result["checks"][c]["status"] for c in checks),states,result)
+                self.assertEqual(result["approved_sha256"],hashlib.sha256(original[approved]).hexdigest())
+                self.assertEqual(result["delivered_sha256"],hashlib.sha256(original[path]).hexdigest())
+                self.assertIs(result["matches"],None if expected_code==2 else expected_code==0)
+                if expected_code!=2:
+                    binding=result["checks"]["named-reference"]["detail"]
+                    self.assertEqual((binding["selected_sheet"],binding["selected_name"]),("Report","ApprovedTotal"))
+            self.assertEqual(original,{p:p.read_bytes() for p in original})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -59,6 +59,9 @@ values, hidden name attributes, comments, layout or other contents. In
 particular, name scope precedence is scoped to a simple unqualified selected
 binding, not every formula lookup case in Excel. No input is rewritten.
 
+To combine the same declaration check with filter, print and other selected
+checks on fixed byte snapshots, see the [combined workbook receipt](XLSX-DECLARATION-RECEIPT.md#named-reference-filter-and-print-scope-in-one-receipt).
+
 ## Reproduce with four fictional workbooks
 
 ```sh

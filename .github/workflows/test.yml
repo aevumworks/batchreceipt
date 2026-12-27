@@ -74,6 +74,7 @@ jobs:
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_independent_declaration_delivery
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_navigation_and_selected_sheet_are_independent
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_autofilter_and_print_scope_same_snapshots
+          --require test_xlsx_declaration_receipt.NamedReferenceCompositionTests.test_native_named_binding_and_autofilter_independent_same_snapshot
           --require test_xlsx_link_receipt.LinkReceiptTests.test_actual_xlsx_visible_cells_survive_link_loss
           --require test_xlsx_named_reference_receipt.SelectedNameTests.test_actual_named_scope_and_identical_sheet_body
           --require test_sqlite_collation_join_replay.SQLiteCollationJoinReplay.test_native_same_count_lookup_can_attach_wrong_payload

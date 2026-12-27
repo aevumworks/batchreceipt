@@ -79,7 +79,7 @@ def read(path,sheet,name):
 
 def compare(approved,delivered,sheet,name):
     a,b=read(approved,sheet,name),read(delivered,sheet,name)
-    return {"matches":a==b,"same_effective_target":a["effective_target"]==b["effective_target"],
+    return {"selected_sheet":sheet,"selected_name":name,"matches":a==b,"same_effective_target":a["effective_target"]==b["effective_target"],
             "same_effective_scope":a["effective_scope"]==b["effective_scope"],"reference":a,"delivery":b}
 
 

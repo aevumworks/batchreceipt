@@ -9,7 +9,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
@@ -17,6 +17,7 @@ CHECKS = {
     "print-scope": xlsx_print_scope_receipt.compare,
     "navigation": xlsx_navigation_receipt.compare,
     "autofilter": xlsx_filter_receipt.compare,
+    "named-reference": xlsx_named_reference_receipt.compare,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -40,28 +41,35 @@ def snapshot(path, destination):
     return hashlib.sha256(data).hexdigest()
 
 
-def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False):
+def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False, name=None):
     if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation"} and not sheet):
         raise ValueError("select each requested declaration check exactly once")
     if normalize_filter_defaults and "autofilter" not in checks:
         raise ValueError("filter defaults require the autofilter check")
+    if "named-reference" in checks:
+        if not isinstance(name,str) or not xlsx_named_reference_receipt.NAME.fullmatch(name) or name.lower().startswith("_xlnm."):
+            raise ValueError("named-reference requires one ordinary ASCII name")
+    elif name is not None:
+        raise ValueError("name requires the selected named-reference check")
     with tempfile.TemporaryDirectory(prefix="xlsx-declarations-") as tmp:
         root = Path(tmp)
         a, b = root / "approved.xlsx", root / "delivered.xlsx"
         digests = [snapshot(approved, a), snapshot(delivered, b)]
         results = {}
-        for name in checks:
+        for check in checks:
             try:
-                if name == "navigation":
-                    detail = CHECKS[name](a, b)
-                elif name == "autofilter":
-                    detail = CHECKS[name](a, b, sheet, normalize_defaults=normalize_filter_defaults)
+                if check == "navigation":
+                    detail = CHECKS[check](a, b)
+                elif check == "autofilter":
+                    detail = CHECKS[check](a, b, sheet, normalize_defaults=normalize_filter_defaults)
+                elif check == "named-reference":
+                    detail = CHECKS[check](a, b, sheet, name)
                 else:
-                    detail = CHECKS[name](a, b, sheet)
+                    detail = CHECKS[check](a, b, sheet)
             except UNAVAILABLE:
-                results[name] = {"status": "unavailable"}
+                results[check] = {"status": "unavailable"}
             else:
-                results[name] = {"status": "match" if detail["matches"] else "different",
+                results[check] = {"status": "match" if detail["matches"] else "different",
                                  "detail": detail}
     statuses = {v["status"] for v in results.values()}
     exit_code = 2 if "unavailable" in statuses else int("different" in statuses)
@@ -80,10 +88,13 @@ def main(argv=None):
     p.add_argument("--check", action="append", required=True, choices=CHECKS)
     p.add_argument("--normalize-filter-defaults", action="store_true",
                    help="apply scoped schema defaults only to the explicitly selected autofilter check")
+    p.add_argument("--name", action="append", help="one explicit ordinary ASCII defined name for named-reference")
     args = p.parse_args(argv)
+    if args.name is not None and len(args.name)!=1:
+        p.exit(2,"select exactly one named reference\n")
     try:
         result, code = compare(args.approved, args.delivered, args.sheet, args.check,
-                               normalize_filter_defaults=args.normalize_filter_defaults)
+                               normalize_filter_defaults=args.normalize_filter_defaults, name=None if args.name is None else args.name[0])
     except UNAVAILABLE:
         p.exit(2, "workbook review unavailable or invalid check selection\n")
     print(json.dumps(result, sort_keys=True))

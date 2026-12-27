@@ -314,7 +314,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **Stored worksheet filters:** [XLSX AutoFilter receipt](XLSX-FILTER-RECEIPT.md) checks the declared range and ordinary value lists independently of data values.
 - [XLSX navigation receipt](XLSX-NAVIGATION-RECEIPT.md): named tables can stay equal while sheet order, active tab or visibility changes.
 - **Check selected named reference scope:** [XLSX name binding receipt](XLSX-NAMED-REFERENCE-RECEIPT.md) distinguishes global references and worksheet-local overrides even when formula text, saved cache and all worksheet XML bytes match. The local/import-export result is not a formula calculation.
-- **One receipt for workbook declarations:** [Combined XLSX declaration review](XLSX-DECLARATION-RECEIPT.md) runs selected merge, validation, print and navigation checks against fixed byte snapshots, retaining mismatches and unavailable checks separately.
+- **One receipt for workbook declarations:** [Combined XLSX declaration review](XLSX-DECLARATION-RECEIPT.md) runs selected merge, validation, print, filter, named-reference and navigation checks against fixed byte snapshots, retaining mismatches and unavailable checks separately.
 
 - **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.
 
