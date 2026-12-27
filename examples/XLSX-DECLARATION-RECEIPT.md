@@ -175,3 +175,23 @@ hash returns 2 without reporting a declaration match. The selected table
 and name must be supplied explicitly and exactly once for their respective
 checks; unselected names or tables are rejected. No raw table column labels
 or filter values appear in reports. Source bytes remain unchanged.
+
+## Legacy notes and print scope on the same approved snapshots
+
+```sh
+python -B -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx \
+  --sheet Report --check legacy-note --note-range A1:B2 \
+  --check print-scope --require-approved-sha256 APPROVED_HASH
+```
+
+The optional [legacy note receipt](XLSX-NOTE-RECEIPT.md) needs
+openpyxl and an explicit range plus independent approved hash.
+The output reports plain text/author/position differences without
+disclosing the content, and treats unsupported modern threaded
+comments as unavailable. The independently selected print check
+still reports its own result from the same file snapshots.
+
+Actual workbook controls: both match (0), only notes lost (1),
+only print range changed (1), both changed (1), unsupported
+threaded notes with changed print range (2, retaining the detected
+print difference). No formula evaluation, rendering or note editing.

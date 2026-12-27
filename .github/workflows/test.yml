@@ -81,6 +81,7 @@ jobs:
           --require test_xlsx_declaration_receipt.NamedReferenceCompositionTests.test_native_named_binding_and_autofilter_independent_same_snapshot
           --require test_xlsx_link_receipt.LinkReceiptTests.test_actual_xlsx_visible_cells_survive_link_loss
           --require test_xlsx_note_receipt.NoteReceiptTests.test_native_same_values_different_notes
+          --require test_xlsx_note_receipt.NoteReceiptTests.test_native_note_and_print_are_independent
           --require test_xlsx_named_reference_receipt.SelectedNameTests.test_actual_named_scope_and_identical_sheet_body
           --require test_xlsx_table_binding_receipt.TableBindingTests.test_native_equal_cell_values_different_table_binding
           --require test_xlsx_declaration_receipt.TableBindingCompositionTests.test_native_table_binding_independent_same_snapshot

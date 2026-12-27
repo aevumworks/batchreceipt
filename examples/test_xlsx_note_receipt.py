@@ -72,3 +72,39 @@ class NoteReceiptTests(unittest.TestCase):
                 z.writestr("xl/threadedComments/threadedComment1.xml","<fixture/>")
             self.assertEqual(run()[0],2)
             self.assertEqual(hashlib.sha256(approved.read_bytes()).hexdigest(),pin)
+
+    def test_native_note_and_print_are_independent(self):
+        from openpyxl.comments import Comment
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); a=root/"approved.xlsx"; b=root/"candidate.xlsx"
+            w=openpyxl.Workbook();s=w.active;s.title="Report"
+            s.append(["ID","Value"]);s.append(["R01","ready"])
+            s["B2"].comment=Comment("reviewed","Reviewer")
+            s.print_area="A1:B2"
+            w.save(a);w.close()
+            pin=hashlib.sha256(a.read_bytes()).hexdigest()
+            command=[sys.executable,"-B","-m","examples.xlsx_declaration_receipt",str(a),str(b),
+                     "--sheet","Report","--check","legacy-note","--check","print-scope",
+                     "--note-range","A1:B2","--require-approved-sha256",pin]
+            for label,expected,states in [
+                    ("same",0,("match","match")),
+                    ("note",1,("different","match")),
+                    ("print",1,("match","different")),
+                    ("both",1,("different","different")),
+                    ("unsupported",2,("unavailable","different"))]:
+                w=openpyxl.load_workbook(a);s=w["Report"]
+                if label in ("note","both"):s["B2"].comment=None
+                if label in ("print","both","unsupported"):s.print_area="A1:A2"
+                w.save(b);w.close()
+                if label=="unsupported":
+                    with ZipFile(b,"a") as z:z.writestr("xl/threadedComments/threadedComment1.xml","<fixture/>")
+                q=subprocess.run(command,capture_output=True,timeout=20)
+                self.assertEqual(q.returncode,expected,q.stderr)
+                r=json.loads(q.stdout)
+                self.assertEqual((r["checks"]["legacy-note"]["status"],r["checks"]["print-scope"]["status"]),states)
+                self.assertEqual(r["approved_sha256"],pin)
+                self.assertEqual(r["delivered_sha256"],hashlib.sha256(b.read_bytes()).hexdigest())
+            for args in (command[:-2],command[:-4]+command[-2:]):
+                q=subprocess.run(args,capture_output=True,timeout=20)
+                self.assertEqual(q.returncode,2)
+            self.assertEqual(hashlib.sha256(a.read_bytes()).hexdigest(),pin)
