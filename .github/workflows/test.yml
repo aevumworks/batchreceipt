@@ -55,6 +55,7 @@ jobs:
           --require test_pdf_text_contract.PDFTextContractTests.test_actual_poppler_page_phrase_contract
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_actual_writers_identical_formula_different_cache
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_declared_literal_inputs_reject_stale_formula_cache
+          --require test_xlsx_literal_text_formula_receipt.LiteralTextReceiptTests.test_actual_excel_writers_preserve_spelling_but_change_cell_kind
           --require test_parquet_timestamp_receipt.ParquetReceiptTest.test_real_delivery_and_reordering
           --require test_parquet_timestamp_replay.ParquetTimestampTest.test_real_serialization_resolution
           --require test_parquet_decimal_receipt.ParquetDecimalReceiptTest.test_native_float_bridge_schema_and_exact_reordered

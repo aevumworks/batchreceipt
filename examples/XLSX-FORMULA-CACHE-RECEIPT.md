@@ -100,3 +100,41 @@ establish the approved workbook results. Conversely, checking cells
 alone cannot establish delivery of a companion file. These are
 synthetic tests with real tools, not customer data, legal audit,
 Excel recalculation, or a universal semantic correctness guarantee.
+
+## A literal text cell is not an ordinary formula or error cell
+
+Add an independent `literal-text` contract to the same expected-cell
+array, alongside ordinary formulas and integer literal inputs:
+
+```json
+{"kind":"literal-text","sheet":"Data","cell":"A1","value":"=1+1"}
+```
+
+This requires a stored literal string with exact spelling, not a formula
+or typed error that happens to expose the same characters. Nonempty
+strings up to 32,767 characters are supported. The report identifies
+sheet, cell and status, not source text.
+
+Actual openpyxl 3.1.5, XlsxWriter 3.3.5 and pandas 2.2.3 test a four-cell
+fictional roster: harmless string `=1+1`, literal `#N/A`, `001` and `中文`.
+All writer variants return identical characters when loaded with
+openpyxl formula-mode reading, but their stored cell kinds differ:
+
+| Writer path | Matched literal text cells |
+| --- | ---: |
+| openpyxl ordinary assignment | 2/4 |
+| XlsxWriter generic write | 3/4 |
+| pandas ordinary XlsxWriter export | 3/4 |
+| openpyxl explicit string cell kind | 4/4 |
+| XlsxWriter write_string | 4/4 |
+| pandas XlsxWriter export with strings_to_formulas disabled | 4/4 |
+
+Changed and missing literal strings also differ. No formula was
+evaluated and no workbook was opened in Excel; this checks only the
+specified cells in a trusted local workbook. These observations do
+not imply the entire workbook is safe or that every formula-like
+string behaves the same across spreadsheet applications.
+
+```sh
+python -m unittest examples.test_xlsx_literal_text_formula_receipt -v
+```

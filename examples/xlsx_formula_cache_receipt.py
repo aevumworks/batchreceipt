@@ -1,4 +1,4 @@
-"""Check declared ordinary formulas and their stored integer cache values."""
+"""Check declared ordinary formulas, integer caches and independent literal cells."""
 import argparse
 import json
 import math
@@ -28,12 +28,13 @@ def review(path, expected):
             raise ValueError("expected cell contract")
         sheet, cell, formula, value = (row.get(k) for k in ("sheet","cell","formula","value"))
         kind = row.get("kind", "formula")
-        if kind not in ("formula","literal") or (kind == "literal" and "formula" in row):
+        if kind not in ("formula","literal","literal-text") or (kind != "formula" and "formula" in row):
             raise ValueError("invalid cell contract kind")
         if (not isinstance(sheet, str) or not sheet or not isinstance(cell, str) or
                 not re.fullmatch(r"[A-Z]{1,3}[1-9][0-9]{0,5}",cell) or
                 (kind == "formula" and (not isinstance(formula, str) or not formula.startswith("="))) or
-                type(value) is not int or abs(value) > 2**53-1):
+                (kind != "literal-text" and (type(value) is not int or abs(value) > 2**53-1)) or
+                (kind == "literal-text" and (not isinstance(value,str) or not 1<=len(value)<=32767))):
             raise ValueError("invalid cell, ordinary formula, or safe integer contract")
         col, r = coordinate_from_string(cell)
         if r > 10000 or column_index_from_string(col) > 16384 or (sheet,cell) in seen:
@@ -46,6 +47,16 @@ def review(path, expected):
             rows = []
             for row in expected:
                 sheet, cell = row["sheet"],row["cell"]
+                if row.get("kind","formula") == "literal-text":
+                    if sheet not in formulas.sheetnames:
+                        status = "missing_sheet"
+                    else:
+                        f = formulas[sheet][cell]
+                        status = ("missing" if f.value is None else
+                                  "not_literal_text" if f.data_type not in ("s","inlineStr") or not isinstance(f.value,str)
+                                  else "matched" if f.value==row["value"] else "different")
+                    rows.append({"sheet":sheet,"cell":cell,"literal_text":status})
+                    continue
                 if row.get("kind","formula") == "literal":
                     if sheet not in formulas.sheetnames:
                         status = "missing_sheet"
@@ -65,7 +76,7 @@ def review(path, expected):
             cached.close()
     finally:
         formulas.close()
-    return {"cells":rows,"matched":all(r["literal"] == "matched" if "literal" in r else r["formula"]==r["cache"]=="matched" for r in rows)}
+    return {"cells":rows,"matched":all(r["literal_text"]=="matched" if "literal_text" in r else r["literal"] == "matched" if "literal" in r else r["formula"]==r["cache"]=="matched" for r in rows)}
 
 
 def main():
