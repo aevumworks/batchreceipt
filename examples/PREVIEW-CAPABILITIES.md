@@ -32,7 +32,9 @@ no installation or external services. Actual process exit codes:
 
 The development compiler now also accepts optional identity, row-count and
 JSON-array header columns, checked in `test_extended_contract_csv.py`;
-these are source-only capabilities, not a new beta.2 release.
+these are source-only capabilities, not a new beta.2 release. The newer
+source also supports `--select-retry-contract` for pinned exact-stage
+receipts; it only writes a selected contract and never reruns a producer.
 
 Exit 2 is not a failed delivery receipt; it signals invocation or
 preflight failure. The released binary rejected unsupported digest

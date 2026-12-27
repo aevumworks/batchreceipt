@@ -248,6 +248,97 @@ def contract_main(argv=None):
     return 0
 
 
+
+def retry_selection(inputs, receipt, contract_sha256):
+    """Select whole input contracts from a complete, trusted diagnostic receipt."""
+    if (not isinstance(receipt, dict) or type(receipt.get("version")) is not int
+            or receipt["version"] != 1 or receipt.get("contract_sha256") != contract_sha256
+            or receipt.get("ok") is not False
+            or type(receipt.get("producer_exit")) is not int or receipt["producer_exit"] != 0
+            or "launch_error" not in receipt or receipt["launch_error"] is not None
+            or receipt.get("producer_timed_out", False) is not False
+            or "preflight_error" in receipt or "file_identities" in receipt):
+        raise ContractError("expected a pinned failed artifact receipt from a completed producer")
+    inventory = receipt.get("stage_inventory")
+    expected_count = sum(len(item["artifacts"]) for item in inputs)
+    if (not isinstance(inventory, dict) or inventory.get("complete") is not True
+            or type(inventory.get("expected_count")) is not int
+            or inventory["expected_count"] != expected_count
+            or inventory.get("unexpected_files") != [] or inventory.get("unsupported_entries") != []
+            or not isinstance(inventory.get("missing_files"), list)):
+        raise ContractError("complete, unambiguous exact-stage inventory required")
+    rows = receipt.get("inputs")
+    if not isinstance(rows, list) or len(rows) != len(inputs):
+        raise ContractError("receipt does not cover the original input roster")
+    selectable = {"ok", "not_in_inventory", "empty", "invalid_json", "wrong_identity",
+                  "invalid_csv", "wrong_header", "wrong_row_count", "invalid_jsonl", "wrong_digest"}
+    selected, missing = [], []
+    for item, row in zip(inputs, rows):
+        if (not isinstance(row, dict) or row.get("id") != item["id"]
+                or not isinstance(row.get("artifacts"), list)
+                or len(row["artifacts"]) != len(item["artifacts"])):
+            raise ContractError("receipt input or artifact roster differs")
+        statuses = []
+        for artifact, observed in zip(item["artifacts"], row["artifacts"]):
+            if not isinstance(observed, dict) or observed.get("path") != artifact["path"]:
+                raise ContractError("receipt artifact path differs")
+            status = observed.get("status")
+            if not isinstance(status, str) or status not in selectable:
+                raise ContractError("receipt contains unavailable or unsupported artifact evidence")
+            if status == "not_in_inventory":
+                missing.append(artifact["path"])
+            statuses.append(status)
+        matched = all(status == "ok" for status in statuses)
+        if row.get("ok") is not matched:
+            raise ContractError("receipt row verdict differs from artifact statuses")
+        if not matched:
+            selected.append(item)
+    ids = [item["id"] for item in selected]
+    if (not ids or receipt.get("retry_candidates") != ids
+            or inventory["missing_files"] != sorted(missing)
+            or type(inventory.get("observed_regular_count")) is not int
+            or inventory["observed_regular_count"] != expected_count - len(missing)):
+        raise ContractError("receipt retry selection or inventory does not reconcile")
+    return {"version": 1, "inputs": selected}
+
+
+def retry_contract_main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Select whole candidate inputs into a new contract; never launch a producer.",
+        allow_abbrev=False)
+    parser.add_argument("--contract", type=Path, required=True)
+    parser.add_argument("--receipt", type=Path, required=True)
+    parser.add_argument("--require-contract-sha256", required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--strict-directory-names", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        inputs, pinned = load_pinned_contract(args.contract, args.require_contract_sha256,
+                                              strict_directory_names=args.strict_directory_names)
+        with args.receipt.open("rb") as stream:
+            raw = stream.read(8 * 1024 * 1024 + 1)
+        if len(raw) > 8 * 1024 * 1024:
+            raise ContractError("receipt exceeds 8 MiB selection budget")
+        receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                             parse_constant=bad_constant)
+        selected = retry_selection(inputs, receipt, pinned)
+        validate_contract(selected, strict_directory_names=args.strict_directory_names)
+        payload = (json.dumps(selected, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+        with args.out.open("xb") as stream:
+            stream.write(payload)
+        report = {"version": 1, "phase": "retry_contract_selection", "producer_executed": False,
+                  "retry_authorized": False, "selected_input_ids": [item["id"] for item in selected["inputs"]],
+                  "source_contract_sha256": pinned, "receipt_sha256": hashlib.sha256(raw).hexdigest(),
+                  "selected_contract_sha256": hashlib.sha256(payload).hexdigest()}
+    except (OSError, ValueError, RecursionError) as exc:
+        print(json.dumps({"version": 1, "phase": "retry_contract_selection",
+                          "producer_executed": False, "retry_authorized": False,
+                          "preflight_error": str(exc)}, ensure_ascii=True))
+        return 2
+    print(json.dumps(report, ensure_ascii=True))
+    return 0
+
+
 def csv_field_budget(value):
     try:
         limit = int(value)
@@ -693,6 +784,8 @@ def main(argv=None):
         return validate_contract_main(args[1:])
     if args and args[0] == "--compile-contract":
         return contract_main(args[1:])
+    if args and args[0] == "--select-retry-contract":
+        return retry_contract_main(args[1:])
     if args and args[0] == "--verify-stage":
         return verify_stage_main(args[1:])
     if args == ["--demo"]:
@@ -705,7 +798,7 @@ def main(argv=None):
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo, --validate-contract CONTRACT, --verify-stage, or --compile-contract TABLE --out CONTRACT.",
+        epilog="Try --demo, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, or --select-retry-contract.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--require-contract-sha256",

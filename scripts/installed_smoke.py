@@ -74,7 +74,9 @@ def main():
         producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
                     "(p/'a.json').write_text('{\"id\":\"bad\"}');"
                     "(p/'b.csv').write_text('id\\n1\\n')")
-        checked = subprocess.run([command, "--contract", "extended.json", "--stage", "extended-out",
+        extended_pin = hashlib.sha256((work / "extended.json").read_bytes()).hexdigest()
+        checked = subprocess.run([command, "--contract", "extended.json", "--require-contract-sha256", extended_pin,
+                                  "--stage", "extended-out",
                                   "--exact-stage", "--", sys.executable, "-c", producer, "{out}"],
                                  cwd=work, capture_output=True, text=True)
         extended = json.loads(checked.stdout)
@@ -84,6 +86,17 @@ def main():
                 != ["wrong_identity", "wrong_row_count"]):
             raise RuntimeError("installed extended CSV plan acceptance failed")
         print("Installed CLI: extended CSV plan detects wrong identity and row count.")
+        (work / "extended-receipt.json").write_text(checked.stdout, encoding="utf-8")
+        selection = subprocess.run([command, "--select-retry-contract", "--contract", "extended.json",
+                                    "--receipt", "extended-receipt.json", "--require-contract-sha256",
+                                    extended_pin, "--out", "selected.json"],
+                                   cwd=work, capture_output=True, text=True, check=True)
+        selected = json.loads(selection.stdout)
+        if (selected["selected_input_ids"] != ["001", "002"] or selected["producer_executed"]
+                or selected["retry_authorized"]):
+            raise RuntimeError("installed candidate selection failed")
+        print("Installed CLI: candidate-input contract selection verified without execution.")
+
 
         producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
                     "(p/'a.json').write_text('{}');(p/'b.json').write_text('{}');"

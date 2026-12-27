@@ -180,6 +180,51 @@ can check the actual file and directory prefixes after production.
 
 The JSON receipt is on stdout and producer output goes to stderr. Exit **0** requires both a zero producer exit and all declared checks passing; **1** means the producer or a declared check failed; **2** means invocation or preflight failed. Retry candidates identify inadequate declared artifacts, not a guarantee that rerunning those IDs is sufficient (for example, the producer may fail after writing all files). BatchReceipt does not automatically retry or publish anything.
 
+### Select a candidate-input contract without rerunning the producer (development source)
+
+For a completed producer that exited zero but left insufficient artifacts,
+preserve the independently approved original contract and its SHA-256.
+Save the original receipt from an exact-stage run using that pin. The
+selector checks the receipt against the pinned input/artifact roster,
+row statuses and complete exact inventory, then writes a **new** JSON
+contract containing whole candidate inputs, including already-present
+artifacts for those inputs.
+
+```sh
+python batchreceipt-source.pyz --select-retry-contract --contract contract.json --receipt receipt.json --require-contract-sha256 <original-approved-sha256> --out selected.json
+```
+
+This is selection, **not execution or retry authorization**. The receipt
+must have the original contract pin, producer exit 0, no launch error,
+no timeout, and a complete exact inventory without unexpected or
+unsupported entries. The input and artifact roster and candidate IDs
+must reconcile exactly; receipt size is bounded to 8 MiB. Ambiguous
+stage identity, unavailable evidence, parser field-budget failures,
+nonzero producers, distinct-file-identity receipts, empty selections and
+incorrect pins are refused. A supplied receipt is trusted local evidence;
+the output records its SHA-256 but does not authenticate its claims.
+The selector reads no stage, launches nothing and never overwrites the
+original contract, receipt, stage or an existing output file.
+
+The summary includes selected IDs, original and new contract digests,
+`producer_executed: false` and `retry_authorized: false`. Review whether
+the real producer is safe to rerun and how to supply exactly those input
+IDs. A different input list can still have side effects; the compiler
+cannot infer producer arguments, idempotence or external delivery. If
+you separately choose to run again, use a **new** stage, retain the
+relevant original invocation policies and verify the selected contract
+digest. The selector and CLI never merge outputs or replace old files.
+
+A native standalone regression produced three input groups with exit 0:
+input 001 complete, 002 partly delivered, 003 wrong digest. The selector
+preserved both artifacts for 002 and the pinned artifact for 003,
+leaving 001 out. A separately invoked, synthetic second producer
+delivered the two selected inputs in a new stage; the original stage
+and receipt remained unchanged. Seventeen inconsistent receipts and
+ambiguous cases were rejected. This source-only command is not in
+the fixed beta.2 release.
+
+
 For a trusted, single-process producer, optionally set `--timeout-seconds`
 before `--` (positive, at most 86400). On expiration the direct child is
 terminated and waited for by Python subprocess; BatchReceipt checks what

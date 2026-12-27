@@ -1,0 +1,120 @@
+import copy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from batchreceipt import ContractError, retry_selection, validate_contract
+from scripts.build_zipapp import build
+
+SOURCE = Path(__file__).resolve().parent
+
+
+class RetrySelectionTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="batchreceipt-selection-")
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.app = self.root / "batchreceipt.pyz"
+        self.app.write_bytes(build(SOURCE))
+        self.original = self.root / "original.json"
+        self.plan = {"version": 1, "inputs": [
+            {"id": "001", "artifacts": [{"path": "a.json", "kind": "json", "identity_key": "id"}]},
+            {"id": "002", "artifacts": [
+                {"path": "b.json", "kind": "json", "identity_key": "id"},
+                {"path": "b.csv", "kind": "csv", "columns": ["id"], "expected_rows": 1},
+            ]},
+            {"id": "003", "artifacts": [{"path": "c.bin", "kind": "file",
+                                       "expected_sha256": hashlib.sha256(b"OK").hexdigest()}]},
+        ]}
+        self.original.write_text(json.dumps(self.plan), encoding="utf-8")
+        self.pin = hashlib.sha256(self.original.read_bytes()).hexdigest()
+        self.receiptfile = self.root / "receipt.json"
+        self.selected = self.root / "selected.json"
+
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, str(self.app), *args], cwd=self.root,
+                              capture_output=True, text=True, timeout=30)
+
+    def failed_receipt(self):
+        producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
+                    "(p/'a.json').write_text('{\"id\":\"001\"}');"
+                    "(p/'b.json').write_text('{\"id\":\"002\"}');"
+                    "(p/'c.bin').write_bytes(b'NO')")
+        result = self.run_cli("--contract", "original.json", "--require-contract-sha256", self.pin,
+                              "--stage", "original-out", "--exact-stage", "--", sys.executable,
+                              "-c", producer, "{out}")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.receiptfile.write_text(result.stdout, encoding="utf-8")
+        receipt = json.loads(result.stdout)
+        self.assertEqual(receipt["retry_candidates"], ["002", "003"])
+        return receipt
+
+    def test_select_whole_inputs_and_separate_synthetic_producer(self):
+        self.failed_receipt()
+        original = self.original.read_bytes()
+        receipt_bytes = self.receiptfile.read_bytes()
+        args = ("--select-retry-contract", "--contract", "original.json", "--receipt", "receipt.json",
+                "--require-contract-sha256", self.pin, "--out", "selected.json")
+        proc = self.run_cli(*args)
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        selected = json.loads(self.selected.read_text(encoding="utf-8"))
+        self.assertEqual(selected, {"version": 1, "inputs": self.plan["inputs"][1:]})
+        summary = json.loads(proc.stdout)
+        self.assertFalse(summary["producer_executed"])
+        self.assertFalse(summary["retry_authorized"])
+        self.assertEqual(summary["selected_input_ids"], ["002", "003"])
+        self.assertEqual(summary["receipt_sha256"], hashlib.sha256(receipt_bytes).hexdigest())
+        self.assertEqual(summary["selected_contract_sha256"], hashlib.sha256(self.selected.read_bytes()).hexdigest())
+        self.assertEqual(self.original.read_bytes(), original)
+        self.assertEqual(self.receiptfile.read_bytes(), receipt_bytes)
+        self.assertFalse((self.root / "second-out").exists())
+        producer = ("from pathlib import Path;import sys;p=Path(sys.argv[1]);"
+                    "(p/'b.json').write_text('{\"id\":\"002\"}');"
+                    "(p/'b.csv').write_text('id\\n002\\n');(p/'c.bin').write_bytes(b'OK')")
+        # Separate explicit synthetic producer run; planner never invokes it.
+        completed = self.run_cli("--contract", "selected.json", "--require-contract-sha256",
+                                 summary["selected_contract_sha256"], "--stage", "second-out",
+                                 "--exact-stage", "--", sys.executable, "-c", producer, "{out}")
+        self.assertEqual(completed.returncode, 0, completed.stdout)
+        self.assertEqual((self.root / "original-out/c.bin").read_bytes(), b"NO")
+        self.assertFalse((self.root / "original-out/b.csv").exists())
+        self.assertEqual(self.run_cli(*args).returncode, 2)
+        self.assertEqual(json.loads(self.selected.read_text()), selected)
+
+    def test_refuse_ambiguous_receipt_or_inconsistent_selection(self):
+        receipt = self.failed_receipt()
+        inputs = validate_contract(self.plan)
+        mutations = [
+            lambda r: r.update(contract_sha256="0"*64),
+            lambda r: r.update(producer_exit=7),
+            lambda r: r.update(producer_timed_out=True),
+            lambda r: r.update(launch_error="OSError"),
+            lambda r: r.update(ok=True),
+            lambda r: r.update(retry_candidates=[]),
+            lambda r: r.update(retry_candidates=["003", "002"]),
+            lambda r: r["inputs"].pop(0),
+            lambda r: r["inputs"][1]["artifacts"].pop(),
+            lambda r: r["inputs"][1]["artifacts"][1].update(path="bogus.csv"),
+            lambda r: r["inputs"][1].update(ok=True),
+            lambda r: r["inputs"][1]["artifacts"][1].update(status="inventory_unavailable"),
+            lambda r: r["stage_inventory"].update(complete=False),
+            lambda r: r["stage_inventory"].update(missing_files=[]),
+            lambda r: r["stage_inventory"].update(unexpected_files=["extra"]),
+            lambda r: r["stage_inventory"].update(observed_regular_count=4),
+            lambda r: r.update(file_identities={"complete": False}),
+        ]
+        for index, mutate in enumerate(mutations):
+            value = copy.deepcopy(receipt)
+            mutate(value)
+            with self.subTest(case=index), self.assertRaises(ContractError):
+                retry_selection(inputs, value, self.pin)
+        self.receiptfile.write_text('{"version":1,"version":1}', encoding="utf-8")
+        denied = self.run_cli("--select-retry-contract", "--contract", "original.json",
+                              "--receipt", "receipt.json", "--require-contract-sha256", self.pin,
+                              "--out", "selected.json")
+        self.assertEqual(denied.returncode, 2)
+        self.assertFalse(self.selected.exists())
