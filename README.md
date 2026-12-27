@@ -894,6 +894,10 @@ grain exit 0, identity exit 1 / 1,262 changed IDs. Full GEOID join:
 both exit 0. Keep real receipts private if identifiers are sensitive.
 Both CLI checks are read-only.
 
+### Identical-looking redacted PDFs can retain different disclosure channels
+
+[Known-marker probes and two-renderer replay](examples/PDF-MARKER-RECEIPT.md): actual PyMuPDF and Poppler render three fictional redacted PDFs identically, while two retain the marker in metadata, an attachment or historical bytes. The local read-only command reports exact selected marker counts separately, no marker values. A negative probe is not a sanitization certificate.
+
 ### Public country codes: a valid ID can look like a missing value
 
 The [UN M49 overview](https://unstats.un.org/unsd/methodology/m49/overview/)

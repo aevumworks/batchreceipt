@@ -53,6 +53,8 @@ jobs:
           --require test_pdf_text_contract.PDFTextContractTests.test_actual_pymupdf_page_phrase_contract
           --require test_pdf_text_contract.PDFTextContractTests.test_actual_pypdf_page_phrase_contract
           --require test_pdf_text_contract.PDFTextContractTests.test_actual_poppler_page_phrase_contract
+          --require test_pdf_marker_receipt.PDFMarkerTests.test_actual_redaction_channels_and_incremental_history
+          --require test_pdf_marker_receipt.PDFMarkerTests.test_marker_contract_refuses_empty_duplicate_and_large_values
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_actual_writers_identical_formula_different_cache
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_declared_literal_inputs_reject_stale_formula_cache
           --require test_xlsx_literal_text_formula_receipt.LiteralTextReceiptTests.test_actual_excel_writers_preserve_spelling_but_change_cell_kind
