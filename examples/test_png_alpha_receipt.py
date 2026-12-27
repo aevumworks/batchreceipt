@@ -61,3 +61,39 @@ class PNGAlphaReceiptTests(unittest.TestCase):
             result=compare(a,b,["#ffffff","#000000"])
             self.assertEqual([r["changed_pixels"] for r in result["backgrounds"]],[0,3])
             self.assertFalse(result["alpha_matches"])
+
+    def test_native_lossless_webp_exact_hidden_rgb(self):
+        from PIL import Image,features
+        if not features.check("webp"):self.skipTest("requires Pillow WebP support")
+        with tempfile.TemporaryDirectory() as tmp:
+            d=Path(tmp);a=d/"reference.png";b=d/"default.webp";c=d/"exact.webp"
+            image=Image.new("RGBA",(4,1))
+            image.putdata([(255,0,0,0),(255,0,0,64),(0,255,0,128),(0,0,255,255)])
+            image.save(a)
+            image.save(b,lossless=True,exact=False)
+            image.save(c,lossless=True,exact=True)
+            # Both generated files use the actual simple VP8L lossless chunk.
+            for path in (b,c):
+                raw=path.read_bytes();self.assertEqual(raw[12:16],b"VP8L")
+                with self.assertRaises(ValueError):compare(a,path,["#ffffff"])
+            for path,exact in ((b,False),(c,True)):
+                snapshot=(a.read_bytes(),path.read_bytes())
+                result=compare(a,path,["#ffffff","#000000"],allow_webp=True)
+                self.assertEqual(result["rgba_matches"],exact)
+                self.assertTrue(result["alpha_matches"])
+                self.assertTrue(all(row["matches"] for row in result["backgrounds"]))
+                args=[sys.executable,"-m","examples.png_alpha_receipt",str(a),str(path),
+                      "--background","#ffffff","--require","rgba"]
+                self.assertEqual(subprocess.run(args,capture_output=True).returncode,2)
+                proc=subprocess.run(args+["--allow-webp"],capture_output=True)
+                self.assertEqual(proc.returncode,int(not exact),proc.stderr)
+                self.assertEqual(json.loads(proc.stdout)["matched"],exact)
+                self.assertEqual(snapshot,(a.read_bytes(),path.read_bytes()))
+            with self.assertRaises(ValueError):
+                compare(c,a,["#ffffff"],allow_webp=True)
+            animated=d/"moving.webp"
+            changed=image.copy();changed.putpixel((3,0),(255,255,255,255))
+            image.save(animated,save_all=True,append_images=[changed],duration=100,loop=0,lossless=True)
+            with Image.open(animated) as im:self.assertEqual(im.n_frames,2)
+            with self.assertRaises(ValueError):
+                compare(a,animated,["#ffffff"],allow_webp=True)
