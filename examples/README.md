@@ -27,6 +27,10 @@ synthetic six-second video. Stream copy exits zero but yields two clips;
 forced keyframes produce three in this fixture. Independent FFprobe
 checks distinguish the actual clip durations from mere file presence.
 
+## Check JPEG orientation independently of raw pixels
+
+[An exact JPEG orientation receipt](JPEG-ORIENTATION-RECEIPT.md) distinguishes raw decoded RGB from EXIF-oriented RGB. Actual eight-orientation fixtures retain the same compressed image but change decoded display order.
+
 ## Keep failures visible when saving the receipt in CI
 
 In Bash, a plain `batchreceipt ... | tee receipt.json` can report the
