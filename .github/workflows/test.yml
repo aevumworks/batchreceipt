@@ -100,6 +100,7 @@ jobs:
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_optimized_helper_can_appear_to_pass
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_same_node_id_changed_parameter_case
+          --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_resolved_parameter_substitution
       - name: Reproduce selected named-reference declaration matrix
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |

@@ -58,7 +58,7 @@ def load_param_contract(path,required,pin):
 
 
 class Observer:
-    def __init__(self,param_contract=None,contract_sha256=None):
+    def __init__(self,param_contract=None,contract_sha256=None,check_resolved=False):
         self.starts = Counter()
         self.phases = defaultdict(list)
         self.runxfail = None
@@ -67,6 +67,8 @@ class Observer:
         self.param_contract=param_contract
         self.contract_sha256=contract_sha256
         self.param_observations=defaultdict(lambda:defaultdict(list))
+        self.check_resolved=check_resolved
+        self.resolved_observations=defaultdict(list)
 
     def pytest_configure(self, config):
         self.runxfail = bool(config.getoption("runxfail"))
@@ -86,6 +88,21 @@ class Observer:
 
     def pytest_runtest_call(self,item):
         self.record_params(item,"call")
+
+    def pytest_pyfunc_call(self,pyfuncitem):
+        # This observes selected materialized arguments at the ordinary
+        # Python function dispatch hook, not the function's internal logic.
+        if not self.check_resolved or pyfuncitem.nodeid not in self.param_contract:return
+        try:
+            declared=getattr(getattr(pyfuncitem,"callspec",None),"params",{})
+            names=set(declared)
+            # Only approve a declaration when every parameter name is
+            # present in the actual named test function's fixture arguments.
+            if not names.issubset(pyfuncitem._fixtureinfo.argnames):raise ValueError("not a function argument")
+            digest=parameter_digest({name:pyfuncitem.funcargs[name] for name in names})
+        except (ValueError,KeyError,TypeError,AttributeError):
+            digest=None
+        self.resolved_observations[pyfuncitem.nodeid].append(digest)
 
     def pytest_runtest_logstart(self, nodeid, location):
         self.starts[nodeid] += 1
@@ -125,8 +142,15 @@ class Observer:
                 else:parameter_status="match"
                 cases[ident]["parameter_status"]=parameter_status
                 cases[ident]["parameter_observation_counts"]=phase_counts
+                if self.check_resolved:
+                    resolved=self.resolved_observations[ident]
+                    cases[ident]["resolved_parameter_status"]=("unavailable" if None in resolved else
+                        "missing_or_repeated" if len(resolved)!=1 else
+                        "match" if resolved[0]==wanted else "different")
+                    cases[ident]["resolved_parameter_observations"]=len(resolved)
         matched = (self.python_optimize == 0 and suite_exit == 0 and self.runxfail is False and
-                   all(case["state"] == "passed" and (self.param_contract is None or case["parameter_status"]=="match") for case in cases.values()))
+                   all(case["state"] == "passed" and (self.param_contract is None or case["parameter_status"]=="match") for case in cases.values()) and
+                   (not self.check_resolved or all(case["resolved_parameter_status"]=="match" for case in cases.values())))
         return {"matched": matched, "pytest_exit": suite_exit,
                 "runxfail": self.runxfail,"python_optimize":self.python_optimize,
                 "assertion_mode":self.assertion_mode,"runtime_preflight_passed":self.python_optimize==0,
@@ -140,6 +164,7 @@ def main(argv=None):
     parser.add_argument("--out", type=Path, required=True, help="new JSON report file")
     parser.add_argument("--param-contract",type=Path,help="independent required-node parameter digest mapping")
     parser.add_argument("--require-param-contract-sha256",help="independently retained exact contract SHA-256")
+    parser.add_argument("--check-resolved-params",action="store_true",help="also require same literal selected function arguments at pytest dispatch hook")
     parser.add_argument("selectors", nargs="+", help="trusted test paths or pytest node selectors")
     args = parser.parse_args(argv)
     if (len(set(args.require)) != len(args.require) or
@@ -151,11 +176,13 @@ def main(argv=None):
         parser.error("report must be a new file in an existing directory")
     if args.require_param_contract_sha256 is not None and (args.param_contract is None or not re.fullmatch(r"[a-f0-9]{64}",args.require_param_contract_sha256)):
         parser.error("valid SHA-256 requires a parameter contract")
+    if args.check_resolved_params and args.param_contract is None:
+        parser.error("resolved parameter checking requires a parameter contract")
     try:
         contract,pin=(None,None) if args.param_contract is None else load_param_contract(args.param_contract,args.require,args.require_param_contract_sha256)
     except (OSError,ValueError,TypeError,RecursionError):
         parser.exit(2,"parameter contract unavailable\n")
-    observer = Observer(contract,pin)
+    observer = Observer(contract,pin,args.check_resolved_params)
     # Not an assert: Python's optimized interpreter can erase ordinary
     # assertions in imported helpers even when pytest rewrites test modules.
     if observer.python_optimize != 0:

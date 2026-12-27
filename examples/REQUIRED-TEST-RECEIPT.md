@@ -192,3 +192,26 @@ resolved indirect fixture values, complete runtime input provenance,
 an anti-tampering sandbox or a guarantee that a plugin cannot mutate a
 parameter between observer hooks. The suite is still run normally; a
 parameter mismatch is a gate verdict, not an execution sandbox.
+
+### Selected resolved literal arguments at ordinary Python dispatch
+
+A trusted plugin can change materialized function arguments without
+changing the literal `callspec.params` declaration at any phase.
+The optional `--check-resolved-params` requires the same independently
+approved parameter digest at the ordinary `pytest_pyfunc_call` observation
+as well. It is designed for selected direct literal arguments, not for
+indirect fixtures that intentionally materialize a different value.
+
+In six actual pytest cases, a plugin substituted the positive case for
+the approved negative case while preserving every declaration digest.
+Legacy receipt passed because the test passed; the opt-in check rejected
+the identical observed declaration and green test. The correct negative
+case passed; a defective implementation failed. An uppercase-transforming
+indirect fixture passes the declaration-only mode and fails exact
+resolved-value equality by design.
+
+The additional observation is separate from declarations and test phases.
+Missing, repeated or unsupported observations cannot pass. This is a
+hook-boundary check for trusted ordinary Python tests, not proof of
+internal function execution, arbitrary fixture identity, plugin ordering,
+or tamper resistance; a later hook could still change an argument.
