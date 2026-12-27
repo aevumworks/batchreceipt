@@ -438,7 +438,7 @@ def same_file_stamp(a, b, *, same_api=False):
             and (not same_api or a.st_ctime_ns == b.st_ctime_ns))
 
 
-def inspect_pinned_artifact(path, art, ident):
+def inspect_pinned_artifact(path, art, ident, observed=None):
     """Read a quiet file once; bind semantic checks to the hashed input bytes."""
     initial = path.lstat()
     size = initial.st_size
@@ -484,12 +484,15 @@ def inspect_pinned_artifact(path, art, ident):
             return status, size
         if hashed.length != size:
             return "unreadable", None
-        if hashed.digest.hexdigest() != art["expected_sha256"]:
+        digest = hashed.digest.hexdigest()
+        if "expected_sha256" in art and digest != art["expected_sha256"]:
             return "wrong_digest", size
+        if observed is not None:
+            observed["observed_sha256"] = digest
         return "ok", size
 
 
-def inspect_artifact(stage, art, ident):
+def inspect_artifact(stage, art, ident, observed=None):
     path = stage
     for part in output_parts(art["path"]):
         path = path / part
@@ -509,8 +512,8 @@ def inspect_artifact(stage, art, ident):
             return "missing", None
         if not path.is_file():
             return "not_regular_file", None
-        if "expected_sha256" in art:
-            return inspect_pinned_artifact(path, art, ident)
+        if "expected_sha256" in art or observed is not None:
+            return inspect_pinned_artifact(path, art, ident, observed)
         size = path.stat().st_size
         kind = art.get("kind", "file")
         if kind == "nonempty" and not size:
@@ -624,7 +627,8 @@ def run_contract(inputs, stage, command, *, timeout_seconds=None, exact_stage=Fa
     return result
 
 
-def inspect_stage(inputs, stage, *, stage_ok, exact_stage, require_distinct_files):
+def inspect_stage(inputs, stage, *, stage_ok, exact_stage, require_distinct_files,
+                  hash_ids=None):
     """Shared artifact/inventory checks, without producer or filesystem writes."""
     inventory = None
     regular = set()
@@ -648,6 +652,7 @@ def inspect_stage(inputs, stage, *, stage_ok, exact_stage, require_distinct_file
         ident = item["id"]
         artifacts = []
         for art in item["artifacts"]:
+            observed = {} if hash_ids is not None and ident in hash_ids else None
             if not stage_ok:
                 status, size = "stage_replaced", None
             elif inventory is not None and not inventory["complete"]:
@@ -655,9 +660,11 @@ def inspect_stage(inputs, stage, *, stage_ok, exact_stage, require_distinct_file
             elif inventory is not None and art["path"] not in regular:
                 status, size = "not_in_inventory", None
             else:
-                status, size = inspect_artifact(stage, art, ident)
+                status, size = inspect_artifact(stage, art, ident, observed)
             row = {"path": art["path"], "status": status, "bytes": size,
                    "identity_checked": status == "ok" and "identity_key" in art}
+            if observed:
+                row.update(observed)
             if "expected_sha256" in art:
                 row["sha256_matches"] = True if status == "ok" else False if status == "wrong_digest" else None
             artifacts.append(row)
@@ -747,7 +754,7 @@ def recovery_root(path):
     return info
 
 
-def recovery_matches(inputs, receipt, pin, original_stage, recovered_stage):
+def recovery_matches(inputs, receipt, pin, original_stage, recovered_stage, *, include_byte_roster=False):
     """Recheck complete input groups across disjoint stages; never combine files."""
     selection = retry_selection(inputs, receipt, pin)["inputs"]
     original_stage, recovered_stage = original_stage.absolute(), recovered_stage.absolute()
@@ -758,17 +765,19 @@ def recovery_matches(inputs, receipt, pin, original_stage, recovered_stage):
     limit = receipt.get("csv_field_limit")
     if limit is not None and (type(limit) is not int or not 1 <= limit <= 4 * 1024 * 1024):
         raise ContractError("invalid receipt CSV field limit")
+    selected_ids = {i["id"] for i in selection}
+    old_hash_ids = {i["id"] for i in inputs} - selected_ids if include_byte_roster else None
+    new_hash_ids = selected_ids if include_byte_roster else None
     with cli_csv_field_limit(limit):
         before = inspect_stage(inputs, original_stage, stage_ok=True, exact_stage=True,
-                               require_distinct_files=False)
+                               require_distinct_files=False, hash_ids=old_hash_ids)
         recovered = inspect_stage(selection, recovered_stage, stage_ok=True, exact_stage=True,
-                                  require_distinct_files=False)
+                                  require_distinct_files=False, hash_ids=new_hash_ids)
     try:
         stable = (os.path.samestat(a, recovery_root(original_stage))
                   and os.path.samestat(b, recovery_root(recovered_stage)))
     except (OSError, ContractError):
         stable = False
-    selected_ids = {i["id"] for i in selection}
     old_rows = {r["id"]: r for r in before["inputs"]}
     new_rows = {r["id"]: r for r in recovered["inputs"]}
     rows = []
@@ -789,6 +798,20 @@ def recovery_matches(inputs, receipt, pin, original_stage, recovered_stage):
               "source_contract_sha256": pin, "inputs": rows,
               "unmatched_inputs": [row["id"] for row in rows if not row["ok"]],
               "original_inventory": old_inventory, "recovered_inventory": new_inventory}
+    if include_byte_roster:
+        # Only expose a *complete* roster after all acceptance checks pass.
+        # Unselected original groups and selected recovery groups are scanned
+        # and hashed within their semantic read, not chosen from an assembly.
+        result["selected_byte_roster"] = None
+        if matches:
+            result["selected_byte_roster"] = [
+                {"input_id": r["id"], "source_stage": r["source_stage"],
+                 "path": art["path"], "size": art["bytes"], "sha256": art["observed_sha256"]}
+                for r in rows for art in r["artifacts"]
+            ]
+        for row in rows:
+            for artifact in row["artifacts"]:
+                artifact.pop("observed_sha256", None)
     if limit is not None:
         result["csv_field_limit"] = limit
     return result
@@ -804,6 +827,8 @@ def verify_recovery_main(argv=None):
     parser.add_argument("--original-stage", type=Path, required=True)
     parser.add_argument("--recovered-stage", type=Path, required=True)
     parser.add_argument("--strict-directory-names", action="store_true")
+    parser.add_argument("--include-byte-roster", action="store_true",
+                        help="hash accepted selected source bytes during semantic verification")
     args = parser.parse_args(argv)
     try:
         inputs, pin = load_pinned_contract(args.contract, args.require_contract_sha256,
@@ -814,9 +839,10 @@ def verify_recovery_main(argv=None):
             raise ContractError("receipt exceeds 8 MiB selection budget")
         receipt = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
                              parse_constant=bad_constant)
-        result = recovery_matches(inputs, receipt, pin, args.original_stage, args.recovered_stage)
+        result = recovery_matches(inputs, receipt, pin, args.original_stage, args.recovered_stage,
+                                  include_byte_roster=args.include_byte_roster)
         result["receipt_sha256"] = hashlib.sha256(raw).hexdigest()
-    except (OSError, ValueError, RecursionError, RuntimeError) as exc:
+    except (OSError, ValueError, RecursionError, RuntimeError, KeyError) as exc:
         print(json.dumps({"version": 1, "phase": "recovery_verification",
                           "producer_executed": False, "artifacts_match": False,
                           "preflight_error": str(exc)}, ensure_ascii=True))

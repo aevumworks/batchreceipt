@@ -305,6 +305,27 @@ all writes; otherwise stop the producer's workers and revalidate independently.
 No deadline is imposed by default, and timeout never means a successful job
 even if every declared artifact is present.
 
+
+#### Retain the independently selected source bytes before assembly
+
+Append `--include-byte-roster` to the recovery verification command above.
+The optional `selected_byte_roster` in a successful receipt records every
+accepted artifact's relative path, input ID, chosen source stage, size and
+SHA-256 of the bytes read during semantic verification. It includes
+unselected input groups only from the original stage and selected input
+groups only from recovery, including artifacts that individually passed
+in the original run. Hashing consumes the same byte stream as the JSON,
+CSV and JSONL parsers, not a later read of a possibly wrong assembled
+folder. An artifact-recovery failure (exit 1) emits a null roster, not a partial approval.
+The default output is unchanged.
+
+For a trusted quiet delivery, preserve this roster independently before
+assembling. Compare the proposed assembly and eventual recipient to
+that retained roster, rather than creating expectations from their
+current contents. The read-only command neither assembles nor transfers
+files. It is not an atomic multi-file snapshot, receipt signature,
+automatic retry authorization, or proof of external effects.
+
 ### Optional known-byte identity (development source)
 
 If an artifact must equal independently approved, fixed bytes (for

@@ -110,3 +110,33 @@ class ExpectedDigestTests(unittest.TestCase):
                 self.assertEqual(inspect_artifact(root,art,"a"),("unreadable",None))
             self.assertEqual(p.read_bytes(),b"xx")
             self.assertEqual(inspect_artifact(root,art,"a"),("invalid_json",2))
+
+    def test_optional_observed_digest_uses_same_semantic_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "artifact"
+            cases = [
+                ("json", b'{"id":"a"}', {"identity_key": "id"}),
+                ("csv", b"\xef\xbb\xbfid,note\r\na,\"a\r\nb\"\r\n",
+                 {"columns": ["id", "note"], "expected_rows": 1}),
+                ("jsonl", b"{}\r\n[]", {"expected_rows": 2}),
+                ("file", bytes(range(256)) * 9000, {}),
+                ("file", b"", {}),
+            ]
+            real_open = Path.open
+            for kind, raw, extra in cases:
+                path.write_bytes(raw)
+                art = {"path": "artifact", "kind": kind, **extra}
+                opens, observed = [], {}
+                def open_once(path, *args, **kwargs):
+                    opens.append((path, args))
+                    return real_open(path, *args, **kwargs)
+                with self.subTest(kind=kind), patch.object(Path, "open", open_once):
+                    self.assertEqual(inspect_artifact(root, art, "a", observed), ("ok", len(raw)))
+                self.assertEqual(opens, [(path, ("rb",))])
+                self.assertEqual(observed, {"observed_sha256": hashlib.sha256(raw).hexdigest()})
+            path.write_bytes(b'{"id":"wrong"}')
+            observed = {}
+            self.assertEqual(inspect_artifact(root, {"path": "artifact", "kind": "json", "identity_key": "id"},
+                                              "a", observed)[0], "wrong_identity")
+            self.assertEqual(observed, {})

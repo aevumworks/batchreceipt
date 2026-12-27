@@ -108,12 +108,19 @@ def main():
         check = subprocess.run([command, "--verify-recovery", "--contract", "extended.json",
                                 "--receipt", "extended-receipt.json", "--require-contract-sha256",
                                 extended_pin, "--original-stage", "extended-out", "--recovered-stage",
-                                "recovered"], cwd=work, capture_output=True, text=True, check=True)
+                                "recovered", "--include-byte-roster"], cwd=work, capture_output=True, text=True, check=True)
         combined = json.loads(check.stdout)
         if (combined["producer_executed"] or not combined["artifacts_match"]
                 or any(row["source_stage"] != "recovered" for row in combined["inputs"])):
             raise RuntimeError("installed logical recovery verification failed")
-        print("Installed CLI: disjoint-stage logical recovery verified without merging.")
+        roster = combined["selected_byte_roster"]
+        expected = [{"input_id": ident, "source_stage": "recovered", "path": path,
+                     "size": len((recovered / path).read_bytes()),
+                     "sha256": hashlib.sha256((recovered / path).read_bytes()).hexdigest()}
+                    for ident, path in (("001", "a.json"), ("002", "b.csv"))]
+        if roster != expected:
+            raise RuntimeError("installed recovery byte roster differs from approved source")
+        print("Installed CLI: disjoint-stage logical recovery and byte roster verified without merging.")
 
 
 

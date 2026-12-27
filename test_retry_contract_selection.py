@@ -170,3 +170,54 @@ class RetrySelectionTests(unittest.TestCase):
         nested.mkdir()
         same[-1] = "original-out/nested"
         self.assertEqual(self.run_cli(*same).returncode, 2)
+
+    def test_selected_byte_roster_is_bound_to_passing_source_reads(self):
+        self.failed_receipt()
+        original = self.root / "original-out"
+        second = self.root / "recovered"
+        second.mkdir()
+        # Both JSONs pass identity; only the recovered bytes may enter the roster.
+        (second / "b.json").write_bytes(b'{"id":"002","note":"recovered"}')
+        (second / "b.csv").write_bytes(b"\xef\xbb\xbfid\r\n002\r\n")
+        (second / "c.bin").write_bytes(b"OK")
+        args = ("--verify-recovery", "--contract", "original.json", "--receipt", "receipt.json",
+                "--require-contract-sha256", self.pin, "--original-stage", "original-out",
+                "--recovered-stage", "recovered")
+        def snapshot():
+            return {p.relative_to(self.root).as_posix(): p.read_bytes()
+                    for p in self.root.rglob("*") if p.is_file()}
+        def check(code):
+            before = snapshot()
+            run = self.run_cli(*args, "--include-byte-roster")
+            self.assertEqual(run.returncode, code, run.stdout + run.stderr)
+            self.assertEqual(snapshot(), before)
+            report = json.loads(run.stdout)
+            self.assertTrue(all("observed_sha256" not in a
+                                for r in report["inputs"] for a in r["artifacts"]))
+            return report
+        result = check(0)
+        roster = result["selected_byte_roster"]
+        expected = []
+        for ident, stage, names in (("001", original, ["a.json"]),
+                                    ("002", second, ["b.json", "b.csv"]),
+                                    ("003", second, ["c.bin"])):
+            for name in names:
+                raw = (stage / name).read_bytes()
+                expected.append({"input_id": ident, "source_stage": stage.name.replace("original-out", "original"),
+                                 "path": name, "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+        self.assertEqual(roster, expected)
+        self.assertNotEqual(roster[1]["sha256"], hashlib.sha256((original / "b.json").read_bytes()).hexdigest())
+        self.assertNotIn("selected_byte_roster", json.loads(self.run_cli(*args).stdout))
+        for name in ("b.csv", "b.json"):
+            path = second / name
+            raw = path.read_bytes()
+            path.unlink()
+            self.assertIsNone(check(1)["selected_byte_roster"])
+            path.write_bytes(raw)
+        (second / "extra").touch()
+        self.assertIsNone(check(1)["selected_byte_roster"])
+        (second / "extra").unlink()
+        (second / "c.bin").write_bytes(b"NO")
+        self.assertIsNone(check(1)["selected_byte_roster"])
+        (second / "c.bin").write_bytes(b"OK")
+        self.assertEqual(check(0)["selected_byte_roster"], expected)
