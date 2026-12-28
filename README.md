@@ -1108,3 +1108,5 @@ The action requires pre-existing directories, refuses links in the supplied
 paths and never overwrites the receipt. This is a read-only check of a quiet
 stage, not a sandbox against hostile concurrent filesystem writers. No model
 API, package installation or automatic external transfer is required.
+
+[Selected XLSX chart binding receipt](examples/XLSX-CHART-BINDING-RECEIPT.md) detects changed chart ranges, series order, chart family or absence even when worksheet cell data is identical.

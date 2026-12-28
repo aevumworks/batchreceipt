@@ -335,3 +335,5 @@ it. Keep actual private artifacts and report identifiers local.
 - [PPTX slide sequence receipt](PPTX-SLIDE-SEQUENCE-RECEIPT.md): check ordered slide IDs and slideshow visibility even when individual slide parts are byte-identical.
 
 For literal stored formula declarations, including future-function prefixes, see [XLSX future formula receipt](XLSX-FUTURE-FORMULA-RECEIPT.md).
+
+- [XLSX chart binding receipt](XLSX-CHART-BINDING-RECEIPT.md): selected single chart’s category/value reference declarations and series order, separate from worksheet values.
