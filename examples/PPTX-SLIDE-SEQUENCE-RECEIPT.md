@@ -93,3 +93,22 @@ nonresolving `example.invalid` domain.
 Seven native/structural tests now cover order, visibility, notes,
 reciprocal notes binding, slide/external hyperlinks and malformed
 relationships.
+
+
+## Try before using customer documents
+
+```sh
+python -S -B -m examples.try_pptx_review
+```
+
+Sixteen actual CLI decisions against independently declared synthetic
+package fixtures. The minimal XML packages are deliberately **not**
+full renderable office files. They exercise the parser and verify
+that note/link-only changes pass the slide-only gate but fail their
+selected independent gates, order and visibility changes are caught,
+equivalent internal target spelling is accepted, and broken
+relationship evidence or wrong approval hashes are refused. The trial
+creates and cleans only temporary files, verifies its inputs remain
+unchanged and has no dependency on python-pptx or office software.
+The actual Office-format writer controls above remain separately
+required in hosted CI.

@@ -1,0 +1,87 @@
+{
+  "cases": {
+    "bad_note_reciprocal": {
+      "changed": null,
+      "exit": 2,
+      "matched": null
+    },
+    "duplicate_slide": {
+      "changed": null,
+      "exit": 2,
+      "matched": null
+    },
+    "equivalent_internal_target_spelling": {
+      "changed": 0,
+      "exit": 0,
+      "matched": true
+    },
+    "exact": {
+      "changed": 0,
+      "exit": 0,
+      "matched": true
+    },
+    "external_required": {
+      "changed": 1,
+      "exit": 1,
+      "matched": false
+    },
+    "external_without_link_review": {
+      "changed": 0,
+      "exit": 0,
+      "matched": true
+    },
+    "hidden": {
+      "changed": 1,
+      "exit": 1,
+      "matched": false
+    },
+    "internal_required": {
+      "changed": 1,
+      "exit": 1,
+      "matched": false
+    },
+    "internal_without_link_review": {
+      "changed": 0,
+      "exit": 0,
+      "matched": true
+    },
+    "missing_jump": {
+      "changed": null,
+      "exit": 2,
+      "matched": null
+    },
+    "missing_note_required": {
+      "changed": 1,
+      "exit": 1,
+      "matched": false
+    },
+    "missing_note_slide_only": {
+      "changed": 0,
+      "exit": 0,
+      "matched": true
+    },
+    "note_required": {
+      "changed": 1,
+      "exit": 1,
+      "matched": false
+    },
+    "note_slide_only": {
+      "changed": 0,
+      "exit": 0,
+      "matched": true
+    },
+    "reordered": {
+      "changed": 0,
+      "exit": 1,
+      "matched": false
+    },
+    "wrong_approval_pin": {
+      "changed": null,
+      "exit": 2,
+      "matched": null
+    }
+  },
+  "checks": 16,
+  "originals_unchanged": true,
+  "synthetic_declaration_fixtures_only": true
+}
