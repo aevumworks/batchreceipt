@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "approved": "_xlfn.TEXTAFTER(A2,\".\")",
+      "case": "plain_delimiter",
+      "status": "matched",
+      "stored": "_xlfn.TEXTAFTER(A2,\".\")"
+    },
+    {
+      "approved": "_xlfn.TEXTAFTER(A2,\"_xlfn.\")",
+      "case": "prefix_inside_literal",
+      "status": "different",
+      "stored": "TEXTAFTER(A2,\"_xlfn.\")"
+    },
+    {
+      "approved": "_xlfn.TEXTAFTER(A2,\"_xlfn.\")",
+      "case": "explicit_prefix",
+      "status": "matched",
+      "stored": "_xlfn.TEXTAFTER(A2,\"_xlfn.\")"
+    },
+    {
+      "approved": "IF(A2=\"_xlfn.\",_xlfn.TEXTAFTER(A2,\".\"),\"x\")",
+      "case": "nested",
+      "status": "different",
+      "stored": "IF(A2=\"_xlfn.\",TEXTAFTER(A2,\".\"),\"x\")"
+    },
+    {
+      "approved": "IF(A2=\"\"\"_xlfn.\"\"\",_xlfn.TEXTAFTER(A2,\".\"),\"x\")",
+      "case": "escaped_quote",
+      "status": "different",
+      "stored": "IF(A2=\"\"\"_xlfn.\"\"\",TEXTAFTER(A2,\".\"),\"x\")"
+    },
+    {
+      "approved": "IF(A2=\"_xlfn.\",\"yes\",\"no\")",
+      "case": "literal_only",
+      "status": "matched",
+      "stored": "IF(A2=\"_xlfn.\",\"yes\",\"no\")"
+    },
+    {
+      "approved": "IF(A2=\"\",_xlfn.TEXTAFTER(A2,\".\"),_xlfn.TEXTAFTER(A2,\".\"))",
+      "case": "already_qualified_other",
+      "status": "different",
+      "stored": "IF(A2=\"\",_xlfn.TEXTAFTER(A2,\".\"),TEXTAFTER(A2,\".\"))"
+    }
+  ],
+  "explicit_all_match": true,
+  "xlsxwriter": "3.3.5"
+}

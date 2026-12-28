@@ -56,6 +56,8 @@ jobs:
           --require test_pdf_marker_receipt.PDFMarkerTests.test_actual_redaction_channels_and_incremental_history
           --require test_pdf_marker_receipt.PDFMarkerTests.test_marker_contract_refuses_empty_duplicate_and_large_values
           --require test_pdf_marker_receipt.PDFMarkerTests.test_actual_hidden_annotation_form_and_bookmark_strings
+          --require test_xlsx_formula_declaration_receipt.FormulaPlanTests.test_pin_duplicate_and_coordinate
+          --require test_xlsx_formula_declaration_receipt.NativeFormulaTests.test_actual_future_prefix_and_literal_independence
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_actual_writers_identical_formula_different_cache
           --require test_xlsx_formula_cache_receipt.FormulaCacheTests.test_declared_literal_inputs_reject_stale_formula_cache
           --require test_xlsx_literal_text_formula_receipt.LiteralTextReceiptTests.test_actual_excel_writers_preserve_spelling_but_change_cell_kind
@@ -123,6 +125,15 @@ jobs:
           python -B -m examples.xlsx_named_reference_replay > observed-named-reference.json
           cat observed-named-reference.json
           python -c 'import json; a=json.load(open("observed-named-reference.json")); b=json.load(open("examples/xlsx-named-reference-observed.json")); b.pop("office_import_export"); assert a == b'
+      - name: Require actual future-function formula declarations on two writer versions
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -B -m examples.xlsx_future_formula_replay > observed-xlsx-future-335.json
+          python -c "import json;assert json.load(open('observed-xlsx-future-335.json'))==json.load(open('examples/xlsx-future-formula-335.json'))"
+          python -m venv .future-writer
+          .future-writer/bin/pip install XlsxWriter==3.3.7
+          .future-writer/bin/python -B -m examples.xlsx_future_formula_replay > observed-xlsx-future-337.json
+          python -c "import json;assert json.load(open('observed-xlsx-future-337.json'))==json.load(open('examples/xlsx-future-formula-337.json'))"
       - name: Run examples without optional integrations
         if: matrix.os != 'ubuntu-latest' || matrix.python != '3.12'
         run: python -m unittest discover -s examples -v
