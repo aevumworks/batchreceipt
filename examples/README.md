@@ -166,6 +166,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did each asynchronous Batch request have one result or recorded error? | [Batch ID reconciliation](BATCH-ID-RECEIPT.md) | None; local JSONL files |
 | Did a font-export batch leave empty reservations? | [FontTools replay](fonttools_partial_batch.py) | FontTools |
 | Did two images with the same basename silently collide? | [ImageMagick batch replay](IMAGEMAGICK-BATCH-REPLAY.md) | ImageMagick 7 |
+| Did a Word revision history survive the delivery? | [Selected DOCX revision receipt](DOCX-REVISION-RECEIPT.md) | Python only; native writer replay uses python-docx |
 | Did DOCX-to-HTML deliver its intended image assets? | [Pandoc media replay](PANDOC-MEDIA-REPLAY.md) | Pandoc, python-docx, Pillow |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
 | Did a successful Whisper batch deliver every declared output format? | [Whisper all-formats receipt](WHISPER-ALL-FORMATS-RECEIPT.md) | Your existing local Whisper CLI and model |
