@@ -15,10 +15,7 @@ def value_status(value, expected):
     return "matched" if value == expected else "different"
 
 
-def review(path, expected):
-    from openpyxl import load_workbook
-    if not path.is_file() or path.suffix.lower() != ".xlsx":
-        raise ValueError("expected existing XLSX file")
+def validate_expected(expected):
     from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
     if not isinstance(expected, list) or not 1 <= len(expected) <= 128:
         raise ValueError("expected 1–128 cell contracts")
@@ -40,6 +37,13 @@ def review(path, expected):
         if r > 10000 or column_index_from_string(col) > 16384 or (sheet,cell) in seen:
             raise ValueError("duplicate or out-of-budget cell")
         seen.add((sheet,cell))
+
+
+def review(path, expected):
+    from openpyxl import load_workbook
+    if not path.is_file() or path.suffix.lower() != ".xlsx":
+        raise ValueError("expected existing XLSX file")
+    validate_expected(expected)
     formulas = load_workbook(path, read_only=True, data_only=False, keep_links=False)
     try:
         cached = load_workbook(path, read_only=True, data_only=True, keep_links=False)

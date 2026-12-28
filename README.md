@@ -1037,6 +1037,8 @@ checks separately. The public beta.2 does not include this option.
 batchreceipt --verify-stage --contract approved.json --stage received --require-contract-sha256 APPROVED_SHA256
 ```
 
+For delivered report workbooks, the [pinned batch XLSX review](examples/XLSX-BATCH-REVIEW.md) separately verifies per-job selected cell intent, edit-policy and print declarations against one approved workbook template. It reviews existing files only, without launching a producer.
+
 This separate read-only mode validates the existing ordinary directory
 against the declared artifact constraints and **always** checks the exact
 regular-file inventory. Unexpected files, missing files, links and
