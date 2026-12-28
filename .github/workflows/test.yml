@@ -99,6 +99,8 @@ jobs:
           --require test_xlsx_note_receipt.NoteReceiptTests.test_native_same_values_different_notes
           --require test_xlsx_note_receipt.NoteReceiptTests.test_native_note_and_print_are_independent
           --require test_try_xlsx_review.XlsxReviewTrial.test_native_trial
+          --require test_try_xlsx_review.XlsxReviewTrial.test_native_chart_trial_optimized
+          --require test_try_xlsx_review.XlsxReviewTrial.test_require_is_not_an_optimized_assert
           --require test_xlsx_named_reference_receipt.SelectedNameTests.test_actual_named_scope_and_identical_sheet_body
           --require test_xlsx_table_binding_receipt.TableBindingTests.test_native_equal_cell_values_different_table_binding
           --require test_xlsx_declaration_receipt.TableBindingCompositionTests.test_native_table_binding_independent_same_snapshot

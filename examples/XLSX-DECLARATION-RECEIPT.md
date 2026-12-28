@@ -246,3 +246,13 @@ Six native XlsxWriter candidates share byte-identical worksheet cell data and us
 | Missing chart, cropped print | different | different | 1 |
 
 Both snapshot digests are checked, and source files remain unchanged. This is not chart rendering, evaluation of caches, or print visibility verification.
+
+### Try the four-check native workbook workflow
+
+```sh
+python -B -m examples.try_xlsx_review --with-chart
+```
+
+The optional chart trial adds Region data to the approved fictional report and an attached chart referencing ID. The chart-only edit rebinds its category reference to Region; the selected table's values remain identical. The native pandas data-only export independently drops all four selected declarations (chart binding, validation, legacy notes, print scope). The wrong approved digest is refused and inputs remain unchanged.
+
+The [machine-readable five-candidate result](observed-xlsx-chart-review-trial.json) retains each independent check. The default three-check trial is unchanged. The trial's own acceptance guards remain active under Python `-O`; it fails rather than reporting a successful receipt if any expected result differs. The fixture files are generated in temporary space, not user workbooks.
