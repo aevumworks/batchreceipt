@@ -1065,4 +1065,5 @@ all individual slide XML files can match while the assembled slideshow
 runs in a different order. Check ordered slide IDs, visibility and
 referenced slide XML against a pinned approved PPTX without installing
 an office application. This is a narrow read-only revision acceptance
-check, not a rendering or semantic comparison.
+check, not a rendering or semantic comparison. Add `--require-notes`
+when speaker notes must also be preserved across the revision.

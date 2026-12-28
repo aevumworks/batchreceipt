@@ -27,7 +27,40 @@ def part(z,n):
     raw=z.read(info);s=raw.decode("utf-8-sig")
     if "<!DOCTYPE" in s.upper() or "<!ENTITY" in s.upper():raise ValueError("unsupported XML")
     return ET.fromstring(s),sha(raw)
-def parse(raw):
+def relation(z,name,kind):
+    """Find one explicit internal relationship; otherwise known absence."""
+    directory,base=name.rsplit("/",1)
+    path=directory+"/_rels/"+base+".rels"
+    if path not in z.namelist():return None
+    rels,_=part(z,path)
+    if rels.tag!=tag(REL,"Relationships"):raise ValueError("unsupported part relationships")
+    seen=set();found=[]
+    for r in rels:
+        rid=r.get("Id")
+        if r.tag!=tag(REL,"Relationship") or not rid or rid in seen:raise ValueError("ambiguous part relationship")
+        seen.add(rid)
+        if r.get("Type")==R+"/"+kind:found.append(r)
+    if not found:return None
+    if len(found)!=1 or found[0].get("TargetMode","Internal")!="Internal":raise ValueError("unsupported related part")
+    target=found[0].get("Target","")
+    if target.startswith("/ppt/"):part_name=target[1:]
+    elif target.startswith("../"):part_name="ppt/"+target[3:]
+    else:raise ValueError("unsupported related part path")
+    folder="notesSlides" if kind=="notesSlide" else "slides"
+    if not re.fullmatch(r"ppt/"+folder+r"/[A-Za-z0-9_-]+\.xml",part_name):raise ValueError("unsupported related part name")
+    return part_name
+
+def notes_digest(z,slide_name,used):
+    name=relation(z,slide_name,"notesSlide")
+    if name is None:return None
+    if name in used:raise ValueError("duplicate notes target")
+    used.add(name)
+    page,digest=part(z,name)
+    if page.tag!=tag(P,"notes") or relation(z,name,"slide")!=slide_name:
+        raise ValueError("notes back-reference mismatch")
+    return digest
+
+def parse(raw,*,notes=False):
     if len(raw)>MAX_BYTES:raise ValueError("package byte budget")
     with ZipFile(io.BytesIO(raw)) as z:
         infos=z.infolist();names=[i.filename for i in infos]
@@ -40,7 +73,7 @@ def parse(raw):
             rel_by_id[r.get("Id")]=r
         lists=ppt.findall(tag(P,"sldIdLst"))
         if len(lists)!=1 or not 1<=len(lists[0])<=MAX_SLIDES:raise ValueError("bounded nonempty slide sequence")
-        rows=[];ids=set();targets=set()
+        rows=[];ids=set();targets=set();notes_targets=set()
         for s in lists[0]:
             sid=s.get("id","");rid=s.get(tag(R,"id"))
             if s.tag!=tag(P,"sldId") or not re.fullmatch("[1-9][0-9]{0,9}",sid) or not 256<=int(sid)<=2147483647 or sid in ids or rid not in rel_by_id:raise ValueError("slide identity")
@@ -55,28 +88,30 @@ def parse(raw):
             if page.tag!=tag(P,"sld"):raise ValueError("unsupported slide root")
             show=page.get("show","true")
             if show not in ("true","false","1","0"):raise ValueError("unsupported show declaration")
-            rows.append({"id":sid,"visible":show in ("true","1"),"slide_xml_sha256":digest})
+            row={"id":sid,"visible":show in ("true","1"),"slide_xml_sha256":digest}
+            if notes:row["notes_xml_sha256"]=notes_digest(z,name,notes_targets)
+            rows.append(row)
             ids.add(sid);targets.add(name)
         return rows
-def compare(a,b,pin):
+def compare(a,b,pin,*,notes=False):
     if not re.fullmatch("[0-9a-f]{64}",pin) or sha(a)!=pin:raise ValueError("approved pin mismatch")
-    source=parse(a);received=parse(b);x={r["id"]:r for r in source};y={r["id"]:r for r in received}
+    source=parse(a,notes=notes);received=parse(b,notes=notes);x={r["id"]:r for r in source};y={r["id"]:r for r in received}
     order=[r["id"] for r in source]==[r["id"] for r in received]
     missing=[];changed=[]
     for i,r in enumerate(source):
         q=y.get(r["id"])
         if q is None:missing.append(i)
         else:
-            fields=[k for k in ("visible","slide_xml_sha256") if r[k]!=q[k]]
+            fields=[k for k in ("visible","slide_xml_sha256",*(("notes_xml_sha256",) if notes else ())) if r[k]!=q[k]]
             if fields:changed.append({"approved_slide_ordinal":i,"fields":fields})
     extra=len(y.keys()-x.keys())
     return {"matched":order and not(missing or changed or extra),"approved_sha256":sha(a),"received_sha256":sha(b),
             "approved_slides":len(source),"received_slides":len(received),"same_order":order,
             "missing_ordinals":missing,"changed_slides":changed,"unexpected_slides":extra,
-            "scope":"presentation slide IDs in relationship order, explicit slideshow visibility, raw referenced slide XML; not visual/semantic equivalence or dependent assets"}
+            "scope":"presentation slide IDs in relationship order, explicit slideshow visibility, raw referenced slide XML"+(", reciprocally bound raw notes XML" if notes else "")+"; not visual/semantic equivalence or dependent assets"}
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("approved",type=Path);p.add_argument("received",type=Path);p.add_argument("--require-approved-sha256",required=True);a=p.parse_args()
-    try:r=compare(read(a.approved),read(a.received),a.require_approved_sha256)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("approved",type=Path);p.add_argument("received",type=Path);p.add_argument("--require-approved-sha256",required=True);p.add_argument("--require-notes",action="store_true");a=p.parse_args()
+    try:r=compare(read(a.approved),read(a.received),a.require_approved_sha256,notes=a.require_notes)
     except (ValueError,OSError,KeyError,TypeError,BadZipFile,ET.ParseError,RecursionError,RuntimeError):p.exit(2,"slide sequence evidence unavailable\n")
     print(json.dumps(r,sort_keys=True));return int(not r["matched"])
 if __name__=="__main__":raise SystemExit(main())

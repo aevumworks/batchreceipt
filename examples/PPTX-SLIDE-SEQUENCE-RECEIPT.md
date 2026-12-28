@@ -38,3 +38,28 @@ Native replay (three tests, actual library + six synthetic order permutations an
 python -m pip install python-pptx==1.0.2
 python -B -m unittest discover -s examples -p test_pptx_slide_sequence_receipt.py -v
 ```
+
+
+## Preserve speaker notes as a separate delivery condition
+
+Add `--require-notes` to the same command when speaker notes are part
+of the approved delivery. A native python-pptx writer can change or
+remove notes while preserving every slide XML part, order and
+visibility. The original slide-only receipt then matches. The stricter
+option checks the raw XML bytes of the notes part actually referenced by
+each slide and requires its reciprocal slide relationship to point
+back to that same slide. Known absence is distinct from a notes part
+with empty text. It never displays note text.
+
+The controlled replay also swaps two notes relationships without
+changing either slide XML or notes XML; native python-pptx reads the
+other slide's notes. A missing reciprocal binding is refused. If both
+directions are swapped consistently, the structure is admitted but
+the changed per-slide notes digest is rejected. The receipt does not
+validate presentation rendering, notes master styles, referenced notes
+images or media. Use this only for stable slide identities and raw
+revision-byte comparison, not semantic equivalent notes.
+
+```sh
+python -B -m unittest discover -s examples -p 'test_pptx*receipt.py' -v
+```
