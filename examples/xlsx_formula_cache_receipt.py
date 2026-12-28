@@ -16,7 +16,6 @@ def value_status(value, expected):
 
 
 def validate_expected(expected):
-    from openpyxl.utils.cell import coordinate_from_string, column_index_from_string
     if not isinstance(expected, list) or not 1 <= len(expected) <= 128:
         raise ValueError("expected 1–128 cell contracts")
     seen = set()
@@ -33,8 +32,10 @@ def validate_expected(expected):
                 (kind != "literal-text" and (type(value) is not int or abs(value) > 2**53-1)) or
                 (kind == "literal-text" and (not isinstance(value,str) or not 1<=len(value)<=32767))):
             raise ValueError("invalid cell, ordinary formula, or safe integer contract")
-        col, r = coordinate_from_string(cell)
-        if r > 10000 or column_index_from_string(col) > 16384 or (sheet,cell) in seen:
+        letters, digits = re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,5})",cell).groups()
+        col=0
+        for ch in letters:col=col*26+ord(ch)-64
+        if int(digits) > 10000 or col > 16384 or (sheet,cell) in seen:
             raise ValueError("duplicate or out-of-budget cell")
         seen.add((sheet,cell))
 

@@ -70,3 +70,47 @@ treat stored cache equality as proof of a recalculation. If using only
 ```sh
 python -B -m unittest examples.test_xlsx_batch_review -v
 ```
+
+## Compile the review plan from a cell-intent CSV (no workbook dependencies)
+
+For many distinct reports, author the expected facts in a CSV with the
+exact six-column header:
+
+```csv
+id,file,cell,kind,value,formula
+report-01,report-01.xlsx,A2,literal,20,
+report-01,report-01.xlsx,B2,formula,40,=A2*2
+report-01,report-01.xlsx,C2,literal-text,001,
+report-02,report-02.xlsx,A2,literal,21,
+report-02,report-02.xlsx,B2,formula,42,=A2*2
+report-02,report-02.xlsx,C2,literal-text,"中文,注释",
+```
+
+The shared sheet, template SHA-256 and selected declaration cells are
+explicit compilation parameters. Pin the independently approved CSV
+bytes before compilation, use a new output filename:
+
+```sh
+python -S -B -m examples.xlsx_batch_plan_from_csv approved-cells.csv --require-csv-sha256 APPROVED_CSV_SHA256 --template-sha256 APPROVED_TEMPLATE_SHA256 --sheet Report --check edit-policy --policy-cell A2 --policy-cell B2 --check print-scope --output plan.json
+```
+
+This prints the exact compiled plan digest for the receiver command
+above. The compiler does not read the template or any delivered file;
+it does not invent expected values or recalculate formulas. A UTF-8
+BOM is supported, CSV quoting preserves literal text, numeric contracts
+require exact signed safe integers, and every cell kind is explicit.
+Duplicate cells, aliased filenames, inconsistent job filenames,
+unsafe/invalid paths, invalid coordinates and unsupported cell kinds
+are refused. The compiler will not overwrite an existing output.
+
+In the native test two approved reports with different numeric results,
+leading-zero and quoted Chinese literal text are compiled with Python
+site packages disabled and optimization enabled. The real workbook
+batch receiver returns 0 for both correct files and 1 after changing
+the second report's values. The earlier eight-slot test separately
+covers exit 2. Compilation is dependency-free; the receiver uses
+openpyxl for the stored cell values.
+
+```sh
+python -B -m unittest examples.test_xlsx_batch_plan_from_csv -v
+```
