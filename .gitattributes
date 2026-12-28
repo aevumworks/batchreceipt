@@ -1,0 +1,3 @@
+# Exact SHA-256 pinned demonstration inputs.
+examples/xlsx-batch-demo/approved-cells.csv text eol=lf
+examples/xlsx-batch-demo/*.xlsx binary

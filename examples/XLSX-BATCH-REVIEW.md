@@ -71,6 +71,27 @@ treat stored cache equality as proof of a recalculation. If using only
 python -B -m unittest examples.test_xlsx_batch_review -v
 ```
 
+## Try without creating your own files
+
+Download and extract the development source, install the workbook reader
+`python -m pip install openpyxl==3.1.5`, then from the source root:
+
+```sh
+python -B -m examples.try_xlsx_batch
+```
+
+The included [original fictional inputs](xlsx-batch-demo/) are exact-hash
+checked. The trial uses the actual CSV compiler and receiver on temporary
+copies (no workbook writer needed): complete exit 0; changed B report
+exit 1 despite a present file, with different cell and edit-policy
+receipts; missing B exit 1 and no semantic check. Look for
+`demo_ok: true`. The [observed JSON](observed-xlsx-batch-demo.json)
+is also available with `--json`. To regenerate these original fixtures
+in a different directory, use XlsxWriter 3.3.5 and
+`python -B -m examples.generate_xlsx_batch_demo new-fixtures`.
+Same-environment Linux regeneration produced byte-identical assets.
+All source fixtures are fictional and read-only.
+
 ## Compile the review plan from a cell-intent CSV (no workbook dependencies)
 
 For many distinct reports, author the expected facts in a CSV with the

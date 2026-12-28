@@ -1,0 +1,7 @@
+id,file,cell,kind,value,formula
+a,report-a.xlsx,A2,literal,20,
+a,report-a.xlsx,B2,formula,40,=A2*2
+a,report-a.xlsx,C2,literal-text,001,
+b,report-b.xlsx,A2,literal,21,
+b,report-b.xlsx,B2,formula,42,=A2*2
+b,report-b.xlsx,C2,literal-text,001,

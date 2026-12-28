@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "b_checks": {
+        "cells": "match",
+        "edit-policy": "match",
+        "print-scope": "match"
+      },
+      "b_inventory": "present",
+      "case": "complete",
+      "exit": 0
+    },
+    {
+      "b_checks": {
+        "cells": "different",
+        "edit-policy": "different",
+        "print-scope": "match"
+      },
+      "b_inventory": "present",
+      "case": "changed",
+      "exit": 1
+    },
+    {
+      "b_checks": {
+        "cells": "not_run",
+        "edit-policy": "not_run",
+        "print-scope": "not_run"
+      },
+      "b_inventory": "missing",
+      "case": "missing",
+      "exit": 1
+    }
+  ],
+  "demo_ok": true,
+  "fixtures_unchanged": true,
+  "producer_executed": false
+}
