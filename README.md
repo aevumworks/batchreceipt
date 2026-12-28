@@ -1110,3 +1110,5 @@ stage, not a sandbox against hostile concurrent filesystem writers. No model
 API, package installation or automatic external transfer is required.
 
 [Selected XLSX chart binding receipt](examples/XLSX-CHART-BINDING-RECEIPT.md) detects changed chart ranges, series order, chart family or absence even when worksheet cell data is identical.
+
+The chart-binding check is also available in the [fixed-snapshot combined XLSX receipt](examples/XLSX-DECLARATION-RECEIPT.md#chart-binding-and-print-scope-on-the-same-approved-bytes); explicit independent SHA-256 pin required.

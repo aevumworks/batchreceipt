@@ -225,3 +225,24 @@ The [native number-format replay](XLSX-NUMBER-FORMAT-RECEIPT.md) compares
 five same-data report deliveries. Format-only, print-only and combined
 changes are independently detected; an unsupported selected text
 cell leaves the other print difference visible with exit 2.
+
+## Chart binding and print scope on the same approved bytes
+
+```sh
+python -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx --sheet Report --require-approved-sha256 HEX --check chart-binding --check print-scope
+```
+
+The [chart binding check](XLSX-CHART-BINDING-RECEIPT.md) requires an independently retained approved SHA-256. It compares one ordinary bar/line chart's selected local category/value references and series order; a missing attached chart is different, whereas multiple charts or unsupported references are unavailable. Other explicitly selected checks keep their independent outcomes.
+
+Six native XlsxWriter candidates share byte-identical worksheet cell data and use two independently varied declarations:
+
+| Candidate | Chart binding | Print scope | Exit |
+| --- | --- | --- | ---: |
+| Identical | match | match | 0 |
+| Changed chart source | different | match | 1 |
+| Cropped print range | match | different | 1 |
+| Both changed | different | different | 1 |
+| Ambiguous chart roster, cropped print | unavailable | different | 2 |
+| Missing chart, cropped print | different | different | 1 |
+
+Both snapshot digests are checked, and source files remain unchanged. This is not chart rendering, evaluation of caches, or print visibility verification.

@@ -44,6 +44,7 @@ jobs:
           --require test_xlsx_number_format_receipt.NumberFormatReceiptTests.test_number_format_and_print_scope_independent
           --require test_xlsx_chart_binding_receipt.ChartBindingTests.test_native_identical_worksheet_different_chart_binding
           --require test_xlsx_chart_binding_receipt.ChartBindingTests.test_cli_and_ambiguous_native_charts
+          --require test_xlsx_chart_binding_receipt.ChartBindingTests.test_chart_and_print_scope_fixed_snapshot
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_exact_wrong_and_missing
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_multiple_qr_even_if_one_matches
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_utf8_and_final_newline_are_literal

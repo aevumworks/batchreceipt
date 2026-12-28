@@ -13,3 +13,5 @@ The synthetic native experiment uses XlsxWriter 3.3.5 and openpyxl 3.1.5. One un
 ```sh
 python -m unittest examples.test_xlsx_chart_binding_receipt -v
 ```
+
+For multiple declaration checks against one independently pinned approved snapshot, use the [combined receipt](XLSX-DECLARATION-RECEIPT.md#chart-binding-and-print-scope-on-the-same-approved-bytes) with `--check chart-binding --check print-scope`.
