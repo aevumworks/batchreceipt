@@ -98,6 +98,9 @@ jobs:
           --require test_sqlite_collation_join_replay.SQLiteCollationJoinReplay.test_native_same_count_lookup_can_attach_wrong_payload
           --require test_pandas_null_join_replay.PandasNullJoinReplay.test_same_grain_and_one_to_one_do_not_establish_null_policy
           --require test_preview_capability_replay.PreviewCapabilityTest.test_current_portable_cli_capabilities
+          --require test_tiff_page_metadata_receipt.TIFFPageMetadataTests.test_actual_same_pixels_different_page_metadata
+          --require test_tiff_page_metadata_receipt.TIFFPageMetadataTests.test_cli_and_page_chain_bound
+          --require test_tiff_page_metadata_receipt.TIFFStructureTests.test_big_endian_inline_ascii_and_no_metadata
           --require test_jpeg_orientation_receipt.JPEGOrientationTests.test_native_metadata_only_orientation_changes_displayed_pixels
           --require test_jpeg_png_conversion_receipt.JPEGPNGConversionTests.test_native_png_delivery_and_policy
           --require test_png_profile_receipt.PNGProfileReceiptTests.test_profile_absence_and_changed_pixels_are_independent
