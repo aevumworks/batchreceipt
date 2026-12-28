@@ -112,3 +112,27 @@ creates and cleans only temporary files, verifies its inputs remain
 unchanged and has no dependency on python-pptx or office software.
 The actual Office-format writer controls above remain separately
 required in hosted CI.
+
+## Notes-master registration (separate declaration check)
+
+```sh
+python -S -B -m examples.pptx_notes_master_review deck.pptx
+```
+
+A distinct reader reported a Keynote import failure on a python-pptx
+1.0.2 deck in [upstream PR #1128](https://github.com/scanny/python-pptx/pull/1128).
+In our independently generated three-slide deck with notes, python-pptx
+1.0.2 creates the notes-master part and relationship but not the
+presentation-level `notesMasterIdLst` registration. Adding only that
+registration changes just `ppt/presentation.xml`; the existing
+slide/notes/link receipt passes, and python-pptx reads all three notes
+in both versions. This check separates the declarations without
+modifying either package.
+
+Exit 0: absent with no referenced notes/master relationship, or an
+explicit single internal master registered and referenced by each
+notes page. Exit 1: missing registration despite notes or a master
+relationship. Exit 2: unsupported/malformed relationships or evidence.
+The output reports the package and registered master hashes, not note
+text. It does not render, repair, validate every OOXML dependency or
+establish Keynote compatibility. Keynote was not run here.
