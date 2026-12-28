@@ -54,6 +54,7 @@ jobs:
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_utf8_and_final_newline_are_literal
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_cli_status_and_no_payload_disclosure
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_transparent_input_requires_actual_background
+          --require test_pdf_print_box_receipt.PrintBoxTests.test_native_merge_preserves_render_but_loses_print_boxes
           --require test_pdf_merge_receipt.ActualSubsetTests.test_explicit_subset_cli
           --require test_pdf_merge_receipt.ActualSearchableTextTests.test_searchable_text_receipt
           --require test_pdf_tag_text_receipt.ActualTagTextReceiptTests.test_tag_only_change_fails_and_untagged_is_unverified
