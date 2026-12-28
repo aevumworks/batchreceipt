@@ -93,6 +93,8 @@ jobs:
           --require test_pptx_notes_master_review.NotesMasterTests.test_native_missing_registration_is_independent_of_slide_and_note_bytes
           --require test_pptx_notes_receipt.NotesReceiptTests.test_native_notes_change_invisible_to_slide_sequence
           --require test_pptx_notes_receipt.NotesReceiptTests.test_wrong_notes_binding_with_same_notes_and_slide_bytes_refused
+          --require test_docx_hyperlink_receipt.DocxLinkTests.test_native_paragraph_copy_changes_link_binding
+          --require test_docx_hyperlink_receipt.DocxLinkStructureTests.test_anchor_and_unresolved_id
           --require test_docx_revision_receipt.DocxRevisionTests.test_native_equal_paragraphs_different_revision_history
           --require test_docx_revision_receipt.DocxRevisionTests.test_literal_markers_and_refuse_unsupported_source
           --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_native_slide_to_pdf_policy_receipt
