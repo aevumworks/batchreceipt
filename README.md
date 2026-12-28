@@ -693,6 +693,10 @@ Motivating reports: [Whisper returns success without an output](https://github.c
 
 MIT licensed.
 
+## Check selected numeric report formats
+
+[Number-format declaration receipt](examples/XLSX-NUMBER-FORMAT-RECEIPT.md): five native workbook controls preserve every worksheet byte and identical pandas values, but three style-only changes remove percentage/scaling or hide numbers. A format-ID-only renumber passes; compare literal declarations, not rendered text.
+
 ## Check named-range binding independently of formulas and caches
 
 The [selected XLSX name binding receipt](examples/XLSX-NAMED-REFERENCE-RECEIPT.md) compares scoped local absolute references. Four native workbooks retain byte-identical worksheet XML, formulas and saved caches; a changed global reference and a same-name local override both point to a different cell. A same-target override is a declaration difference, not a calculation error. No workbook is edited or formula evaluated.
