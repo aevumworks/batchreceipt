@@ -63,3 +63,33 @@ revision-byte comparison, not semantic equivalent notes.
 ```sh
 python -B -m unittest discover -s examples -p 'test_pptx*receipt.py' -v
 ```
+
+
+## Preserve relationship-backed navigation
+
+A native python-pptx 1.0.2 save can redirect a shape to another slide,
+or change a text-run's external hyperlink destination, **without
+changing any raw slide XML**. Both the slide-order and speaker-notes
+checks therefore pass. The changed destinations are in the slide
+relationship parts. The native reader confirms the new destination in
+both cases.
+
+```sh
+python -S -B examples/pptx_slide_sequence_receipt.py approved.pptx received.pptx --require-approved-sha256 HEX --require-notes --require-links
+```
+
+The optional link check examines relationship-backed drawing click and
+mouse-over hyperlink references. Internal slide targets are resolved
+to stable presentation slide IDs, while external targets are compared
+as exact strings represented by hashes; no URL is opened or disclosed.
+Unknown relationship types, missing references or internal targets
+outside the listed presentation are refused. Literal actions such as
+next-slide remain covered by the raw slide XML check, not simulated.
+The command does not verify external reachability, animation, image
+assets, link behavior on a specific presentation viewer or semantic
+equivalence. For the fictional replay all external links use the
+nonresolving `example.invalid` domain.
+
+Seven native/structural tests now cover order, visibility, notes,
+reciprocal notes binding, slide/external hyperlinks and malformed
+relationships.

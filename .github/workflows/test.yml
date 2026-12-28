@@ -75,6 +75,8 @@ jobs:
           --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_same_values_different_filter_declarations
           --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_cross_writer_schema_defaults
           --require test_xlsx_navigation_receipt.NavigationReceiptTests.test_native_equal_sheet_data_different_navigation
+          --require test_pptx_links_receipt.LinkReceiptTests.test_native_slide_and_external_links_change_with_same_slide_xml
+          --require test_pptx_links_receipt.LinkReceiptTests.test_missing_slide_target_refused
           --require test_pptx_notes_receipt.NotesReceiptTests.test_native_notes_change_invisible_to_slide_sequence
           --require test_pptx_notes_receipt.NotesReceiptTests.test_wrong_notes_binding_with_same_notes_and_slide_bytes_refused
           --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_native_same_slide_parts_different_navigation
