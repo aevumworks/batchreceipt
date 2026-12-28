@@ -92,6 +92,8 @@ jobs:
           --require test_pptx_notes_master_review.NotesMasterTests.test_native_missing_registration_is_independent_of_slide_and_note_bytes
           --require test_pptx_notes_receipt.NotesReceiptTests.test_native_notes_change_invisible_to_slide_sequence
           --require test_pptx_notes_receipt.NotesReceiptTests.test_wrong_notes_binding_with_same_notes_and_slide_bytes_refused
+          --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_native_slide_to_pdf_policy_receipt
+          --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_anchor_order_and_ambiguity
           --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_native_same_slide_parts_different_navigation
           --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_all_six_order_permutations
           --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_refuse_duplicate_ids_and_wrong_pin

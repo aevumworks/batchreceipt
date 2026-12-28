@@ -136,3 +136,43 @@ relationship. Exit 2: unsupported/malformed relationships or evidence.
 The output reports the package and registered master hashes, not note
 text. It does not render, repair, validate every OOXML dependency or
 establish Keynote compatibility. Keynote was not run here.
+
+## Delivery across formats: hidden-slide export policy
+
+The same approved PPTX can produce different valid PDF outputs. In a
+real local LibreOfficeDev 26.8.0.0.alpha0 conversion, a python-pptx
+1.0.2 deck with three slides (One, Two, Three) and the middle slide
+hidden produced two pages by default (One, Three). With
+`ExportHiddenSlides=true`, the same unchanged PPTX produced three pages
+(One, Two, Three). Both conversions succeeded. Choose an explicit
+policy before accepting an export:
+
+```sh
+python -B -m examples.pptx_pdf_delivery_receipt approved.pptx delivered.pdf plan.json --require-plan-sha256 PLAN_SHA256
+```
+
+Example plan (replace the source SHA with the approved PPTX digest and
+use an independently approved unique exact text line per slide,
+including hidden slides):
+
+```json
+{"source_sha256":"APPROVED_PPTX_SHA256","policy":"visible","anchors":[{"slide_id":"256","anchor":"One"},{"slide_id":"257","anchor":"Two"},{"slide_id":"258","anchor":"Three"}]}
+```
+
+The source's ordered slide IDs and visibility are resolved using the
+existing slide parser. The policy is explicitly `visible` or `all`.
+PyMuPDF 1.26.6 compares actual PDF physical page order and exact
+whole-line anchors; extra, repeated, absent or misplaced approved
+anchors fail. The CLI reports only ordinal differences, policy, counts
+and digests, not label text. Exit 0 matched, 1 differed, 2 evidence
+unavailable. The actual LibreOffice output matched only its designated
+policy (two matches and two mismatches). Hosted tests separately
+exercise native python-pptx and PyMuPDF-generated PDFs with selected
+pages, extra/omitted pages and reversed order. The native exporter is
+not required by those tests.
+
+This is a bounded text-anchor receipt for revision delivery, not OCR,
+image comparison, verification of every slide element or proof of
+PowerPoint behavior. Source anchors are separately approved and not
+inferred from the delivered document. It does not open presentation
+links, run macros, create or edit the source or PDF.
