@@ -1,0 +1,98 @@
+name: Verify batch-stage composite action
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  action:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: fixture
+        shell: bash
+        run: |
+          python -B - <<'PY'
+          from pathlib import Path
+          import hashlib,json,os
+          base=Path("action demo");base.mkdir()
+          for name in ("good ; stage","missing ; stage"):
+              p=base/name;p.mkdir();(p/"a.txt").write_bytes(b"approved")
+          (base/"good ; stage/b.txt").write_bytes(b"second")
+          (base/"reports").mkdir()
+          manifest=base/"approved.json"
+          manifest.write_bytes(json.dumps({"version":1,"inputs":[
+              {"id":"a","artifacts":[{"path":"a.txt","kind":"nonempty"}]},
+              {"id":"b","artifacts":[{"path":"b.txt","kind":"nonempty"}]}]}).encode())
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf8") as f:
+              f.write("pin="+hashlib.sha256(manifest.read_bytes()).hexdigest()+"\n")
+          PY
+      - id: exact
+        uses: ./
+        with:
+          contract: action demo/approved.json
+          contract-sha256: ${{ steps.fixture.outputs.pin }}
+          stage: action demo/good ; stage
+          report: action demo/reports/exact.json
+      - id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          contract: action demo/approved.json
+          contract-sha256: ${{ steps.fixture.outputs.pin }}
+          stage: action demo/missing ; stage
+          report: action demo/reports/missing.json
+      - id: wrong-pin
+        continue-on-error: true
+        uses: ./
+        with:
+          contract: action demo/approved.json
+          contract-sha256: "0000000000000000000000000000000000000000000000000000000000000000"
+          stage: action demo/good ; stage
+          report: action demo/reports/wrong.json
+      - id: unsafe
+        continue-on-error: true
+        uses: ./
+        with:
+          contract: action demo/approved.json
+          contract-sha256: ${{ steps.fixture.outputs.pin }}
+          stage: action demo/good ; stage
+          report: action demo/good ; stage/report.json
+      - name: Assert actual action outcomes and immutable inputs
+        shell: bash
+        env:
+          EXACT: ${{ steps.exact.outputs.exit-code }}
+          MISSING: ${{ steps.missing.outputs.exit-code }}
+          MISSING_OUTCOME: ${{ steps.missing.outcome }}
+          WRONG: ${{ steps.wrong-pin.outputs.exit-code }}
+          WRONG_OUTCOME: ${{ steps.wrong-pin.outcome }}
+          UNSAFE: ${{ steps.unsafe.outputs.exit-code }}
+          UNSAFE_OUTCOME: ${{ steps.unsafe.outcome }}
+          PIN: ${{ steps.fixture.outputs.pin }}
+        run: |
+          python -B - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          expected={"EXACT":"0","MISSING":"1","MISSING_OUTCOME":"failure",
+                    "WRONG":"2","WRONG_OUTCOME":"failure","UNSAFE":"2","UNSAFE_OUTCOME":"failure"}
+          assert all(os.environ[k]==v for k,v in expected.items())
+          base=Path("action demo");reports=base/"reports"
+          exact=json.loads((reports/"exact.json").read_bytes())
+          missing=json.loads((reports/"missing.json").read_bytes())
+          wrong=json.loads((reports/"wrong.json").read_bytes())
+          assert exact["artifacts_match"] and not exact["producer_executed"]
+          assert missing["retry_candidates"]==["b"] and not missing["artifacts_match"]
+          assert "preflight_error" in wrong
+          assert not (base/"good ; stage/report.json").exists()
+          assert hashlib.sha256((base/"approved.json").read_bytes()).hexdigest()==os.environ["PIN"]
+          assert (base/"good ; stage/a.txt").read_bytes()==b"approved"
+          assert (base/"good ; stage/b.txt").read_bytes()==b"second"
+          assert not (base/"missing ; stage/b.txt").exists()
+          PY

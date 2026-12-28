@@ -1071,3 +1071,36 @@ an office application. This is a narrow read-only revision acceptance
 check, not a rendering or semantic comparison. Add `--require-notes`
 when speaker notes must also be preserved across the revision.
 Add `--require-links` for relationship-backed slide and external navigation.
+
+### Read-only GitHub Actions delivery gate
+
+A source checkout now includes a composite action for the existing
+`--verify-stage` command. Given a **quiet** candidate folder, an independently
+approved contract, its pinned SHA-256, and a new report path outside the stage,
+it checks the exact inventory, each declared artifact and distinct file
+identities. It never runs a producer or retries delivery. Code 0 matches,
+1 differs, 2 indicates unavailable or invalid evidence.
+
+Use an immutable reviewed commit of this repository for a remote action
+reference; the local checkout example below uses `./`. Store the approved
+SHA-256 separately from candidate generation, not a hash computed from the
+candidate's contract at verification time. Use an existing reports directory.
+
+```yaml
+- uses: actions/setup-python@v5
+  with:
+    python-version: "3.12"
+- uses: ./
+  with:
+    contract: approved/contract.json
+    contract-sha256: ${{ vars.APPROVED_CONTRACT_SHA256 }}
+    stage: delivery
+    report: reports/delivery.json
+```
+
+A missing artifact fails the action and the receipt identifies the affected
+input as a retry candidate, **not** an authorization to rerun it.
+The action requires pre-existing directories, refuses links in the supplied
+paths and never overwrites the receipt. This is a read-only check of a quiet
+stage, not a sandbox against hostile concurrent filesystem writers. No model
+API, package installation or automatic external transfer is required.

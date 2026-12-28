@@ -1,0 +1,34 @@
+name: BatchReceipt verify stage
+description: Verify a quiet batch delivery against an independently approved contract
+inputs:
+  contract:
+    description: Approved contract path relative to GITHUB_WORKSPACE
+    required: true
+  contract-sha256:
+    description: Independently approved contract SHA-256 (lowercase hex)
+    required: true
+  stage:
+    description: Existing candidate stage path relative to GITHUB_WORKSPACE
+    required: true
+  report:
+    description: New JSON receipt path outside candidate stage
+    required: true
+outputs:
+  exit-code:
+    description: 0 matched, 1 differs, 2 unavailable
+    value: ${{ steps.verify.outputs.exit-code }}
+  verdict:
+    description: matched, differs, or unavailable
+    value: ${{ steps.verify.outputs.verdict }}
+runs:
+  using: composite
+  steps:
+    - id: verify
+      shell: bash
+      env:
+        BATCH_ACTION_ROOT: ${{ github.action_path }}
+        BATCH_CONTRACT: ${{ inputs.contract }}
+        BATCH_CONTRACT_PIN: ${{ inputs.contract-sha256 }}
+        BATCH_STAGE: ${{ inputs.stage }}
+        BATCH_REPORT: ${{ inputs.report }}
+      run: python -I -S -B "$BATCH_ACTION_ROOT/scripts/action_verify.py"
