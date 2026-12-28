@@ -256,3 +256,17 @@ python -B -m examples.try_xlsx_review --with-chart
 The optional chart trial adds Region data to the approved fictional report and an attached chart referencing ID. The chart-only edit rebinds its category reference to Region; the selected table's values remain identical. The native pandas data-only export independently drops all four selected declarations (chart binding, validation, legacy notes, print scope). The wrong approved digest is refused and inputs remain unchanged.
 
 The [machine-readable five-candidate result](observed-xlsx-chart-review-trial.json) retains each independent check. The default three-check trial is unchanged. The trial's own acceptance guards remain active under Python `-O`; it fails rather than reporting a successful receipt if any expected result differs. The fixture files are generated in temporary space, not user workbooks.
+
+
+## Explicit password-free worksheet edit-policy and print declarations
+
+```sh
+python -S -B -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx --sheet Report --check edit-policy --policy-cell A2 --policy-cell B2 --check print-scope --require-approved-sha256 HEX
+```
+
+The [selected edit-policy receipt](XLSX-EDIT-POLICY-RECEIPT.md) compares
+the sheet policy and direct/base cell style declarations on the same fixed
+snapshots. It requires an independent approved digest and explicit cells.
+Unsupported credential-bearing declarations make only this check
+unavailable (JSON retains any separate print differences). This is not
+a password, encryption or edit-enforcement audit.
