@@ -212,3 +212,16 @@ approved bytes to each candidate and refuses a wrong approval pin.
 It tests an explicit contract, not every facet of spreadsheet
 presentation. No user data, network or external links. Use
 `--json` for the [recorded machine-readable result](observed-xlsx-review-trial.json).
+
+## Check selected numeric format declarations together with print scope
+
+Select `--check number-format` with one or more explicit
+`--format-cell B2` arguments (up to 100 distinct cells) and the
+independently retained `--require-approved-sha256` digest. This checks
+resolved direct/base number-format declarations and explicit apply flags
+for stored literal numeric cells, not displayed values or formulas.
+
+The [native number-format replay](XLSX-NUMBER-FORMAT-RECEIPT.md) compares
+five same-data report deliveries. Format-only, print-only and combined
+changes are independently detected; an unsupported selected text
+cell leaves the other print difference visible with exit 2.

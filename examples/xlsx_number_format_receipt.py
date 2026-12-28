@@ -8,7 +8,6 @@ import xml.etree.ElementTree as ET
 from zipfile import ZipFile, BadZipFile
 
 from examples.xlsx_merge_receipt import S, tag, xml, selected_worksheet
-from examples.xlsx_declaration_receipt import snapshot
 
 
 def coords(cells):
@@ -79,19 +78,24 @@ def observe(path,sheet,cells):
     return result
 
 
+def compare_snapshots(approved,delivered,sheet,cells):
+    x,y=observe(approved,sheet,cells),observe(delivered,sheet,cells)
+    changed=[{"cell":k,"fields":[f for f in x[k] if x[k][f]!=y[k][f]]}
+             for k in sorted(x) if x[k]!=y[k]]
+    return {"scope":"selected_literal_numeric_cell_direct_and_base_number_format_declarations",
+            "matches":not changed,"selected_cells":len(x),"changed":changed}
+
+
 def compare(approved,delivered,sheet,cells,pin):
+    from examples.xlsx_declaration_receipt import snapshot
     if not isinstance(pin,str) or not re.fullmatch("[0-9a-f]{64}",pin):raise ValueError("approved digest required")
     with tempfile.TemporaryDirectory(prefix="xlsx-numformat-") as tmp:
         a,b=Path(tmp)/"approved.xlsx",Path(tmp)/"delivered.xlsx"
         da=snapshot(approved,a)
         if da!=pin:raise ValueError("approved workbook digest mismatch")
         db=snapshot(delivered,b)
-        x,y=observe(a,sheet,cells),observe(b,sheet,cells)
-    changed=[{"cell":k,"fields":[f for f in x[k] if x[k][f]!=y[k][f]]}
-             for k in sorted(x) if x[k]!=y[k]]
-    return {"scope":"selected_literal_numeric_cell_direct_and_base_number_format_declarations",
-            "matches":not changed,"approved_sha256":da,"delivered_sha256":db,
-            "selected_cells":len(x),"changed":changed}
+        result=compare_snapshots(a,b,sheet,cells)
+    return {**result,"approved_sha256":da,"delivered_sha256":db}
 
 
 def main():

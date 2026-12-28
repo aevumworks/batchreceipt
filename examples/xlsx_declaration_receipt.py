@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
@@ -21,6 +21,7 @@ CHECKS = {
     "named-reference": xlsx_named_reference_receipt.compare,
     "table-binding": xlsx_table_binding_receipt.compare,
     "legacy-note": xlsx_note_receipt.compare,
+    "number-format": xlsx_number_format_receipt.compare_snapshots,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -44,7 +45,7 @@ def snapshot(path, destination):
     return hashlib.sha256(data).hexdigest()
 
 
-def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False, name=None, table=None, approved_sha256=None, note_range=None):
+def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False, name=None, table=None, approved_sha256=None, note_range=None, format_cells=None):
     if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation"} and not sheet):
         raise ValueError("select each requested declaration check exactly once")
     if normalize_filter_defaults and "autofilter" not in checks:
@@ -64,6 +65,12 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
             raise ValueError("legacy-note requires an explicit range and independent approved digest")
     elif note_range is not None:
         raise ValueError("note range requires the legacy-note check")
+    if "number-format" in checks:
+        if approved_sha256 is None or not isinstance(format_cells,list):
+            raise ValueError("number-format requires selected cells and an independent approved digest")
+        xlsx_number_format_receipt.coords(format_cells)
+    elif format_cells is not None:
+        raise ValueError("format cells require the number-format check")
     if approved_sha256 is not None and (not isinstance(approved_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",approved_sha256)):
         raise ValueError("invalid approved digest")
     with tempfile.TemporaryDirectory(prefix="xlsx-declarations-") as tmp:
@@ -84,6 +91,8 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
                     detail = CHECKS[check](a, b, sheet, name)
                 elif check == "table-binding":
                     detail = CHECKS[check](a, b, sheet, table)
+                elif check == "number-format":
+                    detail = CHECKS[check](a, b, sheet, format_cells)
                 elif check == "legacy-note":
                     try:
                         detail = CHECKS[check](xlsx_note_receipt.read(a), xlsx_note_receipt.read(b),
@@ -121,6 +130,7 @@ def main(argv=None):
     p.add_argument("--table",action="append",help="one explicit ordinary ASCII table name for table-binding")
     p.add_argument("--require-approved-sha256",help="independently retained exact approved workbook bytes")
     p.add_argument("--note-range",help="finite selected A1 range for legacy-note")
+    p.add_argument("--format-cell",action="append",help="selected literal numeric cell for number-format")
     args = p.parse_args(argv)
     if args.name is not None and len(args.name)!=1:
         p.exit(2,"select exactly one named reference\n")
@@ -129,7 +139,7 @@ def main(argv=None):
     try:
         result, code = compare(args.approved, args.delivered, args.sheet, args.check,
                                normalize_filter_defaults=args.normalize_filter_defaults, name=None if args.name is None else args.name[0],
-                               table=None if args.table is None else args.table[0], approved_sha256=args.require_approved_sha256, note_range=args.note_range)
+                               table=None if args.table is None else args.table[0], approved_sha256=args.require_approved_sha256, note_range=args.note_range, format_cells=args.format_cell)
     except UNAVAILABLE:
         p.exit(2, "workbook review unavailable or invalid check selection\n")
     print(json.dumps(result, sort_keys=True))

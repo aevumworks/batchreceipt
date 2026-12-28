@@ -322,6 +322,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **Check selected table declarations:** [XLSX table binding receipt](XLSX-TABLE-BINDING-RECEIPT.md) distinguishes renamed, truncated or missing tables, column-name changes and totals-row roles even when cell values remain equal.
 - **Check selected named reference scope:** [XLSX name binding receipt](XLSX-NAMED-REFERENCE-RECEIPT.md) distinguishes global references and worksheet-local overrides even when formula text, saved cache and all worksheet XML bytes match. The local/import-export result is not a formula calculation.
 - **Conditional warnings despite equal values:** [Native XLSX rule replay](XLSX-CONDITIONAL-RULE-REPLAY.md) isolates stop flags and numeric priority without claiming renderer equivalence.
+- **Numeric presentation declarations:** [XLSX number format receipt](XLSX-NUMBER-FORMAT-RECEIPT.md) resolves selected direct/base format codes and rejects percentage, scaling or visibility changes independently of identical data.
 - **One receipt for workbook declarations:** [Combined XLSX declaration review](XLSX-DECLARATION-RECEIPT.md) runs selected merge, validation, print, filter, named-reference, table-binding and navigation checks against fixed byte snapshots, retaining mismatches and unavailable checks separately.
 
 - **CI and shell handoff:** [Preserve the actual acceptance status while saving JSON](SHELL-EXIT-RECEIPT.md) reproduces the Bash pipeline failure and gives a safe local wrapper.

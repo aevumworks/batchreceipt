@@ -53,3 +53,19 @@ and source bytes remain unchanged during verification.
 python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3
 python -B -m unittest discover -s examples -p test_xlsx_number_format_receipt.py -v
 ```
+
+## Include number formats in the same report-approval receipt
+
+The [combined declaration review](XLSX-DECLARATION-RECEIPT.md) can
+compare print scope and the selected numeric format declarations on
+the same immutable local copies:
+
+```sh
+python -S -B -m examples.xlsx_declaration_receipt approved.xlsx delivered.xlsx --sheet Report --check number-format --format-cell B2 --check print-scope --require-approved-sha256 APPROVED_SHA256
+```
+
+The native combined replay holds all DataFrame values equal. Control
+matches both, a format-only change fails only the number-format check,
+a print-only change fails only print scope, and the combined change
+fails both. Selecting a text cell makes the number-format check
+unavailable, while the detected print difference is still reported.

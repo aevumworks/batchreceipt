@@ -59,3 +59,50 @@ class NumberFormatReceiptTests(unittest.TestCase):
             with self.assertRaises(ValueError):compare(original,original,"Report",["B2"],"0"*64)
             with self.assertRaises(ValueError):compare(original,original,"Report",["B2","B2"],pin)
             with self.assertRaises(ValueError):compare(original,original,"Report",["A2"],pin)
+
+    def test_number_format_and_print_scope_independent(self):
+        import openpyxl
+        import pandas as pd
+        import xlsxwriter
+        from examples.xlsx_declaration_receipt import compare as composed
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            original=root/"original.xlsx"
+            with xlsxwriter.Workbook(original) as book:
+                s=book.add_worksheet("Report")
+                s.write_row("A1",["metric","value"])
+                s.write("A2","share");s.write_number("B2",0.125,book.add_format({"num_format":"0.000%"}))
+                s.write("A3","amount");s.write_number("B3",1000)
+                s.print_area("A1:B3")
+            with ZipFile(original) as arc:
+                parts={n:arc.read(n) for n in arc.namelist()}
+            style=parts["xl/styles.xml"]
+            workbook=parts["xl/workbook.xml"]
+            altered_style=style.replace(b'formatCode="0.000%"',b'formatCode="0.000"')
+            altered_print=workbook.replace(b"$A$1:$B$3",b"$A$1:$B$2")
+            self.assertNotEqual(style,altered_style)
+            self.assertNotEqual(workbook,altered_print)
+            pin=hashlib.sha256(original.read_bytes()).hexdigest()
+            checks=["number-format","print-scope"]
+            rows=[
+                ("control",style,workbook,["B2"],"match","match",0),
+                ("format",altered_style,workbook,["B2"],"different","match",1),
+                ("print",style,altered_print,["B2"],"match","different",1),
+                ("both",altered_style,altered_print,["B2"],"different","different",1),
+                ("unavailable",style,altered_print,["A2"],"unavailable","different",2),
+            ]
+            frame=pd.read_excel(original)
+            for name,stype,wtype,cells,fmt_status,print_status,code in rows:
+                candidate=root/(name+".xlsx")
+                with ZipFile(candidate,"w",ZIP_DEFLATED) as arc:
+                    for n,data in parts.items():
+                        arc.writestr(n,stype if n=="xl/styles.xml" else wtype if n=="xl/workbook.xml" else data)
+                pd.testing.assert_frame_equal(frame,pd.read_excel(candidate))
+                result,actual=composed(original,candidate,"Report",checks,approved_sha256=pin,format_cells=cells)
+                self.assertEqual(actual,code,(name,result))
+                self.assertEqual(result["checks"]["number-format"]["status"],fmt_status)
+                self.assertEqual(result["checks"]["print-scope"]["status"],print_status)
+            with self.assertRaises(ValueError):
+                composed(original,original,"Report",checks,format_cells=["B2"])
+            with self.assertRaises(ValueError):
+                composed(original,original,"Report",["print-scope"],approved_sha256=pin,format_cells=["B2"])

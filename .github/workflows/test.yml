@@ -41,6 +41,7 @@ jobs:
           --require test_xlsx_date_value_receipt.ActualDateSystemTests.test_raw_serial_and_decoded_date_are_different_contracts
           --require test_xlsx_date_value_receipt.ActualDateSystemTests.test_workbook_flag_only_changes_date_not_plain_integer
           --require test_xlsx_number_format_receipt.NumberFormatReceiptTests.test_native_same_worksheet_different_number_formats
+          --require test_xlsx_number_format_receipt.NumberFormatReceiptTests.test_number_format_and_print_scope_independent
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_exact_wrong_and_missing
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_multiple_qr_even_if_one_matches
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_utf8_and_final_newline_are_literal
