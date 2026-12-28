@@ -1057,3 +1057,12 @@ and header/total row roles via the selected worksheet's own relationship.
 Seven native variants preserve the same DataFrame; five change or remove
 the table declaration while the ordinary resave and cross-writer equivalent
 match. No Excel/structured-reference evaluation or workbook edit.
+
+### Check the delivery sequence of presentation slides (development source)
+
+[Slide sequence receipt](examples/PPTX-SLIDE-SEQUENCE-RECEIPT.md):
+all individual slide XML files can match while the assembled slideshow
+runs in a different order. Check ordered slide IDs, visibility and
+referenced slide XML against a pinned approved PPTX without installing
+an office application. This is a narrow read-only revision acceptance
+check, not a rendering or semantic comparison.

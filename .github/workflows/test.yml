@@ -16,7 +16,7 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install optional receipt and replay test dependencies
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
-        run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2 pypdfium2==5.13.0 reportlab==4.4.10 pypdf==6.21.4 pyarrow==25.0.1 pytest==8.4.2 ezdxf==1.4.5 pymupdf==1.26.6 safetensors==0.6.2 openai==3.76.1 httpx2==2.18.2
+        run: python -m pip install openpyxl==3.1.5 XlsxWriter==3.3.5 pandas==2.2.3 lxml==6.1.1 tabulate==0.9.0 markdown-it-py==3.0.0 mdurl==0.1.2 jsonschema==4.26.0 Pillow==13.0.0 qrcode==8.3.1 zxing-cpp==3.2.2 pypdfium2==5.13.0 reportlab==4.4.10 pypdf==6.21.4 pyarrow==25.0.1 pytest==8.4.2 ezdxf==1.4.5 pymupdf==1.26.6 safetensors==0.6.2 openai==3.76.1 httpx2==2.18.2 python-pptx==1.0.2
       - name: Install Poppler for required tag-order replay
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |
@@ -75,6 +75,9 @@ jobs:
           --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_same_values_different_filter_declarations
           --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_cross_writer_schema_defaults
           --require test_xlsx_navigation_receipt.NavigationReceiptTests.test_native_equal_sheet_data_different_navigation
+          --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_native_same_slide_parts_different_navigation
+          --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_all_six_order_permutations
+          --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_refuse_duplicate_ids_and_wrong_pin
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_independent_declaration_delivery
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_navigation_and_selected_sheet_are_independent
           --require test_xlsx_declaration_receipt.DeclarationReceiptTests.test_native_autofilter_and_print_scope_same_snapshots
