@@ -118,6 +118,7 @@ jobs:
           --require test_docx_revision_receipt.DocxRevisionTests.test_literal_markers_and_refuse_unsupported_source
           --require test_docx_table_layout_receipt.NativeTableLayoutTests.test_native_same_text_lost_row_declarations
           --require test_docx_bookmark_receipt.NativeBookmarkTests.test_merge_keeps_literal_text_but_can_break_bookmark
+          --require test_docx_bookmark_receipt.NativeBookmarkTests.test_vertical_merge_retains_markers_but_changes_range_or_continuation
           --require test_docx_section_marginalia_receipt.NativeMarginaliaTests.test_linked_section_header_footer_and_page_flags
           --require test_docx_table_layout_receipt.TableLayoutTests.test_same_text_and_counts_missing_flags
           --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_native_slide_to_pdf_policy_receipt

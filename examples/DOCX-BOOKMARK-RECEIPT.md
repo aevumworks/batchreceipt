@@ -15,7 +15,8 @@ anchor, ambiguous bookmark names/IDs and unpaired markers. The user-facing
 result never emits the original text or bookmark names. It does not
 follow URLs, alter files, resolve field codes, visit rendered destinations,
 or certify document fidelity. Identical text ranges at different locations
-are intentionally not distinguished, nor are columns, layout, whitespace
+are intentionally not distinguished except for entry into or exit from a
+vertical continuation cell; columns, layout, whitespace
 outside w:t, tracked visibility, or other story parts. Trusted settled
 inputs only; the same package and XML size bounds as the hyperlink receipt
 apply, plus bounded marker/range work.
@@ -29,3 +30,16 @@ python -B -m unittest examples.test_docx_bookmark_receipt -v
 Exit 0 means selected declarations and text ranges match, 1 means mismatch,
 2 means unsupported/malformed evidence. This is an independent receiver
 check, not an upstream patch.
+
+## Vertical merge calibration
+
+The native 1.2.0 test also merges two rows, using populated and empty
+bookmark targets both at cell level and within a paragraph. In the populated
+cell-level case the bookmark name and markers survive, but the text moves
+to the restart cell and its bookmark now wraps no literal text. In the
+empty cell-level case text-range and link bindings still match, yet both
+markers remain within the continuation cell. The receipt now independently
+compares the continuation-cell status of each start/end marker. A normal
+cell and a restart cell are not distinguished, so the two inline controls
+still pass. This is OOXML structural evidence, not a claim about Word
+rendering or exact navigation geometry.
