@@ -1106,6 +1106,8 @@ checks separately. The public beta.2 does not include this option.
 batchreceipt --verify-stage --contract approved.json --stage received --require-contract-sha256 APPROVED_SHA256
 ```
 
+[Workbook calculation-policy receipt](examples/XLSX-CALCULATION-POLICY-RECEIPT.md): three actual XlsxWriter workbooks preserve identical worksheet XML, formulas and saved results but differ in calculation declarations. Explicit pinned workbook and batch checks reject policy drift without recalculating formulas.
+
 For delivered report workbooks, the [pinned batch XLSX review](examples/XLSX-BATCH-REVIEW.md) separately verifies per-job selected cell intent, edit-policy and print declarations against one approved workbook template. It reviews existing files only, without launching a producer.
 
 This separate read-only mode validates the existing ordinary directory

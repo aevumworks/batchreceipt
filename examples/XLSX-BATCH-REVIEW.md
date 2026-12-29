@@ -67,6 +67,9 @@ the stage, no security or password enforcement assessment. Do not
 treat stored cache equality as proof of a recalculation. If not selecting `edit-policy`, set `policy_cells` to an empty list.
 `conditional-rule` selects the supported literal numeric RGB declaration
 checks described in [conditional rule replay](XLSX-CONDITIONAL-RULE-REPLAY.md).
+`calculation-policy` selects the explicit workbook-level calculation settings
+from the pinned template, independent of formula/cache values. See
+[calculation policy replay](XLSX-CALCULATION-POLICY-RECEIPT.md).
 
 ```sh
 python -B -m unittest examples.test_xlsx_batch_review -v

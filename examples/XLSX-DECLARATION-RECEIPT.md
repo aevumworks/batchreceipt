@@ -270,3 +270,7 @@ snapshots. It requires an independent approved digest and explicit cells.
 Unsupported credential-bearing declarations make only this check
 unavailable (JSON retains any separate print differences). This is not
 a password, encryption or edit-enforcement audit.
+
+The workbook-level `calculation-policy` check needs no selected sheet
+when used alone, but requires independently retained approved bytes.
+See [the actual calculation policy replay](XLSX-CALCULATION-POLICY-RECEIPT.md).

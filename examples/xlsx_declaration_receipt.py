@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt, xlsx_chart_binding_receipt, xlsx_protection_receipt, xlsx_conditional_rule_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt, xlsx_chart_binding_receipt, xlsx_protection_receipt, xlsx_conditional_rule_receipt, xlsx_calculation_policy_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
@@ -25,6 +25,7 @@ CHECKS = {
     "chart-binding": xlsx_chart_binding_receipt.compare,
     "edit-policy": xlsx_protection_receipt.compare_snapshots,
     "conditional-rule": xlsx_conditional_rule_receipt.compare,
+    "calculation-policy": xlsx_calculation_policy_receipt.compare,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -49,7 +50,7 @@ def snapshot(path, destination):
 
 
 def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=False, name=None, table=None, approved_sha256=None, note_range=None, format_cells=None, policy_cells=None):
-    if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation"} and not sheet):
+    if not checks or len(checks) != len(set(checks)) or set(checks) - CHECKS.keys() or (set(checks) - {"navigation","calculation-policy"} and not sheet):
         raise ValueError("select each requested declaration check exactly once")
     if normalize_filter_defaults and "autofilter" not in checks:
         raise ValueError("filter defaults require the autofilter check")
@@ -82,6 +83,8 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
         raise ValueError("policy cells require the edit-policy check")
     if "conditional-rule" in checks and approved_sha256 is None:
         raise ValueError("conditional-rule requires an independent approved digest")
+    if "calculation-policy" in checks and approved_sha256 is None:
+        raise ValueError("calculation-policy requires an independent approved digest")
     if "chart-binding" in checks and approved_sha256 is None:
         raise ValueError("chart-binding requires an independent approved digest")
     if approved_sha256 is not None and (not isinstance(approved_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",approved_sha256)):
@@ -96,7 +99,7 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
         results = {}
         for check in checks:
             try:
-                if check == "navigation":
+                if check in {"navigation","calculation-policy"}:
                     detail = CHECKS[check](a, b)
                 elif check == "autofilter":
                     detail = CHECKS[check](a, b, sheet, normalize_defaults=normalize_filter_defaults)

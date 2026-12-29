@@ -17,8 +17,9 @@ from examples.xlsx_formula_cache_receipt import review as cell_review,validate_e
 from examples.xlsx_protection_receipt import compare_snapshots as edit_review
 from examples.xlsx_print_scope_receipt import compare as print_review
 from examples.xlsx_conditional_rule_receipt import compare as rule_review
+from examples.xlsx_calculation_policy_receipt import compare as calc_review
 
-CHECKS={"edit-policy","print-scope","conditional-rule"}
+CHECKS={"edit-policy","print-scope","conditional-rule","calculation-policy"}
 UNAVAILABLE=(OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,BadZipFile,ET.ParseError,SyntaxError)
 PLAN_ERRORS=UNAVAILABLE+(ContractError,RecursionError)
 MAX_PLAN=1024*1024
@@ -127,6 +128,7 @@ def observe(template,stage,plan_file,pin):
                             if key=="cells":ok=cell_review(delivered,j["cells"])["matched"]
                             elif key=="edit-policy":ok=edit_review(reference,delivered,plan["sheet"],plan["policy_cells"])["matches"]
                             elif key=="conditional-rule":ok=rule_review(reference,delivered,plan["sheet"])["matches"]
+                            elif key=="calculation-policy":ok=calc_review(reference,delivered)["matches"]
                             else:ok=print_review(reference,delivered,plan["sheet"])["matches"]
                         except UNAVAILABLE:row["checks"][key]="unavailable"
                         else:row["checks"][key]="match" if ok else "different"
