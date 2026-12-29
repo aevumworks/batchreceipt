@@ -1,0 +1,25 @@
+name: Native TIFF container receipt
+on:
+  push:
+    paths: ['.github/workflows/tiff-container-native.yml','examples/tiff_container*.py','examples/test_tiff_container_receipt.py','examples/tiff-container-observed.json','examples/TIFF-CONTAINER-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/tiff-container-native.yml','examples/tiff_container*.py','examples/test_tiff_container_receipt.py','examples/tiff-container-observed.json','examples/TIFF-CONTAINER-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_tiff_container_receipt
+      - run: python -S -OB -m unittest examples.test_tiff_container_receipt
+      - run: python -m pip install Pillow==13.0.0 tifffile==2026.12.12 numpy==2.3.5
+      - run: |
+          python -B -m examples.tiff_container_replay > actual.json
+          python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/tiff-container-observed.json'))"

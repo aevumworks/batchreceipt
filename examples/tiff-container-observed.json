@@ -1,0 +1,276 @@
+{
+  "Pillow": "13.0.0",
+  "cases": [
+    {
+      "codec": "raw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "L",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "raw",
+      "container": "bigtiff",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "L",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_lzw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "L",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_lzw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "L",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_adobe_deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "L",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_adobe_deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "L",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "packbits",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "L",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "packbits",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "L",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "jpeg",
+      "container": "classic",
+      "lossless_pixels_match": null,
+      "matched": true,
+      "mode": "L",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "jpeg",
+      "container": "classic",
+      "lossless_pixels_match": null,
+      "matched": false,
+      "mode": "L",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "raw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "RGB",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "raw",
+      "container": "bigtiff",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "RGB",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_lzw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "RGB",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_lzw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "RGB",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_adobe_deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "RGB",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_adobe_deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "RGB",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "packbits",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "RGB",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "packbits",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "RGB",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "jpeg",
+      "container": "classic",
+      "lossless_pixels_match": null,
+      "matched": true,
+      "mode": "RGB",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "jpeg",
+      "container": "classic",
+      "lossless_pixels_match": null,
+      "matched": false,
+      "mode": "RGB",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "raw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "raw",
+      "container": "bigtiff",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_lzw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_lzw",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "I;16",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_adobe_deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "tiff_adobe_deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "I;16",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "packbits",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": false,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "packbits",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": false,
+      "mode": "I;16",
+      "requested_big": true,
+      "writer": "Pillow"
+    },
+    {
+      "codec": "deflate",
+      "container": "classic",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": false,
+      "writer": "tifffile"
+    },
+    {
+      "codec": "deflate",
+      "container": "bigtiff",
+      "lossless_pixels_match": true,
+      "matched": true,
+      "mode": "I;16",
+      "requested_big": true,
+      "writer": "tifffile"
+    }
+  ],
+  "tifffile": "2026.12.12"
+}
