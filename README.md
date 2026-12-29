@@ -1119,3 +1119,9 @@ API, package installation or automatic external transfer is required.
 The chart-binding check is also available in the [fixed-snapshot combined XLSX receipt](examples/XLSX-DECLARATION-RECEIPT.md#chart-binding-and-print-scope-on-the-same-approved-bytes); explicit independent SHA-256 pin required.
 
 Try the four-check workbook workflow: `python -B -m examples.try_xlsx_review --with-chart`. Same data, four independent declaration checks, actual pandas data-only export. See [trial results](examples/observed-xlsx-chart-review-trial.json).
+
+[Selected XLSX chart cache receipt](examples/XLSX-CHART-CACHE-RECEIPT.md): five
+native workbooks with byte-identical worksheet XML and chart references expose
+four stored-cache differences (value, label, order, missing point). The pinned
+snapshot receipt independently verifies exact cached points without rendering or
+evaluating formulas.

@@ -342,3 +342,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [Pinned batch XLSX acceptance](XLSX-BATCH-REVIEW.md): a configurable per-job cell contract plus one approved edit/print template, on fixed local snapshots.
 - [XLSX edit-policy receipt](XLSX-EDIT-POLICY-RECEIPT.md): password-free sheet protection and selected cell lock/hidden declarations, independent of identical values and formulas.
 - [XLSX chart binding receipt](XLSX-CHART-BINDING-RECEIPT.md): selected single chart’s category/value reference declarations and series order, separate from worksheet values.
+
+- [XLSX chart cache receipt](XLSX-CHART-CACHE-RECEIPT.md): independently pinned selected chart references and stored numeric/text points, separate from recalculated results.

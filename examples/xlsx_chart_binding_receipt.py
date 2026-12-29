@@ -24,7 +24,7 @@ def relationship(z,part,rid,kind,folder):
     if not re.fullmatch(r"xl/"+folder+r"/[A-Za-z0-9_-]+\.xml",t):raise ValueError("unsupported chart path")
     return t
 
-def read(path,sheet):
+def read(path,sheet,*,include_cache=False):
     path=Path(path)
     page,part=selected_worksheet(path,sheet,with_part=True)
     drawings=page.findall(tag(S,"drawing"))
@@ -55,7 +55,10 @@ def read(path,sheet):
                 raise ValueError("unsupported range source")
             formulas=groups[0][0].findall(tag(C,"f"))
             if len(formulas)!=1:raise ValueError("missing range formula")
-            return target(formulas[0].text,names)
+            reference=target(formulas[0].text,names)
+            if not include_cache:return reference
+            from examples.xlsx_chart_cache_receipt import cache_values
+            return {"reference":reference,"cache":cache_values(groups[0][0],reference)}
         records=[]
         for ser in series:
             order=ser.findall(tag(C,"order"))
