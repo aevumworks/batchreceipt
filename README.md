@@ -6,6 +6,8 @@
 
 **Verified literal CSV-to-XLSX (development source):** [Row-major writer](examples/CSV-LITERAL-XLSX.md) writes and independently checks every exact literal field, avoiding silent omissions in the measured constant-memory export case.
 
+**Word internal navigation QA (development source):** run `python -S -B -m examples.try_docx_bookmark_batch` from the extracted source ZIP. Verify intact, lost, relocated and missing document deliveries with no Office, writer or third-party packages. [Guide](examples/DOCX-BOOKMARK-RECEIPT.md#try-a-complete-batch-without-office-or-dependencies).
+
 **Workbook batch QA (development source):** [download the source ZIP](https://github.com/aevumworks/batchreceipt/archive/refs/heads/main.zip), extract it, install only the workbook reader with `python -m pip install openpyxl==3.1.5`, and run `python -B -m examples.try_xlsx_batch`. Included fictional workbooks demonstrate correct, changed, and missing delivery; no Office, workbook writer, account, API, or producer execution. [Use your own independently approved CSV and template](examples/XLSX-BATCH-REVIEW.md). For a two-delivery QA trial, run `python -B -m examples.try_xlsx_resubmission` ([details](examples/XLSX-RESUBMISSION-RECEIPT.md)).
 
 
