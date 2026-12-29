@@ -63,6 +63,40 @@ class CsvLiteralXlsxTests(unittest.TestCase):
             before=digest(out2)
             with self.assertRaises(FileExistsError):operate("write",src,out2,pin)
             self.assertEqual(digest(out2),before)
+    def test_native_spreadsheet_escape_boundary(self):
+        try:import xlsxwriter,openpyxl
+        except ImportError:self.skipTest("requires native XLSX reader and writer")
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            for i,value in enumerate(("a\rb","a\r\nb","_x000D_","_x000A_","_x005F_","_x0041_","_X000D_","_x005F_x000D_")):
+                with self.subTest(value=repr(value)):
+                    src=root/f"input{i}.csv";out=root/f"output{i}.xlsx"
+                    with src.open("w",encoding="utf8",newline="") as f:
+                        csv.writer(f).writerows([["field"],[value]])
+                    pin=digest(src)
+                    with self.assertRaisesRegex(ValueError,"spreadsheet escape boundary"):
+                        operate("write",src,out,pin)
+                    self.assertFalse(out.exists())
+                    # openpyxl reports exact source text for its own unescaped
+                    # inline strings; that alone cannot prove Excel Xstring semantics.
+                    w=openpyxl.Workbook(write_only=True);t=w.create_sheet("Data")
+                    t.append(["field"]);t.append([value]);w.save(out)
+                    b=openpyxl.load_workbook(out,read_only=True)
+                    try:self.assertEqual(b.active["A2"].value,value)
+                    finally:b.close()
+                    before=digest(out)
+                    with self.assertRaisesRegex(ValueError,"spreadsheet escape boundary"):
+                        operate("verify",src,out,pin)
+                    self.assertEqual(digest(out),before);self.assertEqual(digest(src),pin)
+            p=subprocess.run([sys.executable,"-B","-m","examples.csv_literal_xlsx","verify",str(src),str(out),"--require-csv-sha256",pin],cwd=ROOT,capture_output=True,timeout=30)
+            self.assertEqual(p.returncode,2);self.assertIn(b"no normalization performed",p.stderr)
+            self.assertNotIn(value.encode(),p.stderr)
+            src=root/"normal-crlf.csv";out=root/"normal-crlf.xlsx"
+            with src.open("w",encoding="utf8",newline="") as f:
+                csv.writer(f).writerows([["field"],["a\nb"],["a\tb"],["😀"],["_x000_"]])
+            self.assertEqual(operate("write",src,out,digest(src))["literal_cells"],5)
+            self.assertEqual(operate("verify",src,out,digest(src))["literal_cells"],5)
+
     def test_snapshot_rejects_wrong_pin_without_optional_dependencies(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);src=root/"input.csv";out=root/"out.xlsx";src.write_text("a\n")

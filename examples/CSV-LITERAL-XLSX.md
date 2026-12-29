@@ -49,7 +49,16 @@ The writer snapshots the approved source, accepts a nonempty
 rectangular table of at most 100,000 rows, 128 columns and 1,000,000
 cells (32 MiB input). Unsupported control characters, cells exceeding
 Excel's string length, malformed/ragged or unverified input are
-rejected. It streams rows through XlsxWriter constant-memory mode
+rejected. Ordinary CRLF **record separators** are supported, as are LF
+and tab within quoted fields. Embedded CR/CRLF and escape-shaped literal
+text such as `_x000D_` are refused in both modes until independently
+verified spreadsheet semantics are available. XlsxWriter encodes these
+using SpreadsheetML escapes; the pinned openpyxl reader can expose raw
+escape spellings instead. An openpyxl-created workbook can also return
+the original literal spelling without demonstrating Microsoft Excel
+semantics. See [Microsoft’s ST_Xstring implementation
+notes](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/d34ae755-c53f-4a44-a363-c6dd3ee018a4).
+No silent newline or escape normalization is performed. It streams rows through XlsxWriter constant-memory mode
 and verifies the staged workbook before an exclusive same-directory
 hard-link publication. Existing output is never overwritten. A
 filesystem that cannot support the exclusive hard link fails with no

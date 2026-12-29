@@ -11,8 +11,12 @@ MAX_ROWS=100_000
 MAX_COLS=128
 MAX_CELLS=1_000_000
 SHEET="Data"
+# openpyxl does not independently decode every SpreadsheetML Xstring form.
+# Until a second semantic reader is calibrated, refuse ambiguous source fields.
+XSTRING_LIKE=re.compile(r"_[xX][0-9A-Fa-f]{4}_")
 
 class Difference(ValueError):pass
+class UnsupportedXstring(ValueError):pass
 
 def snapshot(source,target):
     initial=ordinary(source)
@@ -42,6 +46,8 @@ def csv_rows(path):
                 raise ValueError("nonempty rectangular bounded CSV required")
             if any(len(v.encode("utf-16-le"))//2>32767 or any(ord(c)<32 and c not in "\t\n\r" or ord(c) in (0xfffe,0xffff) for c in v) for v in row):
                 raise ValueError("unsupported cell text")
+            if any("\r" in v or XSTRING_LIKE.search(v) for v in row):
+                raise UnsupportedXstring("unsupported literal spreadsheet escape boundary")
             yield row
     if not count:raise ValueError("empty CSV")
 
@@ -118,6 +124,8 @@ def main(argv=None):
     try:r=operate(a.mode,a.csv,a.xlsx,a.require_csv_sha256)
     except Difference:
         print(json.dumps({"matches":False,"mode":a.mode,"reason":"literal comparison differs"},sort_keys=True));return 1
+    except UnsupportedXstring:
+        p.exit(2,"unsupported literal spreadsheet escape boundary: embedded carriage return or escape-shaped text; no normalization performed\n")
     except Exception:
         # Reader/writer errors can include source values; keep the CLI receipt private.
         p.exit(2,"conversion or review unavailable; check input, pin, supported filesystem and reader/writer dependencies\n")
