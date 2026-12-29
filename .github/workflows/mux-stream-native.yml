@@ -1,9 +1,9 @@
 name: Native mux stream identity
 on:
   push:
-    paths: ['.github/workflows/mux-stream-native.yml','examples/mux_stream_identity*.py','examples/test_mux_stream_identity_receipt.py','examples/MUX-STREAM-IDENTITY.md','examples/mux-stream-identity-observed.json','examples/README.md']
+    paths: ['.github/workflows/mux-stream-native.yml','examples/mux_stream_identity*.py','examples/test_mux_stream_identity_receipt.py','examples/MUX-STREAM-IDENTITY.md','examples/mux-stream-*-observed.json','examples/README.md']
   pull_request:
-    paths: ['.github/workflows/mux-stream-native.yml','examples/mux_stream_identity*.py','examples/test_mux_stream_identity_receipt.py','examples/MUX-STREAM-IDENTITY.md','examples/mux-stream-identity-observed.json','examples/README.md']
+    paths: ['.github/workflows/mux-stream-native.yml','examples/mux_stream_identity*.py','examples/test_mux_stream_identity_receipt.py','examples/MUX-STREAM-IDENTITY.md','examples/mux-stream-*-observed.json','examples/README.md']
 permissions:
   contents: read
 jobs:
@@ -22,4 +22,10 @@ jobs:
       - run: python -S -B -m unittest examples.test_mux_stream_identity_receipt examples.test_example_guide
       - run: |
           python -B -m examples.mux_stream_identity_replay > actual.json
-          python -c "import json; a=json.load(open('actual.json')); b=json.load(open('examples/mux-stream-identity-observed.json')); assert a['moviepy_distribution']==b['moviepy_distribution'] and a['cases']==b['cases']; print(a['ffmpeg'])"
+          python -c "import json; a=json.load(open('actual.json')); b=json.load(open('examples/mux-stream-*-observed.json')); assert a['moviepy_distribution']==b['moviepy_distribution'] and a['cases']==b['cases']; print(a['ffmpeg'])"
+
+      - run: |
+          python -S -B -m examples.mux_stream_cli_replay > cli.json
+          python -c "import json; assert json.load(open('cli.json'))==json.load(open('examples/mux-stream-cli-observed.json'))"
+          python -B -m examples.mux_stream_bounded_replay > bounded.json
+          python -c "import json; a=json.load(open('bounded.json')); b=json.load(open('examples/mux-stream-bounded-observed.json')); assert all(a[k]==b[k] for k in ('decoded_video_bytes','decoded_frames','stream_sha_matches','smaller_budget_refused')); print(a)"

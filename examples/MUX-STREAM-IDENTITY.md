@@ -22,9 +22,9 @@ and frame counts, and decoded interleaved PCM-s16le bytes, channels,
 sample rate and sample counts to separately captured intended streams.
 Even the same dimensions/channels do not prove content identity.
 The receipt is a small lossless-fixture reference, not an arbitrary
-media-validation or timing/sync certificate. The current capture helper
-buffers decoded data before enforcing the fixture size limit; use only
-these bounded synthetic samples, not untrusted or large media.
+media-validation or timing/sync certificate. The capture helper now hashes stdout incrementally; its byte/time limits
+apply to the Python capture, not all decoder internal allocations.
+Do not use it as a sandbox for untrusted media.
 
 ```sh
 python -m pip install moviepy==2.2.1
@@ -34,3 +34,36 @@ python -S -B -m unittest examples.test_mux_stream_identity_receipt
 ```
 
 [Recorded observations](mux-stream-identity-observed.json).
+
+## Use a bounded local decoded-stream receipt
+
+For approved, stable local Matroska files, each containing exactly one
+video and exactly one audio stream, independently capture the intended
+sources before the merge (requires FFmpeg and FFprobe, not MoviePy):
+
+```python
+from examples.mux_stream_identity_receipt import capture
+video = capture("intended-video.mkv")
+audio = capture("intended-audio.mkv")
+approved = {"video": video["video"], "audio": audio["audio"]}
+# Save as approved.json and independently retain its SHA-256.
+```
+
+```sh
+python -S -B -m examples.mux_stream_identity_receipt delivered.mkv --approved approved.json --require-plan-sha256 APPROVED_SHA256 --max-decoded-bytes 67108864 --seconds 30
+```
+
+Exit 0 matches, 1 mismatch, 2 evidence unavailable. Each decode's
+byte budget refuses excess bytes rather than accepting a truncated prefix;
+the deadline applies per child subprocess. The probe is separately bounded.
+The two inputs and output are never modified. Original files must remain
+stable throughout capture; a stat comparison is not an atomic snapshot.
+This helper does not validate frame timestamps, audio/video synchronization,
+color metadata, all codecs, or decoder memory/RSS.
+
+A real 180-frame 256×256 diagnostic clip decodes to 35,389,440 RGB bytes.
+Streaming and buffered SHA-256 agree. Local Python tracemalloc peak
+was 70,911,665 bytes buffered versus 143,263 bytes streaming (not total
+process memory). A 4 MiB cap refuses that same clip. Five actual CLI
+checks also reject wrong same-shape audio/video, a stale pin and an
+insufficient decode budget, while the approved merge passes.

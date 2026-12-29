@@ -1,0 +1,9 @@
+{
+  "buffered_python_peak": 70911665,
+  "decoded_frames": 180,
+  "decoded_video_bytes": 35389440,
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "smaller_budget_refused": true,
+  "stream_sha_matches": true,
+  "streamed_python_peak": 143263
+}

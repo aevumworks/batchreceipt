@@ -1,0 +1,24 @@
+{
+  "decisions": [
+    {
+      "case": "correct",
+      "exit": 0
+    },
+    {
+      "case": "wrong_audio_same_shape",
+      "exit": 1
+    },
+    {
+      "case": "wrong_video_same_shape",
+      "exit": 1
+    },
+    {
+      "case": "stale_pin",
+      "exit": 2
+    },
+    {
+      "case": "decode_budget",
+      "exit": 2
+    }
+  ]
+}
