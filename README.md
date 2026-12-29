@@ -4,7 +4,7 @@
 
 [Choose a use case and a working example](examples/README.md).
 
-**Workbook batch QA (development source):** [download the source ZIP](https://github.com/aevumworks/batchreceipt/archive/refs/heads/main.zip), extract it, install only the workbook reader with `python -m pip install openpyxl==3.1.5`, and run `python -B -m examples.try_xlsx_batch`. Included fictional workbooks demonstrate correct, changed, and missing delivery; no Office, workbook writer, account, API, or producer execution. [Use your own independently approved CSV and template](examples/XLSX-BATCH-REVIEW.md).
+**Workbook batch QA (development source):** [download the source ZIP](https://github.com/aevumworks/batchreceipt/archive/refs/heads/main.zip), extract it, install only the workbook reader with `python -m pip install openpyxl==3.1.5`, and run `python -B -m examples.try_xlsx_batch`. Included fictional workbooks demonstrate correct, changed, and missing delivery; no Office, workbook writer, account, API, or producer execution. [Use your own independently approved CSV and template](examples/XLSX-BATCH-REVIEW.md). For a two-delivery QA trial, run `python -B -m examples.try_xlsx_resubmission` ([details](examples/XLSX-RESUBMISSION-RECEIPT.md)).
 
 
 **Batch API result recovery (development source):** [download the source ZIP](https://github.com/aevumworks/batchreceipt/archive/refs/heads/main.zip), extract it, and run `python -S -B -m examples.try_batch_recovery` from the extracted directory. One local, fictional trial checks incomplete downloads, exact request-row candidates, and independently verified recovery without making any model/API calls. [Guide](examples/BATCH-ID-RECEIPT.md).

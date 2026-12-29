@@ -1,0 +1,35 @@
+{
+  "cases": [
+    {
+      "a": "unchanged_accepted",
+      "b": "recovered",
+      "case": "fixed_only",
+      "current_exit": 0,
+      "reconciliation_exit": 0
+    },
+    {
+      "a": "changed_still_matching",
+      "b": "recovered",
+      "case": "fixed_plus_metadata_change",
+      "current_exit": 0,
+      "reconciliation_exit": 1
+    },
+    {
+      "a": "unchanged_accepted",
+      "b": "unresolved",
+      "case": "missing_b",
+      "current_exit": 1,
+      "reconciliation_exit": 1
+    },
+    {
+      "a": "unavailable",
+      "b": "recovered",
+      "case": "unreadable_a",
+      "current_exit": 2,
+      "reconciliation_exit": 2
+    }
+  ],
+  "demo_ok": true,
+  "fixtures_unchanged": true,
+  "producer_executed": false
+}

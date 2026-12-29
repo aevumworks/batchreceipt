@@ -52,3 +52,30 @@ runs without the workbook dependency:
 python -B -m unittest examples.test_xlsx_batch_reconcile -v
 python -O -B -m unittest examples.test_xlsx_batch_reconcile -v
 ```
+
+## One-command trial using included workbooks
+
+From the complete development source, install only the workbook reader
+(`python -m pip install openpyxl==3.1.5`) and run:
+
+```sh
+python -B -m examples.try_xlsx_resubmission
+```
+
+This runs the actual CSV compiler, batch review and reconciliation CLIs
+on temporary copies of the four original pinned source fixtures. No
+workbook writer, Office, API or account is needed.
+
+| Second delivery | Current receipt exit | Reconciliation exit |
+| --- | ---: | ---: |
+| B corrected, previously accepted A byte-identical | 0 | 0 |
+| B corrected, A document title changed but selected checks match | 0 | 1 |
+| B missing, A unchanged | 1 | 1 |
+| B corrected, A unreadable | 2 | 2 |
+
+The second case edits only the title in the workbook's core-properties
+member. It verifies that all other decompressed ZIP members are identical,
+and independently reads the new title using openpyxl. Exit 1 asks for
+review of the changed snapshot, not for a rerun and not a claim of
+broken cell values. Both the first receipt and all original fixtures
+remain unchanged. See [recorded outcomes](observed-xlsx-resubmission-demo.json).
