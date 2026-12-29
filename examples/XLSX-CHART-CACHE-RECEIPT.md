@@ -40,3 +40,25 @@ values and text caches only. A missing or incomplete delivered cache is a
 mismatch against a complete approved cache; malformed metadata is unavailable.
 Exit 0 exact selected declarations and caches match, 1 differ, 2 unavailable or
 wrong approval pin.
+
+## Check the same workbook's cache against literal source cells
+
+A copied stale reference cache can pass snapshot equivalence. The separate
+`xlsx_chart_source_receipt` checks selected stored cache points against raw
+literal cells in the *same pinned workbook*. It supports direct linear
+ranges and ordinary numeric, shared-string and inline-string cells; it does
+not use floating-point conversion, apply number/date formatting, calculate
+formulas, or render charts. It refuses a formula source, absent source cell,
+unsupported text representation or wrong workbook pin rather than pretend to
+know the result. It reports mismatching source coordinates, not cell values.
+
+```sh
+python -S -B -m examples.xlsx_chart_source_receipt delivered.xlsx --sheet Data --require-workbook-sha256 HEX
+python -m unittest examples.test_xlsx_chart_source_receipt -v
+```
+
+In the native stale workbook, identical approved/delivered snapshots pass the
+first receipt, but `B3` stores 20 while its chart point caches 200. The second
+receipt flags B3, stale labels and missing points; consistent charts pass.
+This establishes internal consistency only, not the truth of the underlying
+literal data or a viewer's output. Exit 0 matches, 1 inconsistent, 2 unavailable.

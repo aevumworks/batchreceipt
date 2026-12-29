@@ -52,6 +52,8 @@ jobs:
           --require test_xlsx_chart_cache_receipt.ChartCacheTests.test_native_equal_worksheet_and_binding_but_wrong_caches
           --require test_xlsx_chart_cache_receipt.ChartCacheTests.test_cli_pin_and_changed_cache
           --require test_xlsx_chart_cache_receipt.ChartCacheTests.test_decimal_no_rounding_or_float_alias
+          --require test_xlsx_chart_source_receipt.ChartLiteralSourceTests.test_dependency_free_inline_literals_wrong_cache_and_formula_refusal
+          --require test_xlsx_chart_source_receipt.ChartLiteralSourceTests.test_native_shared_strings_cache_staleness_and_sparse
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_exact_wrong_and_missing
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_multiple_qr_even_if_one_matches
           --require test_qr_payload_receipt.QRPayloadReceiptTest.test_utf8_and_final_newline_are_literal

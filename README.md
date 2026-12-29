@@ -1125,3 +1125,8 @@ native workbooks with byte-identical worksheet XML and chart references expose
 four stored-cache differences (value, label, order, missing point). The pinned
 snapshot receipt independently verifies exact cached points without rendering or
 evaluating formulas.
+
+A [same-workbook chart literal-source consistency receipt](examples/XLSX-CHART-CACHE-RECEIPT.md#check-the-same-workbooks-cache-against-literal-source-cells)
+independently catches a stale cache even when both compared workbooks carry the
+same stale data. It reports source coordinates and refuses formula sources,
+not a formula engine or chart renderer.
