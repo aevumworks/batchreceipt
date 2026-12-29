@@ -31,6 +31,26 @@ def main():
         if not json.loads(recovery_demo.stdout)["demo_ok"] or any(work.iterdir()):
             raise RuntimeError("installed recovery demo failed or wrote to working directory")
         print("Installed CLI: recovery demo verified in an unrelated empty directory.")
+        multi_raw=b"Group,A,A\n,qty,cost\nr0,001\nr1,002,003\n"
+        multi_pin=hashlib.sha256(multi_raw).hexdigest()
+        multi_source=work/"multiheader.csv";multi_source.write_bytes(multi_raw)
+        multi_out=work/"multiheader-padded.csv"
+        pad_cmd=[command,"--pad-multiheader-csv",str(multi_source),str(multi_out),"--source-sha256",multi_pin]
+        verify_cmd=[command,"--verify-multiheader-csv",str(multi_source),str(multi_out),"--source-sha256",multi_pin]
+        first=subprocess.run(pad_cmd,cwd=work,capture_output=True,text=True,check=True)
+        padded=multi_out.read_bytes()
+        if (not json.loads(first.stdout)["matched"] or
+            subprocess.run(pad_cmd,cwd=work,capture_output=True).returncode!=2 or
+            multi_out.read_bytes()!=padded):
+            raise RuntimeError("installed multiheader padding/exclusivity failed")
+        verified=subprocess.run(verify_cmd,cwd=work,capture_output=True,text=True,check=True)
+        if not json.loads(verified.stdout)["matched"]:raise RuntimeError("installed multiheader receipt failed")
+        multi_out.write_bytes(padded.replace(b"003",b""))
+        changed=subprocess.run(verify_cmd,cwd=work,capture_output=True,text=True)
+        if changed.returncode!=1 or json.loads(changed.stdout)["changed_cells"]!=1 or multi_source.read_bytes()!=multi_raw:
+            raise RuntimeError("installed multiheader negative control failed")
+        print("Installed CLI: multiheader CSV padding and literal verification passed.")
+
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
         compiler = shutil.which("batchreceipt-contract")

@@ -89,3 +89,22 @@ On two versions, two engines, original/padded input, and three fixtures,
 all 24 exports match bytes; eight frames lose r0. The explicit loader
 preserves both rows in all three fixtures on both versions. This does not
 claim a universal parser or preserve pandas dtype inference.
+
+## Standalone and installed CLI
+
+The development source now includes the same dependency-free padding and
+CSV delivery checks in the BatchReceipt entry point. Build the portable
+zipapp locally from this checkout; these options are not claimed for the
+previous beta.2 release.
+
+```sh
+python scripts/build_zipapp.py --out batchreceipt-source.pyz
+python batchreceipt-source.pyz --pad-multiheader-csv source.csv padded.csv --source-sha256 APPROVED_SHA256
+python batchreceipt-source.pyz --verify-multiheader-csv source.csv padded.csv --source-sha256 APPROVED_SHA256
+```
+
+The original example commands remain compatibility entry points for the
+same implementation. The installed console command uses the same two
+options. Byte-identical source/portable results and installed execution
+are covered by the CLI smoke tests; no pandas dependency is required for
+these two operations. In-memory frame verification still requires pandas.
