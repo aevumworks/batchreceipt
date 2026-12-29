@@ -23,6 +23,24 @@ defect. No spreadsheet engine is executed: the receipt cannot establish
 what Excel/LibreOffice will recalculate, whether the current cache is
 fresh, or whether future edits will change the result.
 
+### A real no-edit read/save boundary
+
+The same two libraries also reproduce an unrequested declaration change:
+read an XlsxWriter-created workbook with openpyxl and save it to a new
+file without editing any cell. Use two literal cells (3 and ID-001) so
+formula-cache changes cannot confound the result.
+
+| Original writer mode | After an openpyxl read/save | Receipt |
+| --- | --- | --- |
+| auto | Selected declaration unchanged | match |
+| manual | Adds `fullCalcOnLoad=true` while retaining manual mode and calcOnSave=false | different |
+| auto_except_tables | Selected declaration unchanged | match |
+
+All three preserve both cell values, but only two preserve the selected
+explicit policy. The difference in manual mode is an observed writer
+round trip, not a verdict about Excel's effective calculation behavior.
+The independent approval decides whether that explicit change is allowed.
+
 ## Inspect a pinned workbook
 
 ```sh

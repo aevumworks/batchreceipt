@@ -92,3 +92,34 @@ class CalculationPolicyTests(unittest.TestCase):
             self.assertEqual(proc.returncode,1,proc.stderr)
             self.assertEqual(json.loads(proc.stdout)["checks"]["calculation-policy"]["status"],"different")
             self.assertEqual(before,{f:sha(f) for f in files})
+
+    def test_native_openpyxl_resave_can_add_calculation_declaration(self):
+        try:import xlsxwriter,openpyxl
+        except ImportError:self.skipTest("requires native workbook writer and reader")
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for mode,expected_keys in (("auto",[]),("manual",["fullCalcOnLoad"]),
+                                       ("auto_except_tables",[])):
+                with self.subTest(mode=mode):
+                    source=root/(mode+".xlsx")
+                    delivered=root/(mode+"-resaved.xlsx")
+                    with xlsxwriter.Workbook(source) as w:
+                        w.set_calc_mode(mode)
+                        sheet=w.add_worksheet("Report")
+                        sheet.write_number(0,0,3);sheet.write_string(0,1,"ID-001")
+                    original_sha=sha(source)
+                    book=openpyxl.load_workbook(source)
+                    book.save(delivered);book.close()
+                    result=compare(source,delivered)
+                    self.assertEqual(result["different"],expected_keys)
+                    self.assertEqual(result["matches"],not expected_keys)
+                    for path in (source,delivered):
+                        book=openpyxl.load_workbook(path,read_only=True,data_only=True)
+                        self.assertEqual(list(book["Report"].values),[(3,"ID-001")])
+                        book.close()
+                    if mode=="manual":
+                        self.assertNotIn("fullCalcOnLoad",read(source))
+                        self.assertIs(read(delivered)["fullCalcOnLoad"],True)
+                        self.assertEqual(read(source)["calcMode"],"manual")
+                        self.assertEqual(read(delivered)["calcMode"],"manual")
+                    self.assertEqual(sha(source),original_sha)

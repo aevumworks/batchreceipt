@@ -88,6 +88,7 @@ jobs:
           --require test_xlsx_merge_receipt.MergeReceiptTests.test_native_relative_relationship_target
           --require test_xlsx_conditional_rule_replay.ConditionalRuleReplay.test_native_same_values_stop_and_priority
           --require test_xlsx_calculation_policy_receipt.CalculationPolicyTests.test_native_same_sheet_formulas_and_cached_results_batch_policy
+          --require test_xlsx_calculation_policy_receipt.CalculationPolicyTests.test_native_openpyxl_resave_can_add_calculation_declaration
           --require test_xlsx_conditional_rule_receipt.ConditionalRules.test_actual_workbook_controls
           --require test_xlsx_conditional_rule_receipt.ConditionalRules.test_native_literal_interval_arity_and_order
           --require test_xlsx_validation_receipt.ValidationReceiptTests.test_native_pandas_export_preserves_values_but_drops_validation
