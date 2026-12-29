@@ -64,6 +64,11 @@ color metadata, all codecs, or decoder memory/RSS.
 A real 180-frame 256×256 diagnostic clip decodes to 35,389,440 RGB bytes.
 Streaming and buffered SHA-256 agree. Local Python tracemalloc peak
 was 70,911,665 bytes buffered versus 143,263 bytes streaming (not total
-process memory). A 4 MiB cap refuses that same clip. Five actual CLI
+process memory). A 4 MiB cap refuses that same clip. Seven actual CLI
 checks also reject wrong same-shape audio/video, a stale pin and an
 insufficient decode budget, while the approved merge passes.
+
+Two additional native receiver controls preserve the correct first video
+and audio but add an extra audio stream, or omit the required audio
+stream. Both are refused (exit 2); matching the first streams is not
+proof that the delivered stream roster is correct.

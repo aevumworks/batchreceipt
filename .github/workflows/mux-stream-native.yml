@@ -22,7 +22,7 @@ jobs:
       - run: python -S -B -m unittest examples.test_mux_stream_identity_receipt examples.test_example_guide
       - run: |
           python -B -m examples.mux_stream_identity_replay > actual.json
-          python -c "import json; a=json.load(open('actual.json')); b=json.load(open('examples/mux-stream-*-observed.json')); assert a['moviepy_distribution']==b['moviepy_distribution'] and a['cases']==b['cases']; print(a['ffmpeg'])"
+          python -c "import json; a=json.load(open('actual.json')); b=json.load(open('examples/mux-stream-identity-observed.json')); assert a['moviepy_distribution']==b['moviepy_distribution'] and a['cases']==b['cases']; print(a['ffmpeg'])"
 
       - run: |
           python -S -B -m examples.mux_stream_cli_replay > cli.json

@@ -19,6 +19,14 @@
     {
       "case": "decode_budget",
       "exit": 2
+    },
+    {
+      "case": "unexpected_audio",
+      "exit": 2
+    },
+    {
+      "case": "missing_audio",
+      "exit": 2
     }
   ]
 }
