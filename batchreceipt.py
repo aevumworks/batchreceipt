@@ -105,7 +105,7 @@ def validate_contract(data, *, strict_directory_names=False):
             raise ContractError(f"duplicate input id: {ident!r}")
         ids.add(ident)
         for art in item["artifacts"]:
-            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256"}
+            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256", "expected_null_counts"}
                     or "path" not in art or art.get("kind", "file") not in
                     ("file", "nonempty", "json", "csv", "jsonl")):
                 raise ContractError(f"invalid artifact for {ident!r}")
@@ -123,6 +123,15 @@ def validate_contract(data, *, strict_directory_names=False):
                                            or type(art["expected_rows"]) is not int
                                            or art["expected_rows"] < 0):
                 raise ContractError("expected_rows requires kind=csv or jsonl and a nonnegative integer")
+            if "expected_null_counts" in art:
+                counts = art["expected_null_counts"]
+                if (art.get("kind") != "csv" or len(art.get("columns", [])) < 2
+                        or not isinstance(counts, dict) or not counts
+                        or not set(counts) <= set(art["columns"])
+                        or any(type(count) is not int or count < 0
+                               or ("expected_rows" in art and count > art["expected_rows"])
+                               for count in counts.values())):
+                    raise ContractError("expected_null_counts requires kind=csv, at least two explicit columns, and nonnegative per-column counts")
             if "expected_sha256" in art:
                 digest = art["expected_sha256"]
                 if not valid_sha256(digest):
@@ -191,12 +200,12 @@ def contract_from_csv(path, *, strict_directory_names=False):
         reader = csv.reader(stream, strict=True)
         header = next(reader, None)
         required = ["input_id", "path", "kind"]
-        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json"}
+        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json", "expected_null_counts_json"}
         if (header is None or header[:3] != required
                 or len(set(header)) != len(header)
                 or any(name not in optional for name in header[3:])):
             raise ContractError("expected CSV header input_id,path,kind followed by unique optional"
-                                " expected_sha256,identity_key,expected_rows,columns_json columns")
+                                " expected_sha256,identity_key,expected_rows,columns_json,expected_null_counts_json columns")
         for row in reader:
             if len(row) != len(header):
                 raise ContractError(f"expected {len(header)} fields at CSV line {reader.line_num}")
@@ -212,12 +221,12 @@ def contract_from_csv(path, *, strict_directory_names=False):
                     if not value.isascii() or not value.isdecimal() or len(value) > 19:
                         raise ContractError("expected_rows CSV cell must contain 1–19 ASCII digits")
                     artifact[name] = int(value)
-                elif name == "columns_json":
+                elif name in ("columns_json", "expected_null_counts_json"):
                     try:
-                        artifact["columns"] = json.loads(value, object_pairs_hook=unique_object,
-                                                         parse_constant=bad_constant)
+                        artifact[name.removesuffix("_json")] = json.loads(value, object_pairs_hook=unique_object,
+                                                                            parse_constant=bad_constant)
                     except (ValueError, RecursionError) as exc:
-                        raise ContractError("columns_json CSV cell must contain a JSON array") from exc
+                        raise ContractError(f"{name} CSV cell must contain valid JSON") from exc
                 else:
                     artifact[name] = value
             item["artifacts"].append(artifact)
@@ -271,7 +280,7 @@ def retry_selection(inputs, receipt, contract_sha256):
     if not isinstance(rows, list) or len(rows) != len(inputs):
         raise ContractError("receipt does not cover the original input roster")
     selectable = {"ok", "not_in_inventory", "empty", "invalid_json", "wrong_identity",
-                  "invalid_csv", "wrong_header", "wrong_row_count", "invalid_jsonl", "wrong_digest"}
+                  "invalid_csv", "wrong_header", "wrong_row_count", "wrong_null_count", "invalid_jsonl", "wrong_digest"}
     selected, missing = [], []
     for item, row in zip(inputs, rows):
         if (not isinstance(row, dict) or row.get("id") != item["id"]
@@ -362,21 +371,65 @@ def cli_csv_field_limit(limit):
         csv.field_size_limit(previous)
 
 
+def nullable_csv_rows(stream):
+    """Explicit quote-all-nonnull dialect; quoted empty is text, bare empty null.
+
+    Read bounded chunks and respect the usual decoded-character field budget.
+    Record endings are CRLF; embedded CR/LF are ordinary quoted characters.
+    """
+    row, field = [], []
+    state = "start"
+    limit = csv.field_size_limit()
+    for chunk in iter(lambda: stream.read(65536), ""):
+        for char in chunk:
+            if state == "record_cr":
+                if char != "\n":
+                    raise csv.Error("expected CRLF")
+                yield row
+                row, state = [], "start"
+            elif state == "quoted":
+                if char == '"':
+                    state = "quote_end"
+                else:
+                    field.append(char)
+            elif state == "quote_end" and char == '"':
+                field.append(char)
+                state = "quoted"
+            elif state in ("start", "quote_end") and char in (",", "\r"):
+                row.append(None if state == "start" else "".join(field))
+                field = []
+                state = "record_cr" if char == "\r" else "start"
+            elif state == "start" and char == '"':
+                state = "quoted"
+            else:
+                raise csv.Error("invalid nullable CSV field or record")
+            if len(field) > limit:
+                raise csv.Error(f"field larger than field limit ({limit})")
+    if row or field or state != "start":
+        raise csv.Error("unterminated nullable CSV record")
+
+
 def inspect_csv_stream(stream, art):
     """Check parsed record count, not physical lines or file bytes."""
+    null_counts = art.get("expected_null_counts")
     try:
-        reader = csv.reader(stream, strict=True)
+        reader = nullable_csv_rows(stream) if null_counts is not None else csv.reader(stream, strict=True)
         header = next(reader, None)
-        if (not header or any(not name.strip() for name in header)
+        if (not header or any(not isinstance(name, str) or not name.strip() for name in header)
                 or len(set(header)) != len(header)):
             return "invalid_csv"
         if "columns" in art and header != art["columns"]:
             return "wrong_header"
+        selected = {name: header.index(name) for name in null_counts} if null_counts is not None else {}
+        observed_nulls = dict.fromkeys(selected, 0)
         count = 0
         for row in reader:
             if len(row) != len(header):
                 return "invalid_csv"
             count += 1
+            for name, index in selected.items():
+                if row[index] is None:
+                    observed_nulls[name] += 1
     except UnicodeError:
         return "invalid_csv"
     except csv.Error as exc:
@@ -385,6 +438,8 @@ def inspect_csv_stream(stream, art):
         return "invalid_csv"
     if "expected_rows" in art and count != art["expected_rows"]:
         return "wrong_row_count"
+    if null_counts is not None and observed_nulls != null_counts:
+        return "wrong_null_count"
     return "ok"
 
 

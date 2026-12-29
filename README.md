@@ -393,7 +393,7 @@ This feature is not in the released beta.2.
 
 The required first three columns stay `input_id,path,kind`. Add any
 unique optional columns in any order after them: `identity_key`,
-`expected_rows`, `columns_json`, `expected_sha256`. This compiles the
+`expected_rows`, `columns_json`, `expected_sha256`, `expected_null_counts_json`. This compiles the
 same existing JSON contract fields, without hand-editing JSON.
 
 ```csv
@@ -410,7 +410,8 @@ only here), not whitespace, sign, decimal or exponent notation.
 `columns_json` is a JSON array of distinct nonblank exact column names
 inside a CSV field, with normal CSV quoting for embedded quotes.
 `identity_key` is valid only for JSON artifacts, `expected_rows`
-for CSV/JSONL, and `columns_json` for CSV. The exact digest option is
+for CSV/JSONL, and `columns_json` for CSV. The nullable dialect option below
+uses `expected_null_counts_json`, a JSON object of column names and counts. The exact digest option is
 unchanged. Invalid rows or duplicate/unknown column names are refused
 before writing a contract. An existing output remains untouched.
 
@@ -1136,3 +1137,38 @@ not a formula engine or chart renderer.
 [Selected DOCX table row layout receipt](examples/DOCX-TABLE-LAYOUT-RECEIPT.md)
 checks repeat-header and non-splitting row declarations even when ordered cell
 text and page counts are unchanged.
+
+
+### Check declared nullable CSV delivery (development source)
+
+An ordinary row count cannot distinguish null and empty text. For an
+**explicitly declared** quote-all-nonnull dialect, use per-column aggregate
+checks. Bare empty fields mean null, quoted empty fields (`""`) mean empty
+text; nonnull fields are quoted, doubled quotes are escaped, and records end
+with CRLF (including the final record). Embedded CR/LF within quotes remain
+part of a field. The header is quoted, UTF-8 with optional BOM, and at least
+two explicit columns are required.
+
+```json
+{"version":1,"inputs":[{"id":"001","artifacts":[
+  {"path":"out.csv","kind":"csv","columns":["id","note"],
+   "expected_rows":2,"expected_null_counts":{"note":1}}
+]}]}
+```
+
+The data rows `"a",` and `"b",""` have one null, but changing the first to
+`"a",""` leaves a structurally valid two-row file with zero nulls.
+The new contract rejects it with `wrong_null_count` and selects only
+that input in an exact-stage retry contract, without running a producer.
+The same check applies to pinned/observed and ordinary artifacts, streams
+bounded chunks, and honors the existing decoded-character CSV field limit.
+An invalid declared dialect returns `invalid_csv`, not a guessed null count.
+A count mismatch does not prove individual row identity; a row-wise swap
+preserving counts passes this aggregate check. For exact cell comparison see
+[DigitWitness's separate nullable CSV receipt](https://github.com/aevumworks/digitwitness/blob/05e89b43c00eb02a970cf588720b4231f6a91933/nullable_csv_receipt.py).
+This does not change unspecified ordinary CSV or the older released beta.2.
+
+The native source and portable zipapp trial writes both two-row files with
+one synthetic producer (exit 0), selects only the wrong-count input and
+verifies that selection launches nothing:
+`python -S -B -m unittest test_nullable_csv_artifact -v`.
