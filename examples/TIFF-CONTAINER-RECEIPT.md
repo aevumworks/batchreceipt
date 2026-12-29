@@ -12,6 +12,22 @@ controls had exact pixels. Separately tifffile 2026.12.12 wrote two-page
 uint16 deflate TIFF in both container formats; independent Pillow decoding
 matched both original pages for both. No huge image was generated.
 
+## Try captured real writer outputs without installing anything
+
+From an extracted development source ZIP, run:
+
+```sh
+python -S -B -m examples.try_tiff_container
+```
+
+Two included synthetic two-page uint16 TIFFs have the same approved pixels
+and both compression tags equal 8. Pillow requested BigTIFF but wrote a
+classic TIFF (960 bytes). tifffile wrote BigTIFF (1,281 bytes). Both match
+the original 0–511 pixel sequence in an independent Pillow decode.
+The no-install trial verifies fixed fixture digests and five actual CLI
+decisions for both source and portable zipapp without writing the
+fixtures. It demonstrates container acceptance, not pixel decoding.
+
 Read-only, dependency-free check for an explicitly required output:
 
 ```sh

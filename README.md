@@ -4,6 +4,8 @@
 
 [Choose a use case and a working example](examples/README.md).
 
+**Large TIFF delivery QA (development source):** run `python -S -B -m examples.try_tiff_container` to distinguish two real compressed writer outputs without optional dependencies. [Guide](examples/TIFF-CONTAINER-RECEIPT.md#try-captured-real-writer-outputs-without-installing-anything).
+
 **Verified literal CSV-to-XLSX (development source):** [Row-major writer](examples/CSV-LITERAL-XLSX.md) writes and independently checks every exact literal field, avoiding silent omissions in the measured constant-memory export case.
 
 **Word internal navigation QA (development source):** run `python -S -B -m examples.try_docx_bookmark_batch` from the extracted source ZIP. Verify intact, lost, relocated and missing document deliveries with no Office, writer or third-party packages. [Guide](examples/DOCX-BOOKMARK-RECEIPT.md#try-a-complete-batch-without-office-or-dependencies).

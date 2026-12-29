@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "case": "intended-but-classic",
+      "exit": 1,
+      "receipt": {
+        "expected_container": "bigtiff",
+        "expected_page_compression": [
+          8,
+          8
+        ],
+        "matched": false,
+        "observed": {
+          "container": "classic",
+          "page_compression": [
+            8,
+            8
+          ]
+        },
+        "pixel_integrity_checked": false
+      }
+    },
+    {
+      "case": "classic-control",
+      "exit": 0,
+      "receipt": {
+        "expected_container": "classic",
+        "expected_page_compression": [
+          8,
+          8
+        ],
+        "matched": true,
+        "observed": {
+          "container": "classic",
+          "page_compression": [
+            8,
+            8
+          ]
+        },
+        "pixel_integrity_checked": false
+      }
+    },
+    {
+      "case": "verified-bigtiff",
+      "exit": 0,
+      "receipt": {
+        "expected_container": "bigtiff",
+        "expected_page_compression": [
+          8,
+          8
+        ],
+        "matched": true,
+        "observed": {
+          "container": "bigtiff",
+          "page_compression": [
+            8,
+            8
+          ]
+        },
+        "pixel_integrity_checked": false
+      }
+    },
+    {
+      "case": "missing-page-contract",
+      "exit": 1,
+      "receipt": {
+        "expected_container": "bigtiff",
+        "expected_page_compression": [
+          8
+        ],
+        "matched": false,
+        "observed": {
+          "container": "bigtiff",
+          "page_compression": [
+            8,
+            8
+          ]
+        },
+        "pixel_integrity_checked": false
+      }
+    },
+    {
+      "case": "wrong-compression-contract",
+      "exit": 1,
+      "receipt": {
+        "expected_container": "bigtiff",
+        "expected_page_compression": [
+          8,
+          5
+        ],
+        "matched": false,
+        "observed": {
+          "container": "bigtiff",
+          "page_compression": [
+            8,
+            8
+          ]
+        },
+        "pixel_integrity_checked": false
+      }
+    }
+  ],
+  "demo_ok": true,
+  "fixture_hashes": {
+    "pillow-requested-big.tif": "fe607adef9dc938c0099b79ac4f406f26729c4e05d4fdc8e14d7ad488b898d08",
+    "tifffile-verified-big.tif": "38d261723fcefae224a55033ef58f6bd1048c5ffe77f53d9ddf9d1eb1d2ca618"
+  },
+  "source_portable_agree": true
+}

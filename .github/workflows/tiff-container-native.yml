@@ -1,9 +1,9 @@
 name: Native TIFF container receipt
 on:
   push:
-    paths: ['.github/workflows/tiff-container-native.yml','batchreceipt.py','test_tiff_container_cli.py','examples/tiff_container*.py','examples/test_tiff_container_receipt.py','examples/tiff-container-observed.json','examples/TIFF-CONTAINER-RECEIPT.md']
+    paths: ['.github/workflows/tiff-container-native.yml','batchreceipt.py','test_tiff_container_cli.py','examples/tiff_container*.py','examples/test_tiff_container_receipt.py','examples/tiff-container-observed.json','examples/TIFF-CONTAINER-RECEIPT.md','examples/try_tiff_container.py','examples/test_try_tiff_container.py','examples/tiff-container-demo/**']
   pull_request:
-    paths: ['.github/workflows/tiff-container-native.yml','batchreceipt.py','test_tiff_container_cli.py','examples/tiff_container*.py','examples/test_tiff_container_receipt.py','examples/tiff-container-observed.json','examples/TIFF-CONTAINER-RECEIPT.md']
+    paths: ['.github/workflows/tiff-container-native.yml','batchreceipt.py','test_tiff_container_cli.py','examples/tiff_container*.py','examples/test_tiff_container_receipt.py','examples/tiff-container-observed.json','examples/TIFF-CONTAINER-RECEIPT.md','examples/try_tiff_container.py','examples/test_try_tiff_container.py','examples/tiff-container-demo/**']
 permissions:
   contents: read
 jobs:
@@ -17,9 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -S -B -m unittest examples.test_tiff_container_receipt test_tiff_container_cli
-      - run: python -S -OB -m unittest examples.test_tiff_container_receipt test_tiff_container_cli
+      - run: python -S -B -m unittest examples.test_tiff_container_receipt test_tiff_container_cli examples.test_try_tiff_container
+      - run: python -S -OB -m unittest examples.test_tiff_container_receipt test_tiff_container_cli examples.test_try_tiff_container
       - run: python -m pip install Pillow==13.0.0 tifffile==2026.12.12 numpy==2.3.5
       - run: |
           python -B -m examples.tiff_container_replay > actual.json
           python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/tiff-container-observed.json'))"
+      - run: python -B -c "from examples.try_tiff_container import native_pixels; print(native_pixels())"
