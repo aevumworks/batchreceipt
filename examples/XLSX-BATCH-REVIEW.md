@@ -191,3 +191,30 @@ but otherwise passing workbooks remain changed-but-matching and
 require review of the new bytes. The optional check never authorizes
 overwrite, rerun or cleanup, and no selected cell values, formula
 text, name strings or target addresses are added to the batch report.
+
+### Reader-only two-delivery name-binding trial
+
+From the complete development source, install only the receiver:
+
+```sh
+python -m pip install openpyxl==3.1.5
+python -B -m examples.try_xlsx_name_resubmission
+```
+
+The included fictional approved workbook was created with XlsxWriter 3.3.5;
+the three negative/control workbooks each change exactly one ZIP member.
+The CSV pins two expected report formulas and their saved results.
+The initial delivery has an incorrect saved value in report B. Each second
+delivery repairs B while report A is unchanged, points its local Rate at A2
+instead of A1, or changes only the shadowed global name.
+The reader independently verifies the stored formula and value and both
+name destinations. All three second deliveries pass the legacy cell and
+calculation-policy checks; only the wrong local binding fails the explicit
+binding gate. Reconciliation distinguishes the unchanged accepted report,
+regressed report, and changed-but-still-matching report respectively.
+
+This measures selected declarations and saved values, never Excel
+recalculation, formula dependency discovery, or permission to retry. The demo
+copies pinned original inputs to temporary staging directories and verifies
+unchanged bytes. No workbook writer, producer, Office, account, or API needed.
+See [observed results](observed-xlsx-name-resubmission-demo.json).

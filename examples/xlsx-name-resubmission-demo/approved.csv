@@ -1,0 +1,3 @@
+id,file,cell,kind,value,formula
+a,report-a.xlsx,B1,formula,6,=Rate*2
+b,report-b.xlsx,B1,formula,6,=Rate*2

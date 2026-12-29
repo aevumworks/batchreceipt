@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "binding_exit": 0,
+      "cache": 6,
+      "classifications": [
+        "unchanged_accepted",
+        "recovered"
+      ],
+      "legacy_exit": 0,
+      "local_target": "$A$1",
+      "native_formula": "=Rate*2",
+      "reconciliation_exit": 0,
+      "scenario": "repaired"
+    },
+    {
+      "binding_exit": 1,
+      "cache": 6,
+      "classifications": [
+        "regressed",
+        "recovered"
+      ],
+      "legacy_exit": 0,
+      "local_target": "$A$2",
+      "native_formula": "=Rate*2",
+      "reconciliation_exit": 1,
+      "scenario": "regressed-binding"
+    },
+    {
+      "binding_exit": 0,
+      "cache": 6,
+      "classifications": [
+        "changed_still_matching",
+        "recovered"
+      ],
+      "legacy_exit": 0,
+      "local_target": "$A$1",
+      "native_formula": "=Rate*2",
+      "reconciliation_exit": 1,
+      "scenario": "shadow-only"
+    }
+  ],
+  "demo_ok": true,
+  "fixtures_unchanged": true,
+  "producer_executed": false
+}
