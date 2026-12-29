@@ -195,7 +195,7 @@ Supply explicit output paths (relative to the new stage) and replace your tool's
 - `file` (default) requires a regular file and permits empty content. Use it if silence can legitimately produce an empty transcript.
 - `nonempty` requires at least one byte. It does not validate an SRT or PDF.
 - `json` requires parseable UTF-8 JSON. Add `"identity_key": "input_id"` to require a top-level JSON value equal to the declared input ID. Use this only when the producer (or an independent metadata check in your own workflow) provides that identifier.
-- `jsonl` requires one strict UTF-8 JSON value per LF-delimited record (CRLF allowed, final LF optional), with no blank records, BOM, duplicate keys or non-JSON numbers. Optionally declare `"expected_rows": 3` for an exact value count. Use explicit `expected_rows: 0` for an intentionally empty output; otherwise an empty file fails. This checks structure/count, not record semantics, schema or identity. [JSONL replay](#check-json-lines-delivery).
+- `jsonl` requires one strict UTF-8 JSON value per LF-delimited record (CRLF allowed, final LF optional), with no blank records, BOM, duplicate keys or non-JSON numbers. Optionally declare `"expected_rows": 3` for an exact value count. Use explicit `expected_rows: 0` for an intentionally empty output; otherwise an empty file fails. Without additional declarations this checks structure/count only. Development source optionally checks an exact unordered string-ID roster. [JSONL replay](#check-json-lines-delivery).
 - `csv` requires a nonempty, distinct-header UTF-8 CSV (optional BOM) with equal column counts on all parsed records. Optionally declare `"columns": ["id", "note"]` for an exact ordered header and `"expected_rows": 2` for an exact number of data records (not physical lines, excludes the header). Use `expected_rows: 0` for an intentionally header-only export. These are structural checks, not content or identity checks. The development build distinguishes the native Python CSV field-length limit (`csv_field_limit` on CPython) from malformed input. The library respects the caller's `csv.field_size_limit()`; the ordinary CLI uses Python's default limit. To accept a separately approved larger field in trusted data, add `--csv-field-limit 200000` before the producer separator or to `--verify-stage`. The explicit bounded limit (1–4,194,304 Unicode characters, not bytes) is recorded in the receipt; absent the flag no parser setting changes. Rechecking an existing quiet stage needs no producer rerun. This is a larger per-field parser budget, not a total memory bound or a change to CSV semantics. In a native CPython 3.12.16 replay, fields of 131,072 Unicode characters passed, while 131,073 failed, both for ASCII and four-byte UTF-8 characters and with or without a pinned digest. Raising the parser limit in an isolated Python process allowed the exact same files to pass. This is a parser resource boundary, not evidence that the CSV is corrupt or that its producer should be rerun. The released beta.2 instead reports `invalid_csv` for this boundary.
 - Portable paths are slash-separated Unicode strings. The current source (not the released beta.2) rejects escaped unpaired surrogates before the producer starts; valid supplementary characters are preserved. A fresh Linux replay confirmed that beta.2 could accept a filename represented by non-UTF-8 bytes through surrogate escape, while the corrected local build refuses the contract before creating a stage. Use valid Unicode filenames with beta.2. The current development source also rejects Windows device-name stems with ASCII spaces immediately before the extension (for example, `nul .txt` or a nested `COM¹ .log`); this matches the conservative [CPython Windows-path rule](https://github.com/python/cpython/blob/3.13/Lib/ntpath.py). A Linux producer could create these names successfully, so a passing preflight was not a portability guarantee. Ordinary internal spaces and non-device stems remain valid. This is a naming check, not an actual Windows filesystem or device-opening test, and the released beta.2 is unchanged. Collision checks are intentionally conservative: they compare names using [Unicode canonical caseless matching](https://unicode.org/versions/Unicode16.0.0/core-spec/chapter-3/) (case folding and canonical normalization), including on Linux. This avoids accepting canonically equivalent output names, but does not emulate every filesystem or rewrite the original names. The listed files are required; extras are left alone by default. The development-only exact inventory option below can reject undeclared files.
 
@@ -410,7 +410,9 @@ only here), not whitespace, sign, decimal or exponent notation.
 `columns_json` is a JSON array of distinct nonblank exact column names
 inside a CSV field, with normal CSV quoting for embedded quotes.
 `identity_key` is valid only for JSON artifacts, `expected_rows`
-for CSV/JSONL, and `columns_json` for CSV. The nullable dialect option below
+for CSV/JSONL, and `columns_json` for CSV. JSONL roster checks use
+`jsonl_identity_key` and `expected_jsonl_ids_json` (a JSON string array).
+The nullable dialect option below
 uses `expected_null_counts_json`, a JSON object of column names and counts, and optionally
 `csv_record_ending` (`crlf` or `lf`). The exact digest option is
 unchanged. Invalid rows or duplicate/unknown column names are refused
@@ -588,10 +590,51 @@ its successful parse answers a different question. Reproduce with
 
 An entire JSON Lines file is not necessarily one JSON document. Use
 `kind=json` for single-document exports and `kind=jsonl` for record
-streams. The checker does not infer which records should exist and
-requires an independent count to detect a valid but incomplete batch.
+streams. The checker does not infer which records should exist.
 It does not rewrite the source, execute JSON content, or repair corrupted
 records. The actual-jq test is skipped if jq is not installed.
+
+### Require the exact JSONL identity roster
+
+For data exports, model batch outputs or joined tables, a matching count
+can conceal missing and duplicated identities. Development source accepts
+an independently approved list of exact expected string IDs:
+
+```json
+{"version":1,"inputs":[{"id":"export","artifacts":[
+  {"path":"results.jsonl","kind":"jsonl","jsonl_identity_key":"custom_id",
+   "expected_jsonl_ids":["001","002","003"]}
+]}]}
+```
+
+Every record must be an object carrying a valid nonblank string under
+that exact top-level key. Each approved ID must occur once; ordering is
+irrelevant, but leading zeros, case and Unicode spelling remain exact.
+A missing, unexpected, repeated or non-string ID yields
+`wrong_jsonl_ids`; malformed JSONL still yields `invalid_jsonl`.
+The list must contain distinct nonblank strings; `[]` explicitly
+requires an empty stream. If `expected_rows` is also present, it must
+equal the roster length. The check streams records, uses memory
+proportional to the approved roster plus one parsed line, and exposes
+only the artifact verdict in the receipt, not the record IDs.
+
+A real local SQLite join with fictional rows produces these results,
+both with three valid JSONL records and producer exit 0:
+
+| Delivered IDs | Count-only | Exact roster |
+| --- | --- | --- |
+| 003, 002, 001 | accepted | accepted |
+| 003, 001, 001 | accepted | rejected |
+
+The second join omits 002 and duplicates 001 because its lookup table
+has two matching rows for 001 and none for 002. The pinned core CLI
+selects only the insufficient artifact's original input contract for
+review, without executing a retry. Run the dependency-free native
+regression and exhaustive 729-sequence check:
+`python -m unittest test_jsonl_roster -v`.
+This checks identity only, not answer correctness, content, service
+status or automatic retry authorization. For explicit API result/error
+envelope checks, see [Batch ID reconciliation](examples/BATCH-ID-RECEIPT.md).
 
 ## Check the ordered pages of a merged PDF
 

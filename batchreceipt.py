@@ -88,6 +88,11 @@ def load_pinned_contract(path, expected, *, strict_directory_names=False):
     return validate_contract(data, strict_directory_names=strict_directory_names), actual
 
 
+def valid_record_identity(value):
+    return (isinstance(value, str) and bool(value.strip())
+            and not any(0xD800 <= ord(char) <= 0xDFFF for char in value))
+
+
 def validate_contract(data, *, strict_directory_names=False):
     if (not isinstance(data, dict) or set(data) != {"version", "inputs"}
             or type(data["version"]) is not int or data["version"] != 1
@@ -105,7 +110,7 @@ def validate_contract(data, *, strict_directory_names=False):
             raise ContractError(f"duplicate input id: {ident!r}")
         ids.add(ident)
         for art in item["artifacts"]:
-            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256", "expected_null_counts", "csv_record_ending"}
+            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256", "expected_null_counts", "csv_record_ending", "jsonl_identity_key", "expected_jsonl_ids"}
                     or "path" not in art or art.get("kind", "file") not in
                     ("file", "nonempty", "json", "csv", "jsonl")):
                 raise ContractError(f"invalid artifact for {ident!r}")
@@ -113,6 +118,15 @@ def validate_contract(data, *, strict_directory_names=False):
             if "identity_key" in art and (art.get("kind") != "json"
                                          or not isinstance(key, str) or not key):
                 raise ContractError("identity_key requires kind=json and a nonempty key")
+            if "jsonl_identity_key" in art or "expected_jsonl_ids" in art:
+                roster = art.get("expected_jsonl_ids")
+                if (art.get("kind") != "jsonl"
+                        or not valid_record_identity(art.get("jsonl_identity_key"))
+                        or not isinstance(roster, list)
+                        or any(not valid_record_identity(value) for value in roster)
+                        or len(set(roster)) != len(roster)
+                        or ("expected_rows" in art and art["expected_rows"] != len(roster))):
+                    raise ContractError("JSONL identity requires jsonl_identity_key, distinct expected_jsonl_ids and consistent expected_rows")
             if "columns" in art:
                 columns = art["columns"]
                 if (art.get("kind") != "csv" or not isinstance(columns, list)
@@ -203,12 +217,12 @@ def contract_from_csv(path, *, strict_directory_names=False):
         reader = csv.reader(stream, strict=True)
         header = next(reader, None)
         required = ["input_id", "path", "kind"]
-        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json", "expected_null_counts_json", "csv_record_ending"}
+        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json", "expected_null_counts_json", "csv_record_ending", "jsonl_identity_key", "expected_jsonl_ids_json"}
         if (header is None or header[:3] != required
                 or len(set(header)) != len(header)
                 or any(name not in optional for name in header[3:])):
             raise ContractError("expected CSV header input_id,path,kind followed by unique optional"
-                                " expected_sha256,identity_key,expected_rows,columns_json,expected_null_counts_json,csv_record_ending columns")
+                                " expected_sha256,identity_key,expected_rows,columns_json,expected_null_counts_json,csv_record_ending,jsonl_identity_key,expected_jsonl_ids_json columns")
         for row in reader:
             if len(row) != len(header):
                 raise ContractError(f"expected {len(header)} fields at CSV line {reader.line_num}")
@@ -224,7 +238,7 @@ def contract_from_csv(path, *, strict_directory_names=False):
                     if not value.isascii() or not value.isdecimal() or len(value) > 19:
                         raise ContractError("expected_rows CSV cell must contain 1–19 ASCII digits")
                     artifact[name] = int(value)
-                elif name in ("columns_json", "expected_null_counts_json"):
+                elif name in ("columns_json", "expected_null_counts_json", "expected_jsonl_ids_json"):
                     try:
                         artifact[name.removesuffix("_json")] = json.loads(value, object_pairs_hook=unique_object,
                                                                             parse_constant=bad_constant)
@@ -283,7 +297,7 @@ def retry_selection(inputs, receipt, contract_sha256):
     if not isinstance(rows, list) or len(rows) != len(inputs):
         raise ContractError("receipt does not cover the original input roster")
     selectable = {"ok", "not_in_inventory", "empty", "invalid_json", "wrong_identity",
-                  "invalid_csv", "wrong_header", "wrong_row_count", "wrong_null_count", "invalid_jsonl", "wrong_digest"}
+                  "invalid_csv", "wrong_header", "wrong_row_count", "wrong_null_count", "invalid_jsonl", "wrong_jsonl_ids", "wrong_digest"}
     selected, missing = [], []
     for item, row in zip(inputs, rows):
         if (not isinstance(row, dict) or row.get("id") != item["id"]
@@ -463,16 +477,27 @@ def inspect_csv(path, art):
 def inspect_jsonl_stream(stream, art):
     """Check one JSON value per LF-delimited UTF-8 record, not splitlines()."""
     count = 0
+    remaining = set(art["expected_jsonl_ids"]) if "expected_jsonl_ids" in art else None
+    wrong_identity = False
+    key = art.get("jsonl_identity_key")
     try:
         for line in stream:
-            json.loads(line, object_pairs_hook=unique_object,
-                       parse_constant=bad_constant)
+            value = json.loads(line, object_pairs_hook=unique_object,
+                               parse_constant=bad_constant)
             count += 1
+            if remaining is not None:
+                ident = value.get(key) if isinstance(value, dict) else None
+                if not valid_record_identity(ident) or ident not in remaining:
+                    wrong_identity = True
+                else:
+                    remaining.remove(ident)
     except (UnicodeError, ValueError, RecursionError):
         return "invalid_jsonl"
+    if remaining is not None and (remaining or wrong_identity):
+        return "wrong_jsonl_ids"
     if "expected_rows" in art:
         return "ok" if count == art["expected_rows"] else "wrong_row_count"
-    return "ok" if count else "empty"
+    return "ok" if count or remaining is not None else "empty"
 
 
 def inspect_jsonl(path, art):
