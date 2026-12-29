@@ -87,3 +87,41 @@ can be replayed with the pinned pandas package:
 ```sh
 python -B examples/xlsx_row_major_replay.py
 ```
+
+## Two independent readers disagree on identical workbook bytes
+
+Replay the same 17 fictional source fields through three native writer
+modes, then read each artifact with openpyxl and python-calamine. This
+is a separately pinned experiment, not a required dependency for the
+literal writer or a claim about a desktop Excel display.
+
+```sh
+python -m pip install XlsxWriter==3.3.5 openpyxl==3.1.5 lxml==6.1.1 python-calamine==0.6.1
+python -B -m examples.xlsx_xstring_replay > observed-xstring.json
+```
+
+The [recorded 102 comparisons](xlsx-xstring-observed.json), using
+lxml for the openpyxl writer, give exact string matches:
+
+| Native writer | openpyxl | Calamine |
+| --- | ---: | ---: |
+| XlsxWriter inline (constant memory) | 10/17 | 16/17 |
+| XlsxWriter shared strings | 13/17 | 16/17 |
+| openpyxl inline (write only) | 16/17 | 12/17 |
+
+The workbook is unchanged between the two readers. For example,
+XlsxWriter encodes an embedded CR as `_x000D_`; Calamine restores the
+CR, while openpyxl exposes the escape spelling. Conversely an
+openpyxl-generated unescaped literal `_x000D_` is read as a CR by
+Calamine and remains literal in openpyxl. Both readers disagree with
+the intended nested-escape value in the XlsxWriter fixtures.
+The openpyxl inline writer also has a distinct empty-cell result
+(`None` versus an empty string). Neither a majority vote nor
+automatic escape decoding establishes the approved source contract.
+The fictional report includes XML-text spellings, cell kinds, exact
+reader results and per-field comparisons; the production verification
+receipt still omits private values. All nine fields in the current
+supported subset agree under both readers of the XlsxWriter inline
+artifact. Calamine's returned grid is not a replacement for the
+production checks on actual cells and row coverage. The unsupported
+subset remains rejected; no desktop Excel test was run.

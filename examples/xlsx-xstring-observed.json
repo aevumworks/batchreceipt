@@ -1,0 +1,795 @@
+{
+  "case_count": 51,
+  "cases": [
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 0,
+      "readers": {
+        "calamine": "a\nb",
+        "openpyxl": "a\nb"
+      },
+      "source": "a\nb",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\nb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 1,
+      "readers": {
+        "calamine": "a\rb",
+        "openpyxl": "a_x000D_b"
+      },
+      "source": "a\rb",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a_x000D_b"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 2,
+      "readers": {
+        "calamine": "a\r\nb",
+        "openpyxl": "a_x000D_\nb"
+      },
+      "source": "a\r\nb",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a_x000D_\nb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 3,
+      "readers": {
+        "calamine": "a\tb",
+        "openpyxl": "a\tb"
+      },
+      "source": "a\tb",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\tb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 4,
+      "readers": {
+        "calamine": "_x000D_",
+        "openpyxl": "_x005F_x000D_"
+      },
+      "source": "_x000D_",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_x000D_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 5,
+      "readers": {
+        "calamine": "_x000A_",
+        "openpyxl": "_x005F_x000A_"
+      },
+      "source": "_x000A_",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_x000A_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 6,
+      "readers": {
+        "calamine": "_x005F_",
+        "openpyxl": "_x005F_x005F_"
+      },
+      "source": "_x005F_",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_x005F_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 7,
+      "readers": {
+        "calamine": "_x0041_",
+        "openpyxl": "_x005F_x0041_"
+      },
+      "source": "_x0041_",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_x0041_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 8,
+      "readers": {
+        "calamine": "_X000D_",
+        "openpyxl": "_X000D_"
+      },
+      "source": "_X000D_",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_X000D_"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": false
+      },
+      "index": 9,
+      "readers": {
+        "calamine": "_x005F\r",
+        "openpyxl": "_x005F_x005F_x000D_"
+      },
+      "source": "_x005F_x000D_",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_x005F_x000D_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 10,
+      "readers": {
+        "calamine": "\ud83d\ude00",
+        "openpyxl": "\ud83d\ude00"
+      },
+      "source": "\ud83d\ude00",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\ud83d\ude00"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 11,
+      "readers": {
+        "calamine": "\u2028",
+        "openpyxl": "\u2028"
+      },
+      "source": "\u2028",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\u2028"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 12,
+      "readers": {
+        "calamine": "\u2029",
+        "openpyxl": "\u2029"
+      },
+      "source": "\u2029",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\u2029"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 13,
+      "readers": {
+        "calamine": "a\u00a0b",
+        "openpyxl": "a\u00a0b"
+      },
+      "source": "a\u00a0b",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\u00a0b"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 14,
+      "readers": {
+        "calamine": "\ufeff",
+        "openpyxl": "\ufeff"
+      },
+      "source": "\ufeff",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\ufeff"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 15,
+      "readers": {
+        "calamine": " ",
+        "openpyxl": " "
+      },
+      "source": " ",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": " "
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 16,
+      "readers": {
+        "calamine": "",
+        "openpyxl": ""
+      },
+      "source": "",
+      "writer": "xlsxwriter_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": ""
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 0,
+      "readers": {
+        "calamine": "a\nb",
+        "openpyxl": "a\nb"
+      },
+      "source": "a\nb",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "a\nb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 1,
+      "readers": {
+        "calamine": "a\rb",
+        "openpyxl": "a_x000D_b"
+      },
+      "source": "a\rb",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "a_x000D_b"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 2,
+      "readers": {
+        "calamine": "a\r\nb",
+        "openpyxl": "a_x000D_\nb"
+      },
+      "source": "a\r\nb",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "a_x000D_\nb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 3,
+      "readers": {
+        "calamine": "a\tb",
+        "openpyxl": "a\tb"
+      },
+      "source": "a\tb",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "a\tb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 4,
+      "readers": {
+        "calamine": "_x000D_",
+        "openpyxl": "_x000D_"
+      },
+      "source": "_x000D_",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "_x005F_x000D_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 5,
+      "readers": {
+        "calamine": "_x000A_",
+        "openpyxl": "_x000A_"
+      },
+      "source": "_x000A_",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "_x005F_x000A_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 6,
+      "readers": {
+        "calamine": "_x005F_",
+        "openpyxl": "_"
+      },
+      "source": "_x005F_",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "_x005F_x005F_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 7,
+      "readers": {
+        "calamine": "_x0041_",
+        "openpyxl": "_x0041_"
+      },
+      "source": "_x0041_",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "_x005F_x0041_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 8,
+      "readers": {
+        "calamine": "_X000D_",
+        "openpyxl": "_X000D_"
+      },
+      "source": "_X000D_",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "_X000D_"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": false
+      },
+      "index": 9,
+      "readers": {
+        "calamine": "_x005F\r",
+        "openpyxl": "_x000D_"
+      },
+      "source": "_x005F_x000D_",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "_x005F_x005F_x000D_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 10,
+      "readers": {
+        "calamine": "\ud83d\ude00",
+        "openpyxl": "\ud83d\ude00"
+      },
+      "source": "\ud83d\ude00",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "\ud83d\ude00"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 11,
+      "readers": {
+        "calamine": "\u2028",
+        "openpyxl": "\u2028"
+      },
+      "source": "\u2028",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "\u2028"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 12,
+      "readers": {
+        "calamine": "\u2029",
+        "openpyxl": "\u2029"
+      },
+      "source": "\u2029",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "\u2029"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 13,
+      "readers": {
+        "calamine": "a\u00a0b",
+        "openpyxl": "a\u00a0b"
+      },
+      "source": "a\u00a0b",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "a\u00a0b"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 14,
+      "readers": {
+        "calamine": "\ufeff",
+        "openpyxl": "\ufeff"
+      },
+      "source": "\ufeff",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": "\ufeff"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 15,
+      "readers": {
+        "calamine": " ",
+        "openpyxl": " "
+      },
+      "source": " ",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": " "
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 16,
+      "readers": {
+        "calamine": "",
+        "openpyxl": ""
+      },
+      "source": "",
+      "writer": "xlsxwriter_shared",
+      "xml_kind": "s",
+      "xml_text": ""
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 0,
+      "readers": {
+        "calamine": "a\nb",
+        "openpyxl": "a\nb"
+      },
+      "source": "a\nb",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\nb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 1,
+      "readers": {
+        "calamine": "a\rb",
+        "openpyxl": "a\rb"
+      },
+      "source": "a\rb",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\rb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 2,
+      "readers": {
+        "calamine": "a\r\nb",
+        "openpyxl": "a\r\nb"
+      },
+      "source": "a\r\nb",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\r\nb"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 3,
+      "readers": {
+        "calamine": "a\tb",
+        "openpyxl": "a\tb"
+      },
+      "source": "a\tb",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\tb"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": true
+      },
+      "index": 4,
+      "readers": {
+        "calamine": "\r",
+        "openpyxl": "_x000D_"
+      },
+      "source": "_x000D_",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x000D_"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": true
+      },
+      "index": 5,
+      "readers": {
+        "calamine": "\n",
+        "openpyxl": "_x000A_"
+      },
+      "source": "_x000A_",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x000A_"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": true
+      },
+      "index": 6,
+      "readers": {
+        "calamine": "_",
+        "openpyxl": "_x005F_"
+      },
+      "source": "_x005F_",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": true
+      },
+      "index": 7,
+      "readers": {
+        "calamine": "A",
+        "openpyxl": "_x0041_"
+      },
+      "source": "_x0041_",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x0041_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 8,
+      "readers": {
+        "calamine": "_X000D_",
+        "openpyxl": "_X000D_"
+      },
+      "source": "_X000D_",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_X000D_"
+    },
+    {
+      "exact": {
+        "calamine": false,
+        "openpyxl": true
+      },
+      "index": 9,
+      "readers": {
+        "calamine": "_x000D_",
+        "openpyxl": "_x005F_x000D_"
+      },
+      "source": "_x005F_x000D_",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "_x005F_x000D_"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 10,
+      "readers": {
+        "calamine": "\ud83d\ude00",
+        "openpyxl": "\ud83d\ude00"
+      },
+      "source": "\ud83d\ude00",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\ud83d\ude00"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 11,
+      "readers": {
+        "calamine": "\u2028",
+        "openpyxl": "\u2028"
+      },
+      "source": "\u2028",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\u2028"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 12,
+      "readers": {
+        "calamine": "\u2029",
+        "openpyxl": "\u2029"
+      },
+      "source": "\u2029",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\u2029"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 13,
+      "readers": {
+        "calamine": "a\u00a0b",
+        "openpyxl": "a\u00a0b"
+      },
+      "source": "a\u00a0b",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "a\u00a0b"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 14,
+      "readers": {
+        "calamine": "\ufeff",
+        "openpyxl": "\ufeff"
+      },
+      "source": "\ufeff",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": "\ufeff"
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": true
+      },
+      "index": 15,
+      "readers": {
+        "calamine": " ",
+        "openpyxl": " "
+      },
+      "source": " ",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": " "
+    },
+    {
+      "exact": {
+        "calamine": true,
+        "openpyxl": false
+      },
+      "index": 16,
+      "readers": {
+        "calamine": "",
+        "openpyxl": null
+      },
+      "source": "",
+      "writer": "openpyxl_inline",
+      "xml_kind": "inlineStr",
+      "xml_text": ""
+    }
+  ],
+  "comparisons": 102,
+  "exact_counts": {
+    "openpyxl_inline": {
+      "calamine": 12,
+      "openpyxl": 16
+    },
+    "xlsxwriter_inline": {
+      "calamine": 16,
+      "openpyxl": 10
+    },
+    "xlsxwriter_shared": {
+      "calamine": 16,
+      "openpyxl": 13
+    }
+  },
+  "fictional_only": true,
+  "lxml_writer": true,
+  "schema": 1,
+  "supported_inline_fields": 9,
+  "versions": {
+    "XlsxWriter": "3.3.5",
+    "openpyxl": "3.1.5",
+    "python-calamine": "0.6.1"
+  },
+  "workbooks_unchanged": true
+}
