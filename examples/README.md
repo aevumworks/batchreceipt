@@ -185,6 +185,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Does a tagged PDF retain the approved Poppler structure-text sequence? | [PDF tagged reading order](PDF-TAG-ORDER-REPLAY.md) | Poppler pdfinfo; see replay dependencies |
 | Does the final poster encode the independently approved QR payload? | [QR payload receipt](QR-PAYLOAD-RECEIPT.md) | Pillow, ZXing-C++ |
 | Did each TIFF page preserve selected capture metadata? | [TIFF page metadata receipt](TIFF-PAGE-METADATA-RECEIPT.md) | Standard library; Pillow for the replay |
+| Did the compressed TIFF actually use the required 64-bit container and per-page compression? | [TIFF container receipt](TIFF-CONTAINER-RECEIPT.md) | Standard library; Pillow and tifffile for the replay |
 | Did JPEG-to-PNG conversion preserve the oriented decoded RGB pixels? | [JPEG–PNG receipt](JPEG-PNG-RECEIPT.md) | Pillow; ImageMagick for the replay |
 | Did a truecolor PNG retain its embedded ICC profile or explicit sRGB-converted samples? | [PNG profile receipt](PNG-PROFILE-RECEIPT.md) | Pillow/LittleCMS; optional ImageMagick |
 | Does a transparent PNG preserve alpha or match on declared backgrounds? | [PNG alpha receipt](PNG-ALPHA-RECEIPT.md) | Pillow |
