@@ -108,3 +108,8 @@ same implementation. The installed console command uses the same two
 options. Byte-identical source/portable results and installed execution
 are covered by the CLI smoke tests; no pandas dependency is required for
 these two operations. In-memory frame verification still requires pandas.
+
+For a different one-header CSV format with an extra leading ID and per-column
+missing-value rules, see [the explicit index and null-scope receipt](CSV-INDEX-NULL-RECEIPT.md).
+It does not infer the index, and distinguishes literal dash IDs/values from
+missing data in the explicitly declared column.
