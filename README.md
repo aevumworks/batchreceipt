@@ -1130,3 +1130,7 @@ A [same-workbook chart literal-source consistency receipt](examples/XLSX-CHART-C
 independently catches a stale cache even when both compared workbooks carry the
 same stale data. It reports source coordinates and refuses formula sources,
 not a formula engine or chart renderer.
+
+[Selected DOCX table row layout receipt](examples/DOCX-TABLE-LAYOUT-RECEIPT.md)
+checks repeat-header and non-splitting row declarations even when ordered cell
+text and page counts are unchanged.

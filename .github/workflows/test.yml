@@ -102,6 +102,8 @@ jobs:
           --require test_docx_hyperlink_receipt.DocxLinkStructureTests.test_anchor_and_unresolved_id
           --require test_docx_revision_receipt.DocxRevisionTests.test_native_equal_paragraphs_different_revision_history
           --require test_docx_revision_receipt.DocxRevisionTests.test_literal_markers_and_refuse_unsupported_source
+          --require test_docx_table_layout_receipt.NativeTableLayoutTests.test_native_same_text_lost_row_declarations
+          --require test_docx_table_layout_receipt.TableLayoutTests.test_same_text_and_counts_missing_flags
           --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_native_slide_to_pdf_policy_receipt
           --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_anchor_order_and_ambiguity
           --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_native_same_slide_parts_different_navigation
