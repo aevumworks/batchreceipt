@@ -1420,6 +1420,107 @@ def tiff_container_main(argv):
 
 
 
+XLSX_FILTER_MAX=8*1024*1024
+XLSX_FILTER_S="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+XLSX_FILTER_R="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+XLSX_FILTER_P="http://schemas.openxmlformats.org/package/2006/relationships"
+
+def xlsx_filter_column(number):
+    if type(number) is not int or not 1<=number<=16384:raise ValueError("Excel column bound")
+    chars=[]
+    while number:
+        number,rest=divmod(number-1,26);chars.append(chr(65+rest))
+    return "".join(reversed(chars))
+
+def xlsx_filter_expected(plan):
+    if (type(plan) is not dict or set(plan)!={"sheet","start_row","start_col","data_rows","columns"}
+            or type(plan["sheet"]) is not str or not plan["sheet"] or len(plan["sheet"])>31):
+        raise ValueError("explicit flat export plan required")
+    r,c,n,m=(plan[k] for k in ("start_row","start_col","data_rows","columns"))
+    if (any(type(v) is not int for v in (r,c,n,m)) or r<0 or c<0 or n<1 or m<1
+            or r+n+1>1048576 or c+m>16384):
+        raise ValueError("flat header and nonempty data within Excel bounds required")
+    return f"{xlsx_filter_column(c+1)}{r+1}:{xlsx_filter_column(c+m)}{r+n+1}"
+
+def xlsx_filter_valid_range(ref):
+    import re
+    if not isinstance(ref,str):return False
+    match=re.fullmatch(r"([A-Z]{1,3})([1-9][0-9]{0,6}):([A-Z]{1,3})([1-9][0-9]{0,6})",ref)
+    if not match:return False
+    def number(chars):
+        n=0
+        for char in chars:n=n*26+ord(char)-64
+        return n
+    a,b,c,d=match.groups();x1,y1,x2,y2=number(a),int(b),number(c),int(d)
+    return 1<=x1<=x2<=16384 and 1<=y1<=y2<=1048576 and (x1,y1)!=(x2,y2)
+
+def xlsx_filter_review(path,plan_bytes,pin):
+    import re
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    if type(plan_bytes) is not bytes or not 0<len(plan_bytes)<=16384 or hashlib.sha256(plan_bytes).hexdigest()!=pin:
+        raise ValueError("approved export plan pin")
+    plan=json.loads(plan_bytes.decode("utf8"),object_pairs_hook=unique_object,parse_constant=bad_constant)
+    wanted=xlsx_filter_expected(plan)
+    def tag(ns,name):return "{"+ns+"}"+name
+    with Path(path).open("rb") as stream:
+        before=os.fstat(stream.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_size>XLSX_FILTER_MAX:
+            raise ValueError("bounded XLSX required")
+        with ZipFile(stream) as archive:
+            infos=archive.infolist();names=[i.filename for i in infos]
+            if len(infos)>1000 or len(set(names))!=len(names) or sum(i.file_size for i in infos)>64*1024*1024:
+                raise ValueError("ambiguous or oversized workbook")
+            def parse(name):
+                info=archive.getinfo(name)
+                if info.file_size>XLSX_FILTER_MAX:raise ValueError("selected XML exceeds budget")
+                content=archive.read(info).decode("utf-8-sig")
+                if "<!DOCTYPE" in content.upper() or "<!ENTITY" in content.upper():
+                    raise ValueError("unsupported XML declarations")
+                return ET.fromstring(content)
+            S,R,P=XLSX_FILTER_S,XLSX_FILTER_R,XLSX_FILTER_P
+            book=parse("xl/workbook.xml")
+            if book.tag!=tag(S,"workbook"):raise ValueError("unsupported workbook")
+            sheets=[el for el in book.findall(f"{tag(S,'sheets')}/{tag(S,'sheet')}") if el.get("name")==plan["sheet"]]
+            if len(sheets)!=1:raise ValueError("ambiguous worksheet")
+            rid=sheets[0].get(tag(R,"id"));rels=parse("xl/_rels/workbook.xml.rels")
+            if rels.tag!=tag(P,"Relationships") or not rid:raise ValueError("worksheet relationships")
+            matches=[el for el in rels.findall(tag(P,"Relationship")) if el.get("Id")==rid]
+            if len(matches)!=1 or matches[0].get("Type")!=R+"/worksheet" or matches[0].get("TargetMode","Internal")!="Internal":
+                raise ValueError("unsupported worksheet relationship")
+            target=matches[0].get("Target","")
+            if target.startswith("/xl/"):name=target[1:]
+            elif target.startswith("worksheets/"):name="xl/"+target
+            else:raise ValueError("unsupported worksheet target")
+            if not re.fullmatch(r"xl/worksheets/[A-Za-z0-9_-]+\.xml",name):
+                raise ValueError("unsupported worksheet path")
+            page=parse(name)
+            if page.tag!=tag(S,"worksheet"):raise ValueError("unsupported worksheet")
+            elements=page.findall(tag(S,"autoFilter"))
+            if len(elements)>1:raise ValueError("ambiguous AutoFilter")
+            observed=elements[0].get("ref") if elements else None
+        after=os.fstat(stream.fileno())
+        if (before.st_size,before.st_mtime_ns)!=(after.st_size,after.st_mtime_ns):
+            raise ValueError("source changed during review")
+    status="missing" if not elements else "invalid" if not xlsx_filter_valid_range(observed) else "matched" if observed==wanted else "different"
+    return {"matched":status=="matched","range_status":status,"expected_range":wanted,
+            "observed_range":observed if isinstance(observed,str) and len(observed)<=32 else None,
+            "scope":"flat_header_index_free_export_range"}
+
+def xlsx_filter_bounds_main(argv=None):
+    import xml.etree.ElementTree as ET
+    from zipfile import BadZipFile
+    p=argparse.ArgumentParser(description="Verify an independently approved flat XLSX AutoFilter rectangle.",allow_abbrev=False)
+    p.add_argument("xlsx",type=Path);p.add_argument("plan",type=Path)
+    p.add_argument("--require-plan-sha256",required=True);a=p.parse_args(argv)
+    try:
+        with a.plan.open("rb") as f:raw=f.read(16385)
+        result=xlsx_filter_review(a.xlsx,raw,a.require_plan_sha256)
+    except (ValueError,OSError,KeyError,TypeError,RuntimeError,BadZipFile,ET.ParseError,RecursionError):
+        p.exit(2,"filter range evidence unavailable\n")
+    print(json.dumps(result,sort_keys=True));return int(not result["matched"])
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
     if args == ["--version"]:
@@ -1441,6 +1542,8 @@ def main(argv=None):
         return index_csv_review_main(args[1:])
     if args and args[0] == "--normalize-index-csv":
         return index_csv_normalize_main(args[1:])
+    if args and args[0] == "--verify-xlsx-filter-bounds":
+        return xlsx_filter_bounds_main(args[1:])
     if args and args[0] == "--verify-tiff-container":
         return tiff_container_main(args[1:])
     if args and args[0] == "--verify-stage":
@@ -1455,7 +1558,7 @@ def main(argv=None):
         return 0 if result["demo_ok"] else 1
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="Try --demo, --demo-recovery, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, --select-retry-contract, or --verify-recovery; for two-header CSV use --verify-multiheader-csv or --pad-multiheader-csv; for a leading index use --verify-index-csv or --normalize-index-csv; for TIFF containers use --verify-tiff-container.",
+        epilog="Try --demo, --demo-recovery, --validate-contract CONTRACT, --verify-stage, --compile-contract TABLE --out CONTRACT, --select-retry-contract, or --verify-recovery; for two-header CSV use --verify-multiheader-csv or --pad-multiheader-csv; for a leading index use --verify-index-csv or --normalize-index-csv; for TIFF containers use --verify-tiff-container; for XLSX filter bounds use --verify-xlsx-filter-bounds.",
     )
     parser.add_argument("--contract", required=True, type=Path)
     parser.add_argument("--require-contract-sha256",

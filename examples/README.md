@@ -329,6 +329,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **Input constraints:** [XLSX validation receipt](XLSX-VALIDATION-RECEIPT.md) detects vanished or changed ordinary input-rule declarations even when pandas round-trip preserves the data frame.
 - **Printed report scope:** [XLSX print declaration receipt](XLSX-PRINT-SCOPE-RECEIPT.md) checks explicit print area and repeated title declarations independently of identical worksheet values.
 - **Stored worksheet filters:** [XLSX AutoFilter receipt](XLSX-FILTER-RECEIPT.md) checks the declared range and ordinary value lists independently of data values.
+- **Wide spreadsheet export boundaries:** [XLSX filter bounds](XLSX-FILTER-BOUNDS.md) verifies the expected flat-export rectangle, independently of the writer’s reported range.
 - [XLSX navigation receipt](XLSX-NAVIGATION-RECEIPT.md): named tables can stay equal while sheet order, active tab or visibility changes.
 - **Check selected table declarations:** [XLSX table binding receipt](XLSX-TABLE-BINDING-RECEIPT.md) distinguishes renamed, truncated or missing tables, column-name changes and totals-row roles even when cell values remain equal.
 - **Check selected named reference scope:** [XLSX name binding receipt](XLSX-NAMED-REFERENCE-RECEIPT.md) distinguishes global references and worksheet-local overrides even when formula text, saved cache and all worksheet XML bytes match. The local/import-export result is not a formula calculation.

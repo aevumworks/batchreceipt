@@ -85,6 +85,30 @@ def main():
         print("Installed CLI: TIFF container and exact compression check passed.")
 
 
+        from zipfile import ZipFile
+        sheet_plan=work/"sheet-plan.json"
+        sheet_bytes=b'{"sheet":"Report","start_row":0,"start_col":0,"data_rows":1,"columns":27}'
+        sheet_plan.write_bytes(sheet_bytes);sheet_pin=hashlib.sha256(sheet_bytes).hexdigest()
+        ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+        rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        pkg="http://schemas.openxmlformats.org/package/2006/relationships"
+        for i,(ref,status) in enumerate((("A1:AA2","matched"),("A1:BA2","different"),("XFD1:XFE2","invalid"),(None,"missing"))):
+            sheet=work/f"filter-{i}.xlsx"
+            with ZipFile(sheet,"w") as z:
+                z.writestr("xl/workbook.xml",f'<workbook xmlns="{ns}" xmlns:r="{rel}"><sheets><sheet name="Report" r:id="r1"/></sheets></workbook>')
+                z.writestr("xl/_rels/workbook.xml.rels",f'<Relationships xmlns="{pkg}"><Relationship Id="r1" Type="{rel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+                node=f'<autoFilter ref="{ref}"/>' if ref else ""
+                z.writestr("xl/worksheets/sheet1.xml",f'<worksheet xmlns="{ns}">{node}</worksheet>')
+            before=sheet.read_bytes()
+            args=[command,"--verify-xlsx-filter-bounds",str(sheet),str(sheet_plan),"--require-plan-sha256",sheet_pin]
+            trial=subprocess.run(args,cwd=work,capture_output=True,text=True)
+            if (trial.returncode!=int(status!="matched") or json.loads(trial.stdout)["range_status"]!=status
+                    or sheet.read_bytes()!=before or sheet_plan.read_bytes()!=sheet_bytes):
+                raise RuntimeError("installed XLSX boundary receipt mismatch")
+        stale=subprocess.run(args[:-1]+["0"*64],cwd=work,capture_output=True)
+        if stale.returncode!=2 or stale.stdout:raise RuntimeError("installed XLSX stale approval accepted")
+        print("Installed CLI: XLSX filter bounds and exact source plan checked.")
+
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
         compiler = shutil.which("batchreceipt-contract")

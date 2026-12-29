@@ -25,7 +25,7 @@ start row/column, data row count (excluding header) and column count:
 ```
 
 ```sh
-python -S -B -m examples.xlsx_filter_bounds received.xlsx approved.json --require-plan-sha256 APPROVED_HEX
+python -S -B -m batchreceipt --verify-xlsx-filter-bounds received.xlsx approved.json --require-plan-sha256 APPROVED_HEX
 ```
 
 The expected range is A1:AA2, computed from the explicit geometry,
