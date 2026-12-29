@@ -73,21 +73,26 @@ def observe(path,sheet):
         for rule in block:
             if rule.tag!=tag(S,"cfRule") or not {"type","dxfId","priority","operator"}<=rule.attrib.keys() or set(rule.attrib)-{"type","dxfId","priority","operator","stopIfTrue"}:
                 raise ValueError("unsupported conditional rule attributes")
-            if rule.get("type")!="cellIs" or rule.get("operator") not in ("greaterThan","lessThan","greaterThanOrEqual","lessThanOrEqual","equal","notEqual"):
+            if rule.get("type")!="cellIs" or rule.get("operator") not in ("greaterThan","lessThan","greaterThanOrEqual","lessThanOrEqual","equal","notEqual","between","notBetween"):
                 raise ValueError("only ordinary numeric comparisons supported")
             stop=rule.get("stopIfTrue","0")
             if stop not in ("0","1","true","false"):raise ValueError("invalid stop flag")
-            if len(rule)!=1 or rule[0].tag!=tag(S,"formula") or rule[0].attrib or list(rule[0]):
-                raise ValueError("unsupported threshold")
-            num=rule[0].text or ""
-            if len(num)>64 or not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?",num):
-                raise ValueError("literal numeric threshold required")
-            try:d=Decimal(num)
-            except InvalidOperation:raise ValueError("invalid threshold") from None
-            if not d.is_finite() or abs(d.adjusted())>308:raise ValueError("threshold out of supported bounds")
+            arity=2 if rule.get("operator") in ("between","notBetween") else 1
+            if len(rule)!=arity:raise ValueError("unsupported threshold count")
+            nums=[]
+            for formula in rule:
+                if formula.tag!=tag(S,"formula") or formula.attrib or list(formula):
+                    raise ValueError("unsupported threshold")
+                num=formula.text or ""
+                if len(num)>64 or not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?",num):
+                    raise ValueError("literal numeric threshold required")
+                try:d=Decimal(num)
+                except InvalidOperation:raise ValueError("invalid threshold") from None
+                if not d.is_finite() or abs(d.adjusted())>308:raise ValueError("threshold out of supported bounds")
+                nums.append(num)
             priority=integer(rule.get("priority"));idx=integer(rule.get("dxfId"))
             if priority==0 or priority in out or len(out)>=4096 or idx>=len(dxfs):raise ValueError("invalid rule priority/style")
-            out[priority]={"priority":priority,"ranges":covered,"operator":rule.get("operator"),"literal_threshold":num,"stop_if_true":stop in ("1","true"),"style":style(dxfs[idx])}
+            out[priority]={"priority":priority,"ranges":covered,"operator":rule.get("operator"),**({"literal_threshold":nums[0]} if arity==1 else {"literal_thresholds":nums}),"stop_if_true":stop in ("1","true"),"style":style(dxfs[idx])}
     return [out[p] for p in sorted(out)]
 
 def compare(approved,delivered,sheet):

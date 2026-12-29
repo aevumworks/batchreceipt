@@ -88,6 +88,7 @@ jobs:
           --require test_xlsx_merge_receipt.MergeReceiptTests.test_native_relative_relationship_target
           --require test_xlsx_conditional_rule_replay.ConditionalRuleReplay.test_native_same_values_stop_and_priority
           --require test_xlsx_conditional_rule_receipt.ConditionalRules.test_actual_workbook_controls
+          --require test_xlsx_conditional_rule_receipt.ConditionalRules.test_native_literal_interval_arity_and_order
           --require test_xlsx_validation_receipt.ValidationReceiptTests.test_native_pandas_export_preserves_values_but_drops_validation
           --require test_xlsx_print_scope_receipt.PrintScopeTests.test_native_same_values_different_print_declaration
           --require test_xlsx_filter_receipt.FilterReceiptTests.test_native_same_values_different_filter_declarations
@@ -145,6 +146,12 @@ jobs:
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_optimized_helper_can_appear_to_pass
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_same_node_id_changed_parameter_case
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_resolved_parameter_substitution
+      - name: Calibrate conditional rules on a pinned public writer example
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          curl -fsSL --retry 2 --max-time 30 https://raw.githubusercontent.com/jmcnamara/XlsxWriter/2150df837dd62a619ee24eb6555a457a2f974243/examples/conditional_format.py -o public-conditional-format.py
+          python -B -m examples.xlsx_conditional_public_replay public-conditional-format.py > observed-conditional-public.json
+          python -c "import json;assert json.load(open('observed-conditional-public.json'))==json.load(open('examples/xlsx-conditional-public-observed.json'))"
       - name: Reproduce selected named-reference declaration matrix
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: |

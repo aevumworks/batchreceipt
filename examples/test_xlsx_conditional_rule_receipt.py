@@ -60,3 +60,33 @@ class ConditionalRules(unittest.TestCase):
                 self.assertTrue(all(r["checks"]["cells"]=="match" for r in result["jobs"]))
             with self.assertRaises(ValueError):compare(approved,approved,"Report",["conditional-rule"])
             with self.assertRaises(ValueError):compare(approved,approved,"Report",["conditional-rule"],approved_sha256="0"*64)
+
+    def test_native_literal_interval_arity_and_order(self):
+        import xlsxwriter
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);approved=root/"approved.xlsx"
+            with xlsxwriter.Workbook(approved) as book:
+                sheet=book.add_worksheet("Report");sheet.write_column("B2",[5,10,20])
+                fmt=book.add_format({"bg_color":"#FFB000","font_color":"#C00000"})
+                for op in ("between","not between"):
+                    sheet.conditional_format("B2:B4",{"type":"cell","criteria":op,"minimum":5,"maximum":15,"format":fmt})
+            pin=sha256(approved.read_bytes()).hexdigest()
+            with ZipFile(approved) as z:parts={name:z.read(name) for name in z.namelist()}
+            path="xl/worksheets/sheet1.xml";raw=parts[path]
+            pair=b"<formula>5</formula><formula>15</formula>"
+            self.assertEqual(raw.count(pair),2)
+            for i,(label,replacement,expected) in enumerate([
+                ("same",pair,0),
+                ("upper",b"<formula>5</formula><formula>16</formula>",1),
+                ("ordered",b"<formula>15</formula><formula>5</formula>",1),
+                ("missing",b"<formula>5</formula>",2),
+                ("formula",b"<formula>5</formula><formula>A1</formula>",2),
+                ("extra",pair+b"<formula>20</formula>",2),
+            ]):
+                with self.subTest(label=label):
+                    out=root/f"{i}.xlsx"
+                    with ZipFile(out,"w",ZIP_DEFLATED) as z:
+                        for name,data in parts.items():z.writestr(name,raw.replace(pair,replacement,1) if name==path else data)
+                    result,code=compare(approved,out,"Report",["conditional-rule"],approved_sha256=pin)
+                    self.assertEqual(code,expected)
+                    if expected==0:self.assertEqual(result["checks"]["conditional-rule"]["detail"]["approved"][0]["literal_thresholds"],["5","15"])

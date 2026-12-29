@@ -1,0 +1,71 @@
+{
+  "extension_rule_counts": {
+    "approved": 4,
+    "roundtrip": 0
+  },
+  "openpyxl": "3.1.5",
+  "pandas": "2.2.3",
+  "parser_warnings": [
+    "Conditional Formatting extension is not supported and will be removed",
+    "Unknown extension is not supported and will be removed"
+  ],
+  "sheets": [
+    {
+      "data_equal": true,
+      "roundtrip_review": "match",
+      "self_review": "match",
+      "sheet": "Sheet1"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "match",
+      "self_review": "match",
+      "sheet": "Sheet2"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "unavailable",
+      "self_review": "unavailable",
+      "sheet": "Sheet3"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "unavailable",
+      "self_review": "unavailable",
+      "sheet": "Sheet4"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "unavailable",
+      "self_review": "unavailable",
+      "sheet": "Sheet5"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "match",
+      "self_review": "match",
+      "sheet": "Sheet6"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "unavailable",
+      "self_review": "unavailable",
+      "sheet": "Sheet7"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "unavailable",
+      "self_review": "unavailable",
+      "sheet": "Sheet8"
+    },
+    {
+      "data_equal": true,
+      "roundtrip_review": "unavailable",
+      "self_review": "unavailable",
+      "sheet": "Sheet9"
+    }
+  ],
+  "source_commit": "2150df837dd62a619ee24eb6555a457a2f974243",
+  "source_sha256": "4df20d8f44259c986cb40feb352db5dd2f8eafb207bd8a66bdf3ad1a8a92b710",
+  "xlsxwriter": "3.3.5"
+}

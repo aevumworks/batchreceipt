@@ -43,8 +43,9 @@ icon-set and other rule types are outside this experiment. The combined receipt 
 
 ## Review delivered warning declarations
 
-The fixed-snapshot combined receipt compares ordinary single-threshold
-`cellIs` numeric comparisons, ranges, priority, Stop If True, and resolved
+The fixed-snapshot combined receipt compares ordinary literal-threshold
+`cellIs` numeric comparisons (including two ordered bounds for
+`between` / `notBetween`), ranges, priority, Stop If True, and resolved
 RGB differential font/solid-background declarations on one selected sheet.
 Physical rule order and differential-style table ID changes alone do not
 change the receipt. Missing rules or altered supported declarations differ.
@@ -100,3 +101,27 @@ python -m examples.xlsx_conditional_render_replay
 The script reports the actual local version and result; it does not
 require other versions to reproduce the same rendering. No user files
 are edited.
+
+## Calibration against a public XlsxWriter example
+
+The [upstream XlsxWriter 3.3.5 conditional-format example](https://github.com/jmcnamara/XlsxWriter/blob/2150df837dd62a619ee24eb6555a457a2f974243/examples/conditional_format.py)
+creates nine sheets with real writer-supported warning declarations.
+After writing with XlsxWriter 3.3.5 and reading/resaving with openpyxl 3.1.5,
+all nine pandas 2.2.3 DataFrames remain equal. The constrained receipt now
+qualifies three sheets: ordinary comparisons (Sheet1), two-bound intervals
+(Sheet2), and noncontiguous ranges (Sheet6). The other six are explicitly
+unavailable, even when self-compared. We do not claim general formatting
+coverage. The independent XML read of the data-bar sheet sees four x14
+extension rule declarations before the openpyxl roundtrip and none after;
+openpyxl also warns about unsupported extensions. This shows why refusing
+unsupported rules rather than comparing just the cells is important.
+
+The downloaded source is pinned before execution; no copy of it is included
+in this repository. From the source root:
+```sh
+curl -fsSL https://raw.githubusercontent.com/jmcnamara/XlsxWriter/2150df837dd62a619ee24eb6555a457a2f974243/examples/conditional_format.py -o public-conditional-format.py
+python -B -m examples.xlsx_conditional_public_replay public-conditional-format.py
+```
+[Recorded native observation](xlsx-conditional-public-observed.json).
+The interval check keeps both literal bounds in order; missing, extra
+or formula bounds remain unavailable.
