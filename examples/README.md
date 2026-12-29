@@ -327,6 +327,7 @@ it. Keep actual private artifacts and report identifiers local.
 - **Check selected named reference scope:** [XLSX name binding receipt](XLSX-NAMED-REFERENCE-RECEIPT.md) distinguishes global references and worksheet-local overrides even when formula text, saved cache and all worksheet XML bytes match. The local/import-export result is not a formula calculation.
 - **Conditional warnings despite equal values:** [Native XLSX rule replay](XLSX-CONDITIONAL-RULE-REPLAY.md) isolates stop flags and numeric priority without claiming renderer equivalence.
 - **Numeric presentation declarations:** [XLSX number format receipt](XLSX-NUMBER-FORMAT-RECEIPT.md) resolves selected direct/base format codes and rejects percentage, scaling or visibility changes independently of identical data.
+- **Resubmission review:** [Compare two batch workbook receipts](XLSX-RESUBMISSION-RECEIPT.md) to distinguish repaired reports from previously accepted files that changed while still passing selected checks.
 - **Workbook calculation policy:** [XLSX calculation-policy receipt](XLSX-CALCULATION-POLICY-RECEIPT.md) distinguishes saved calculation mode and refresh declarations even when formula text, cached values and worksheet bytes match; it does not recalculate formulas.
 - **One receipt for workbook declarations:** [Combined XLSX declaration review](XLSX-DECLARATION-RECEIPT.md) runs selected merge, validation, print, filter, named-reference, table-binding, navigation and calculation-policy checks against fixed byte snapshots, retaining mismatches and unavailable checks separately.
 
