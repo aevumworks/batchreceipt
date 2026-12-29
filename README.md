@@ -393,7 +393,7 @@ This feature is not in the released beta.2.
 
 The required first three columns stay `input_id,path,kind`. Add any
 unique optional columns in any order after them: `identity_key`,
-`expected_rows`, `columns_json`, `expected_sha256`, `expected_null_counts_json`. This compiles the
+`expected_rows`, `columns_json`, `expected_sha256`, `expected_null_counts_json`, `csv_record_ending`. This compiles the
 same existing JSON contract fields, without hand-editing JSON.
 
 ```csv
@@ -411,7 +411,8 @@ only here), not whitespace, sign, decimal or exponent notation.
 inside a CSV field, with normal CSV quoting for embedded quotes.
 `identity_key` is valid only for JSON artifacts, `expected_rows`
 for CSV/JSONL, and `columns_json` for CSV. The nullable dialect option below
-uses `expected_null_counts_json`, a JSON object of column names and counts. The exact digest option is
+uses `expected_null_counts_json`, a JSON object of column names and counts, and optionally
+`csv_record_ending` (`crlf` or `lf`). The exact digest option is
 unchanged. Invalid rows or duplicate/unknown column names are refused
 before writing a contract. An existing output remains untouched.
 
@@ -1145,7 +1146,8 @@ An ordinary row count cannot distinguish null and empty text. For an
 **explicitly declared** quote-all-nonnull dialect, use per-column aggregate
 checks. Bare empty fields mean null, quoted empty fields (`""`) mean empty
 text; nonnull fields are quoted, doubled quotes are escaped, and records end
-with CRLF (including the final record). Embedded CR/LF within quotes remain
+with CRLF (including the final record) by default. Set `"csv_record_ending":"lf"`
+for a producer that emits LF; mixed endings are refused. Embedded CR/LF within quotes remain
 part of a field. The header is quoted, UTF-8 with optional BOM, and at least
 two explicit columns are required.
 
@@ -1172,3 +1174,22 @@ The native source and portable zipapp trial writes both two-row files with
 one synthetic producer (exit 0), selects only the wrong-count input and
 verifies that selection launches nothing:
 `python -S -B -m unittest test_nullable_csv_artifact -v`.
+
+
+#### Native Arrow and pandas delivery example
+
+PyArrow 25.0.1 `write_csv(quoting_style="all_valid")` writes a valid
+quote-all-nonnull string table with LF record ends. Use the explicit
+`csv_record_ending: lf` contract (the existing CRLF default remains strict).
+For the same invented 100 two-column rows, pandas 2.2.3
+`to_csv(quoting=csv.QUOTE_ALL, lineterminator="\n")` reports success but
+writes nulls as quoted empty strings. An independent Arrow receiver configured
+with `quoted_strings_can_be_null=False` preserves all 100 rows in the Arrow
+export and 81 in the pandas export; both have 100 rows and the same headers.
+The BatchReceipt aggregate null-count contract passes only the Arrow delivery:
+10 nulls per selected column versus 0 in the pandas delivery.
+
+Run the native fixture with the two pinned dependencies installed:
+`python -B -m examples.nullable_csv_producer_replay`. The sample uses string
+columns and does not imply every Arrow or pandas CSV quoting/null policy is
+equivalent. It makes the producer, declared dialect and receiver explicit.

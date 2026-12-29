@@ -61,6 +61,19 @@ class NullableBatchCSVTests(unittest.TestCase):
             self.assertEqual(self.inspect(raw), "csv_field_limit")
             self.assertEqual(self.inspect(raw, pinned=True), "csv_field_limit")
 
+    def test_explicit_lf_native_chunk_boundaries_and_no_mixed_endings(self):
+        raw = b'"id","note"\n"a","x\r\ny"\n"b",\n'
+        artifact = {**self.artifact, "csv_record_ending": "lf"}
+        self.assertEqual(self.inspect(raw, artifact), "ok")
+        self.assertEqual(self.inspect(raw, artifact, pinned=True), "ok")
+        self.assertEqual(self.inspect(raw), "invalid_csv")
+        self.assertEqual(self.inspect(raw.replace(b'"id","note"\n', b'"id","note"\r\n'), artifact), "invalid_csv")
+        class TinyRead(io.StringIO):
+            def read(self, n=-1):
+                return super().read(min(1, n))
+        self.assertEqual(list(nullable_csv_rows(TinyRead(raw.decode()), "lf")),
+                         [["id", "note"], ["a", "x\r\ny"], ["b", None]])
+
     def test_header_row_count_and_count_scope(self):
         self.assertEqual(self.inspect(b'"note","id"\r\n,"a"\r\n"","b"\r\n'), "wrong_header")
         self.assertEqual(self.inspect(b'"id","note"\r\n"a",\r\n'), "wrong_row_count")
@@ -114,6 +127,8 @@ class NullableBatchCSVTests(unittest.TestCase):
             {**self.artifact, "expected_null_counts": {}},
             {**self.artifact, "columns": ["id"], "expected_null_counts": {"id": 1}},
             {**self.artifact, "kind": "file"},
+            {**self.artifact, "csv_record_ending": "mixed"},
+            {"path": "result.csv", "kind": "csv", "csv_record_ending": "lf"},
         ]
         for art in invalid:
             with self.subTest(art=art), self.assertRaises(ContractError):
@@ -122,10 +137,10 @@ class NullableBatchCSVTests(unittest.TestCase):
         with table.open("w", encoding="utf-8", newline="") as f:
             csv.writer(f).writerows([
                 ["input_id", "path", "kind", "columns_json", "expected_rows",
-                 "expected_null_counts_json"],
-                ["a", "result.csv", "csv", json.dumps(["id", "note"]), "2", '{"note":1}'],
+                 "expected_null_counts_json", "csv_record_ending"],
+                ["a", "result.csv", "csv", json.dumps(["id", "note"]), "2", '{"note":1}', "lf"],
             ])
-        self.assertEqual(contract_from_csv(table), contract(self.artifact))
+        self.assertEqual(contract_from_csv(table), contract({**self.artifact, "csv_record_ending": "lf"}))
 
 
 if __name__ == "__main__":
