@@ -7,11 +7,16 @@ import tempfile
 import unittest
 from zipfile import ZipFile
 
-import openpyxl
-import xlsxwriter
+try:
+    import openpyxl
+    import xlsxwriter
+except ImportError:
+    openpyxl=xlsxwriter=None
 
 from examples.xlsx_chart_binding_receipt import compare
 from examples.xlsx_chart_cache_receipt import review, numeric
+from examples.xlsx_merge_receipt import S,R,P
+from examples.xlsx_chart_binding_receipt import C,X
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -30,7 +35,23 @@ def worksheet(path):
 def pin(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def write_minimal(path, cache):
+    # Dependency-free selected OOXML parts; not a full office-renderable workbook.
+    with ZipFile(path,"w") as z:
+        z.writestr("xl/workbook.xml",f'<workbook xmlns="{S}" xmlns:r="{R}"><sheets><sheet name="Data" r:id="r1"/></sheets></workbook>')
+        def rel(part,kind,target):
+            z.writestr(part,f'<Relationships xmlns="{P}"><Relationship Id="r1" Type="{R}/{kind}" Target="{target}"/></Relationships>')
+        rel("xl/_rels/workbook.xml.rels","worksheet","worksheets/sheet1.xml")
+        z.writestr("xl/worksheets/sheet1.xml",f'<worksheet xmlns="{S}" xmlns:r="{R}"><drawing r:id="r1"/></worksheet>')
+        rel("xl/worksheets/_rels/sheet1.xml.rels","drawing","../drawings/drawing1.xml")
+        z.writestr("xl/drawings/drawing1.xml",f'<xdr:wsDr xmlns:xdr="{X}" xmlns:c="{C}" xmlns:r="{R}"><c:chart r:id="r1"/></xdr:wsDr>')
+        rel("xl/drawings/_rels/drawing1.xml.rels","chart","../charts/chart1.xml")
+        points="".join(f'<c:pt idx="{i}"><c:v>{v}</c:v></c:pt>' for i,v in enumerate(cache))
+        z.writestr("xl/charts/chart1.xml",f'<c:chartSpace xmlns:c="{C}"><c:chart><c:plotArea><c:barChart><c:ser><c:order val="0"/><c:cat><c:strRef><c:f>Data!$A$1:$A$3</c:f><c:strCache><c:ptCount val="3"/><c:pt idx="0"><c:v>A</c:v></c:pt><c:pt idx="1"><c:v>B</c:v></c:pt><c:pt idx="2"><c:v>C</c:v></c:pt></c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>Data!$B$1:$B$3</c:f><c:numCache><c:ptCount val="3"/>{points}</c:numCache></c:numRef></c:val></c:ser></c:barChart></c:plotArea></c:chart></c:chartSpace>')
+
+
 class ChartCacheTests(unittest.TestCase):
+    @unittest.skipUnless(openpyxl and xlsxwriter,"requires native chart writer and reader")
     def test_native_equal_worksheet_and_binding_but_wrong_caches(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);a=root/"reference.xlsx";write(a);ref=worksheet(a)
@@ -54,7 +75,7 @@ class ChartCacheTests(unittest.TestCase):
 
     def test_cli_pin_and_changed_cache(self):
         with tempfile.TemporaryDirectory() as td:
-            root=Path(td);a=root/"a.xlsx";b=root/"b.xlsx";write(a);write(b,(10,200,30))
+            root=Path(td);a=root/"a.xlsx";b=root/"b.xlsx";write_minimal(a,(10,20,30));write_minimal(b,(10,200,30))
             def run(target,approval):
                 return subprocess.run([sys.executable,"-S","-B","-m","examples.xlsx_chart_cache_receipt",str(a),str(target),"--sheet","Data","--require-approved-sha256",approval],cwd=ROOT,capture_output=True)
             self.assertEqual(run(a,pin(a)).returncode,0);self.assertEqual(run(b,pin(a)).returncode,1);self.assertEqual(run(a,"0"*64).returncode,2)
