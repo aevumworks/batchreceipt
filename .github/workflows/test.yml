@@ -41,6 +41,7 @@ jobs:
           --require test_xlsx_date_value_receipt.ActualDateSystemTests.test_raw_serial_and_decoded_date_are_different_contracts
           --require test_xlsx_date_value_receipt.ActualDateSystemTests.test_workbook_flag_only_changes_date_not_plain_integer
           --require test_xlsx_protection_receipt.EditPolicyTests.test_native_same_values_different_edit_policy
+          --require test_xlsx_rich_emphasis_receipt.NativeEmphasis.test_native_default_load_loses_emphasis
           --require test_xlsx_batch_review.WorkbookBatchTests.test_native_pinned_batch_review_no_producer
           --require test_xlsx_batch_name_binding.BatchNameBindingTests.test_native_selected_effective_binding_in_two_deliveries
           --require test_xlsx_batch_reconcile.WorkbookReconcileTests.test_native_resubmission_receipts
