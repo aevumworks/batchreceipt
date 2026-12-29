@@ -51,3 +51,41 @@ The six native fixtures are all accepted after padding, for both pandas
 engines; original and padded CSV files represent the same literal cells
 under the explicit blank policy. Verify the eventual producer delivery
 against the original approved source, not just the padded file.
+
+## A byte-identical CSV export can still hide a missing imported record
+
+Padding solves the demonstrated short-record failure, not every reader
+interpretation. Consider a rectangular source with two explicit headers:
+```csv
+Group,A,A
+,qty,cost
+r0,,
+r1,1,2
+```
+Under this project's declared policy, r0 is a genuine data row with two
+blank values. Both pandas engines in both tested versions instead
+interpret the first all-blank-valued record as index-name metadata:
+the frame has only r1 and index name r0. The resulting CSV export is
+**byte-identical** to the approved original, and the CSV-only
+receipt accepts it. Padding changes neither interpretation. A later
+blank row and a nonblank first row are exact controls. This is a
+format-interpretation ambiguity, not necessarily a pandas bug.
+
+To verify or load the actual frame, use the optional pandas bridge:
+```python
+from examples.csv_multiheader_frame import load_frame, review_frame
+frame = load_frame(source_bytes, approved_sha256)
+receipt = review_frame(source_bytes, approved_sha256, frame)
+assert receipt["matched"]
+```
+
+The explicit loader builds a MultiIndex from the two literal header
+records and treats every subsequent record as data, with no inferred
+index-name row. The receipt checks column pairs and their level names,
+single unnamed index, ordered literal keys, and all literal values
+before serialization. It uses the existing trailing-absence/blank-cell
+policy and does not coerce nonmissing numeric values into strings.
+On two versions, two engines, original/padded input, and three fixtures,
+all 24 exports match bytes; eight frames lose r0. The explicit loader
+preserves both rows in all three fixtures on both versions. This does not
+claim a universal parser or preserve pandas dtype inference.

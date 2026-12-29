@@ -1,9 +1,9 @@
 name: Native multiheader CSV delivery
 on:
   push:
-    paths: ['.github/workflows/csv-multiheader.yml','examples/csv_multiheader_receipt.py','examples/csv_multiheader_pad.py','examples/test_csv_multiheader_receipt.py','examples/CSV-MULTIHEADER-RECEIPT.md']
+    paths: ['.github/workflows/csv-multiheader.yml','examples/csv_multiheader_receipt.py','examples/csv_multiheader_pad.py','examples/csv_multiheader_frame.py','examples/test_csv_multiheader_frame.py','examples/test_csv_multiheader_receipt.py','examples/CSV-MULTIHEADER-RECEIPT.md']
   pull_request:
-    paths: ['.github/workflows/csv-multiheader.yml','examples/csv_multiheader_receipt.py','examples/csv_multiheader_pad.py','examples/test_csv_multiheader_receipt.py','examples/CSV-MULTIHEADER-RECEIPT.md']
+    paths: ['.github/workflows/csv-multiheader.yml','examples/csv_multiheader_receipt.py','examples/csv_multiheader_pad.py','examples/csv_multiheader_frame.py','examples/test_csv_multiheader_frame.py','examples/test_csv_multiheader_receipt.py','examples/CSV-MULTIHEADER-RECEIPT.md']
 permissions:
   contents: read
 jobs:
@@ -23,4 +23,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pandas==${{ matrix.pandas }}
-      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('examples.test_csv_multiheader_receipt')); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==5 and not r.skipped else 1)"
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromNames(['examples.test_csv_multiheader_receipt','examples.test_csv_multiheader_frame'])); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==7 and not r.skipped else 1)"
