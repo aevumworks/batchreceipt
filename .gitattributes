@@ -1,3 +1,8 @@
 # Exact SHA-256 pinned demonstration inputs.
 examples/xlsx-batch-demo/approved-cells.csv text eol=lf
 examples/xlsx-batch-demo/*.xlsx binary
+examples/xlsx-name-resubmission-demo/approved.csv text eol=lf
+examples/xlsx-name-resubmission-demo/*.xlsx binary
+
+# POSIX shell scripts must retain LF on checkout.
+examples/save_receipt.sh text eol=lf

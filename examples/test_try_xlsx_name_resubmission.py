@@ -13,6 +13,8 @@ ROOT=Path(__file__).resolve().parents[1]
 class NameResubmissionDemoTests(unittest.TestCase):
     def test_tampered_or_missing_fixture_stops_before_any_cli(self):
         from examples import try_xlsx_name_resubmission as demo
+        for name,pin in demo.P.items():
+            self.assertEqual(demo.sha(demo.D/name),pin,f"checkout changed pinned fixture {name}")
         with TemporaryDirectory() as td:
             target=Path(td)/"assets"
             shutil.copytree(demo.D,target)
