@@ -92,10 +92,35 @@ class TIFF:
         return out
 
 
-def review(approved, delivered, pin):
+    def shared_nested_storage(self):
+        """Report exact-address reuse across different main-page ordinals.
+
+        Sharing is not intrinsically malformed TIFF. This is an optional
+        independent-storage contract for selected *present* nested tags.
+        """
+        slots={}
+        pos=self.root
+        for page,fields in enumerate(self.pages(),1):
+            tags,following=self.ifd(pos)
+            for field,(parent,tag) in FIELDS.items():
+                if parent is None or fields[field][0]!="present":
+                    continue
+                _,_,child,_=tags[parent]
+                nested,_=self.ifd(child)
+                _,n,value,inline=nested[tag]
+                for kind,offset in (("child_ifd",child),("ascii_value",inline if n<=4 else value)):
+                    slots.setdefault((kind,offset),[]).append({"page":page,"field":field})
+            pos=following
+        return [{"kind":kind,"owners":owners}
+                for (kind,_),owners in sorted(slots.items())
+                if len({owner["page"] for owner in owners})>1]
+
+
+def review(approved, delivered, pin, *, require_independent_nested_storage=False):
     if sha(approved)!=pin:
         raise ValueError("approved source digest")
-    a,b=TIFF(approved).pages(),TIFF(delivered).pages()
+    source,target=TIFF(approved),TIFF(delivered)
+    a,b=source.pages(),target.pages()
     if any(value[0]=="invalid" for page in a for value in page.values()):
         raise ValueError("invalid approved metadata")
     if not any(value[0]=="present" for page in a for value in page.values()):
@@ -105,9 +130,20 @@ def review(approved, delivered, pin):
         for field in FIELDS:
             if before[field]!=after[field] or after[field][0]=="invalid":
                 differences.append({"page":i+1,"field":field,"observed_status":after[field][0]})
-    return {"matched":len(a)==len(b) and not differences,
+    conflicts=[]
+    if require_independent_nested_storage:
+        if sum(any(page[k][0]=="present" for k,(parent,_) in FIELDS.items() if parent is not None)
+               for page in a)<2:
+            raise ValueError("independence requires selected nested fields on at least two approved pages")
+        if source.shared_nested_storage():
+            raise ValueError("approved source shares selected nested storage")
+        conflicts=target.shared_nested_storage()
+    result={"matched":len(a)==len(b) and not differences and not conflicts,
             "approved_sha256":pin,"delivered_sha256":sha(delivered),
             "approved_pages":len(a),"delivered_pages":len(b),"different_fields":differences}
+    if require_independent_nested_storage:
+        result["shared_nested_storage"]=conflicts
+    return result
 
 
 def read(path):
@@ -119,9 +155,11 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("approved",type=Path);p.add_argument("delivered",type=Path)
     p.add_argument("--require-approved-sha256",required=True)
+    p.add_argument("--require-independent-nested-storage",action="store_true")
     args=p.parse_args()
     try:
-        r=review(read(args.approved),read(args.delivered),args.require_approved_sha256)
+        r=review(read(args.approved),read(args.delivered),args.require_approved_sha256,
+                 require_independent_nested_storage=args.require_independent_nested_storage)
     except (ValueError,OSError,UnicodeError,struct.error):
         p.exit(2,"TIFF metadata evidence unavailable\n")
     print(json.dumps(r,sort_keys=True))

@@ -77,3 +77,33 @@ Only choose metadata that is intended to survive the conversion.
 python -m pip install Pillow==13.0.0
 python -B -m unittest examples.test_tiff_transform_receipt -v
 ```
+
+## Independent page metadata storage is a separate contract
+
+A same-mode three-page Pillow 13.0.0 output can pass the ordinary
+metadata check even though every page points to the exact same two child
+IFDs and ASCII values. In a disposable same-mode fixture, a fixed-length
+edit of the first page's DateTimeOriginal payload changed the dates shown
+by Pillow on **all three pages**. In a separately relocated fixture, the
+same edit changed only the first page. Decoded pixels were identical.
+
+If the approved workflow requires independently editable metadata, opt in:
+
+```sh
+python -S -B -m examples.tiff_page_metadata_receipt approved.tif delivered.tif \
+  --require-approved-sha256 <approved-source-digest> \
+  --require-independent-nested-storage
+```
+
+The added gate requires selected nested fields on at least two approved
+pages, rejects an approved source that already aliases their storage, and
+reports exact-address reuse for selected child IFDs or ASCII values across
+different page ordinals. Even independently located child IFDs can
+reference the same ASCII payload; a separate control detects that case.
+Default value comparison is unchanged because shared metadata can be
+intentional. This is not a general TIFF validity rule, proof of all
+metadata independence, partial-overlap detector, or a repair operation.
+Only field names and page ordinals are reported, not metadata values.
+Literal tiny classic TIFF structures test both little and big endian
+without dependencies; native Pillow tests cover the actual byte-sharing
+and page-specific edit consequences.
