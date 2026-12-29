@@ -1,0 +1,106 @@
+{
+  "pandas": "3.1.2",
+  "xlsxwriter": "3.3.5",
+  "openpyxl": "3.1.5",
+  "cases": [
+    {
+      "rows": 5,
+      "width": 3,
+      "mode": "pandas_default",
+      "expected_cells": 15,
+      "dimension_rows": 6,
+      "dimension_cols": 3,
+      "present": 15,
+      "empty": 0,
+      "mismatch": 0
+    },
+    {
+      "rows": 5,
+      "width": 3,
+      "mode": "pandas_constant",
+      "expected_cells": 15,
+      "dimension_rows": 6,
+      "dimension_cols": 3,
+      "present": 7,
+      "empty": 8,
+      "mismatch": 8
+    },
+    {
+      "rows": 5,
+      "width": 3,
+      "mode": "row_major_constant",
+      "expected_cells": 15,
+      "dimension_rows": 6,
+      "dimension_cols": 3,
+      "present": 15,
+      "empty": 0,
+      "mismatch": 0
+    },
+    {
+      "rows": 128,
+      "width": 6,
+      "mode": "pandas_default",
+      "expected_cells": 768,
+      "dimension_rows": 129,
+      "dimension_cols": 6,
+      "present": 768,
+      "empty": 0,
+      "mismatch": 0
+    },
+    {
+      "rows": 128,
+      "width": 6,
+      "mode": "pandas_constant",
+      "expected_cells": 768,
+      "dimension_rows": 129,
+      "dimension_cols": 6,
+      "present": 133,
+      "empty": 635,
+      "mismatch": 635
+    },
+    {
+      "rows": 128,
+      "width": 6,
+      "mode": "row_major_constant",
+      "expected_cells": 768,
+      "dimension_rows": 129,
+      "dimension_cols": 6,
+      "present": 768,
+      "empty": 0,
+      "mismatch": 0
+    },
+    {
+      "rows": 1500,
+      "width": 8,
+      "mode": "pandas_default",
+      "expected_cells": 12000,
+      "dimension_rows": 1501,
+      "dimension_cols": 8,
+      "present": 12000,
+      "empty": 0,
+      "mismatch": 0
+    },
+    {
+      "rows": 1500,
+      "width": 8,
+      "mode": "pandas_constant",
+      "expected_cells": 12000,
+      "dimension_rows": 1501,
+      "dimension_cols": 8,
+      "present": 1507,
+      "empty": 10493,
+      "mismatch": 10493
+    },
+    {
+      "rows": 1500,
+      "width": 8,
+      "mode": "row_major_constant",
+      "expected_cells": 12000,
+      "dimension_rows": 1501,
+      "dimension_cols": 8,
+      "present": 12000,
+      "empty": 0,
+      "mismatch": 0
+    }
+  ]
+}

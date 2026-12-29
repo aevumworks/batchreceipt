@@ -18,6 +18,35 @@ row-major control writes explicit integer/text values with the same
 XlsxWriter constant-memory option. No measured process memory or
 performance claim; no upstream fix is claimed.
 
+## Current-version calibration: pandas 3.1.2
+
+On 2026-12-29 the unchanged [experiment](xlsx_row_major_replay.py)
+(SHA-256 `afd22d8769266ef9d59c291f6dd60de5ac67bcdb6fe512e964de489e1d311bab`)
+ran in a fresh CPython 3.12.16 environment with pandas 3.1.2,
+XlsxWriter 3.3.5 and openpyxl 3.1.5. All nine observed case rows were
+identical to the older pandas 2.2.3 result, including dimensions, present,
+empty and typed mismatch counts. The [separate native record](xlsx-row-major-observed-pandas-3.1.2.json)
+shows 11,136 missing out of 12,783 data cells across the three
+constant-memory pandas fixtures; both controls match every expected
+literal field. This is current-version calibration of a known limitation,
+not a new pandas issue or a performance measurement.
+
+In a new virtual environment:
+
+```sh
+python -m pip install pandas==3.1.2 XlsxWriter==3.3.5 openpyxl==3.1.5
+python -B examples/xlsx_row_major_replay.py
+```
+
+The [tagged pandas formatter](https://github.com/pandas-dev/pandas/blob/v3.1.2/pandas/io/formats/excel.py)
+still yields body cells down each column, whereas
+[XlsxWriter constant memory](https://xlsxwriter.readthedocs.io/working_with_memory.html)
+requires sequential rows. Either use normal pandas mode if memory permits,
+or write each complete row directly to the worksheet in order. Read the
+result independently and compare the expected values and types, not only
+the header and shape. The following literal CSV converter is narrower
+than a general DataFrame/styled-workbook export.
+
 ## Try an actual literal-text CSV conversion
 
 Install the two pinned dependencies in an isolated environment:
