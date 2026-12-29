@@ -359,3 +359,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [XLSX chart cache receipt](XLSX-CHART-CACHE-RECEIPT.md): independently pinned selected chart references and stored numeric/text points, separate from recalculated results.
 
 - [Literal CSV-to-XLSX row-major writer and verification](CSV-LITERAL-XLSX.md)
+
+- **Selected labels through image transforms:** [EXIF transform labels](EXIF-TRANSFORM-LABELS.md) tests explicitly approved metadata before copy, resize and orientation normalization.

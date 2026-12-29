@@ -1,0 +1,635 @@
+{
+  "cases": [
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "JPEG",
+      "lossless_pixel_match": null,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "JPEG",
+      "lossless_pixel_match": null,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "JPEG",
+      "lossless_pixel_match": null,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "JPEG",
+      "lossless_pixel_match": null,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "JPEG",
+      "lossless_pixel_match": null,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "JPEG",
+      "lossless_pixel_match": null,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "PNG",
+      "lossless_pixel_match": true,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "PNG",
+      "lossless_pixel_match": true,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "PNG",
+      "lossless_pixel_match": true,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "PNG",
+      "lossless_pixel_match": true,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "PNG",
+      "lossless_pixel_match": true,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "PNG",
+      "lossless_pixel_match": true,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "WEBP",
+      "lossless_pixel_match": null,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "WEBP",
+      "lossless_pixel_match": null,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "WEBP",
+      "lossless_pixel_match": null,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "WEBP",
+      "lossless_pixel_match": null,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "WEBP",
+      "lossless_pixel_match": null,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "dimensions_match": true,
+      "format": "WEBP",
+      "lossless_pixel_match": null,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "TIFF",
+      "independent_tiff": {
+        "datetime_original": "absent",
+        "gps_date": "absent",
+        "make": "absent"
+      },
+      "lossless_pixel_match": true,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "TIFF",
+      "independent_tiff": {
+        "datetime_original": "present",
+        "gps_date": "absent",
+        "make": "present"
+      },
+      "lossless_pixel_match": true,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "copy"
+    },
+    {
+      "after_transform": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "TIFF",
+      "independent_tiff": {
+        "datetime_original": "absent",
+        "gps_date": "absent",
+        "make": "absent"
+      },
+      "lossless_pixel_match": true,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "TIFF",
+      "independent_tiff": {
+        "datetime_original": "present",
+        "gps_date": "absent",
+        "make": "present"
+      },
+      "lossless_pixel_match": true,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "resize"
+    },
+    {
+      "after_transform": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "TIFF",
+      "independent_tiff": {
+        "datetime_original": "absent",
+        "gps_date": "absent",
+        "make": "absent"
+      },
+      "lossless_pixel_match": true,
+      "mode": "from_transformed",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    },
+    {
+      "after_transform": {
+        "datetime_original": false,
+        "gps_present": false,
+        "make": false,
+        "orientation_present": false
+      },
+      "dimensions_match": true,
+      "format": "TIFF",
+      "independent_tiff": {
+        "datetime_original": "present",
+        "gps_date": "absent",
+        "make": "present"
+      },
+      "lossless_pixel_match": true,
+      "mode": "selected_before",
+      "origin": {
+        "datetime_original": true,
+        "gps_present": true,
+        "make": true,
+        "orientation_present": true
+      },
+      "received": {
+        "datetime_original": true,
+        "gps_present": false,
+        "make": true,
+        "orientation_present": false
+      },
+      "transform": "transpose"
+    }
+  ],
+  "pillow": "13.0.0"
+}
