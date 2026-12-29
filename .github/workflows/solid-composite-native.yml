@@ -1,9 +1,9 @@
 name: Native MoviePy solid-color composite
 on:
   push:
-    paths: ['.github/workflows/solid-composite-native.yml','examples/solid_composite_receipt.py','examples/moviepy_mask_replay.py','examples/moviepy-mask-observed.json','examples/test_solid_composite_receipt.py','examples/SOLID-COMPOSITE-RECEIPT.md']
+    paths: ['.github/workflows/solid-composite-native.yml','examples/solid_composite_receipt.py','examples/moviepy_mask_replay.py','examples/moviepy-mask-observed.json','examples/test_solid_composite_receipt.py','examples/SOLID-COMPOSITE-RECEIPT.md','examples/alpha_resample_receipt.py','examples/moviepy_hidden_rgb_replay.py','examples/moviepy-hidden-rgb-observed.json','examples/test_alpha_resample_receipt.py']
   pull_request:
-    paths: ['.github/workflows/solid-composite-native.yml','examples/solid_composite_receipt.py','examples/moviepy_mask_replay.py','examples/moviepy-mask-observed.json','examples/test_solid_composite_receipt.py','examples/SOLID-COMPOSITE-RECEIPT.md']
+    paths: ['.github/workflows/solid-composite-native.yml','examples/solid_composite_receipt.py','examples/moviepy_mask_replay.py','examples/moviepy-mask-observed.json','examples/test_solid_composite_receipt.py','examples/SOLID-COMPOSITE-RECEIPT.md','examples/alpha_resample_receipt.py','examples/moviepy_hidden_rgb_replay.py','examples/moviepy-hidden-rgb-observed.json','examples/test_alpha_resample_receipt.py']
 permissions:
   contents: read
 jobs:
@@ -25,4 +25,6 @@ jobs:
           tar -xzf moviepy-source.tar.gz --strip-components=1 -C moviepy-source
           python -B -m examples.moviepy_mask_replay moviepy-source > actual.json
           python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/moviepy-mask-observed.json'))"
-      - run: python -S -B -m unittest examples.test_solid_composite_receipt examples.test_example_guide -v
+          python -B -m examples.moviepy_hidden_rgb_replay moviepy-source > paired.json
+          python -c "import json; assert json.load(open('paired.json')) == json.load(open('examples/moviepy-hidden-rgb-observed.json'))"
+      - run: python -S -B -m unittest examples.test_solid_composite_receipt examples.test_alpha_resample_receipt examples.test_example_guide -v

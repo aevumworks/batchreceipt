@@ -74,3 +74,57 @@ python -m pip install moviepy==2.2.1 opencv-python-headless==4.13.0.92 numpy==2.
 python -B -m examples.moviepy_mask_replay path/to/extracted/moviepy-source
 python -S -B -m unittest examples.test_solid_composite_receipt -v
 ```
+
+## A nonuniform-color control: invisible RGB must not alter the composite
+
+Two authored 64×64 RGBA8 inputs have a colored, softly masked disk.
+Their alpha bytes and every RGB sample with nonzero alpha are exactly
+equal; only fully transparent RGB differs (black versus magenta).
+Under the specified sample-space source-over interpretation, those
+inputs should remain visually equivalent after alpha-aware filtering.
+
+The same pinned MoviePy/OpenCV source was exercised with bilinear
+rotation at the four angles, over two opaque backgrounds (40 and 240).
+In all eight straight-RGB MoviePy paired comparisons, **182–193 output
+pixels differed** although the two sources' visible content was equal.
+A nonnegative bilinear control rotates RGB multiplied by alpha and alpha
+together, then composites premultiplied RGB directly on the declared
+background. All eight corresponding paired output frames were exactly
+equal; no out-of-range output values were clipped. A separate analytic
+half-pixel control (opaque RGB200, transparent neighbor, RGB100 background)
+gave the expected RGB150 in actual OpenCV.
+
+This is a metamorphic test of hidden-color invariance, not a proof of
+all geometric, resampling or color-space properties and not a general
+patch for bicubic's negative filter lobes. It intentionally uses
+nonnegative bilinear filtering; do not extrapolate to other filters
+without checking their premultiplied bounds.
+
+The independent paired reviewer accepts raw straight RGBA8 source bytes
+and raw opaque RGB8 output bytes, with an approved plan declaring
+source/output [width,height] and background:
+
+```json
+{"source_size":[64,64],"output_size":[64,64],"background":[40,40,40]}
+```
+
+```sh
+python -S -B -m examples.alpha_resample_receipt plan.json a.rgba b.rgba a.rgb b.rgb \
+  --require-plan-sha256 <approved-plan-digest> \
+  --require-source-a-sha256 <approved-source-a-digest> \
+  --require-source-b-sha256 <approved-source-b-digest>
+```
+
+Exit 0 means the sources are a nonvacuous equivalent pair and the
+non-background output frames agree exactly. Exit 1 indicates a
+difference or a trivially all-background output; 2 means invalid evidence.
+Two equally wrong non-background renders can still agree: this is not
+a geometry/reference-image receipt. The caller is responsible for
+collecting both after identical declared transformation settings.
+
+```sh
+python -B -m examples.moviepy_hidden_rgb_replay path/to/extracted/moviepy-source
+python -S -B -m unittest examples.test_alpha_resample_receipt -v
+```
+
+[Actual paired replay](moviepy-hidden-rgb-observed.json).
