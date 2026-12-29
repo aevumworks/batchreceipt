@@ -1,0 +1,4 @@
+id,empty,formula_like,unicode,notes,url
+000001,,=1+2,杭州,"line
+next",https://example.invalid/?v=a=b
+000002,,+0004,项目, preserved space ,https://example.invalid/

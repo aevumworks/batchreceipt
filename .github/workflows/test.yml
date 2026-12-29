@@ -45,6 +45,9 @@ jobs:
           --require test_xlsx_batch_name_binding.BatchNameBindingTests.test_native_selected_effective_binding_in_two_deliveries
           --require test_xlsx_batch_reconcile.WorkbookReconcileTests.test_native_resubmission_receipts
           --require test_xlsx_batch_plan_from_csv.CsvPlanTest.test_native_compiled_plan_and_exclusive_output
+          --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_literal_roundtrip_and_unchanged_sources
+          --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_bad_inputs_and_false_shape
+          --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_no_overwrite_on_publication_race
           --require test_try_xlsx_batch.XlsxBatchDemoTests.test_native_included_workbooks_read_only
           --require test_try_xlsx_resubmission.ResubmissionDemoTests.test_native_read_only_resubmission_demo
           --require test_try_xlsx_name_resubmission.NameResubmissionDemoTests.test_native_read_only_name_resubmission_demo
@@ -177,6 +180,17 @@ jobs:
       - name: Run examples without optional integrations
         if: matrix.os != 'ubuntu-latest' || matrix.python != '3.12'
         run: python -m unittest discover -s examples -v
+      - name: Replay native row-major workbook export
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -B examples/xlsx_row_major_replay.py > observed-xlsx-row-major.json
+          python -c "import json; assert json.load(open('observed-xlsx-row-major.json'))==json.load(open('examples/xlsx-row-major-observed.json'))"
+      - name: Require native literal workbook on Windows
+        if: matrix.os == 'windows-latest' && matrix.python == '3.12'
+        run: |
+          python -m pip install XlsxWriter==3.3.5 openpyxl==3.1.5
+          python -B -m unittest examples.test_csv_literal_xlsx -v
+          python -O -B -m unittest examples.test_csv_literal_xlsx -v
       - run: python benchmark.py
       - name: Smoke-test installed console command
         run: |

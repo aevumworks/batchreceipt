@@ -6,3 +6,6 @@ examples/xlsx-name-resubmission-demo/*.xlsx binary
 
 # POSIX shell scripts must retain LF on checkout.
 examples/save_receipt.sh text eol=lf
+
+# Pinned literal CSV example must retain LF.
+examples/csv-literal-demo.csv text eol=lf

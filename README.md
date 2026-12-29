@@ -4,6 +4,8 @@
 
 [Choose a use case and a working example](examples/README.md).
 
+**Verified literal CSV-to-XLSX (development source):** [Row-major writer](examples/CSV-LITERAL-XLSX.md) writes and independently checks every exact literal field, avoiding silent omissions in the measured constant-memory export case.
+
 **Workbook batch QA (development source):** [download the source ZIP](https://github.com/aevumworks/batchreceipt/archive/refs/heads/main.zip), extract it, install only the workbook reader with `python -m pip install openpyxl==3.1.5`, and run `python -B -m examples.try_xlsx_batch`. Included fictional workbooks demonstrate correct, changed, and missing delivery; no Office, workbook writer, account, API, or producer execution. [Use your own independently approved CSV and template](examples/XLSX-BATCH-REVIEW.md). For a two-delivery QA trial, run `python -B -m examples.try_xlsx_resubmission` ([details](examples/XLSX-RESUBMISSION-RECEIPT.md)).
 
 
