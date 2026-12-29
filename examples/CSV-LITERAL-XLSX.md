@@ -56,7 +56,12 @@ verified spreadsheet semantics are available. XlsxWriter encodes these
 using SpreadsheetML escapes; the pinned openpyxl reader can expose raw
 escape spellings instead. An openpyxl-created workbook can also return
 the original literal spelling without demonstrating Microsoft Excel
-semantics. See [Microsoft’s ST_Xstring implementation
+semantics. Actual openpyxl 3.1.5 output also differs with the XML
+writer: lxml preserves embedded carriage returns via character
+references; the pure-Python serializer can write literal CR bytes
+that the XML parser normalizes. Hosted Windows tests observed CRLF
+inside a cell return as two LF characters. This is why matching or
+normalizing one reader's text cannot establish the contract. See [Microsoft’s ST_Xstring implementation
 notes](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/d34ae755-c53f-4a44-a363-c6dd3ee018a4).
 No silent newline or escape normalization is performed. It streams rows through XlsxWriter constant-memory mode
 and verifies the staged workbook before an exclusive same-directory

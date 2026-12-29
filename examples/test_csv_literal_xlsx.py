@@ -77,17 +77,49 @@ class CsvLiteralXlsxTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError,"spreadsheet escape boundary"):
                         operate("write",src,out,pin)
                     self.assertFalse(out.exists())
-                    # openpyxl reports exact source text for its own unescaped
-                    # inline strings; that alone cannot prove Excel Xstring semantics.
+                    # openpyxl may report exact source text for its own inline
+                    # strings; that alone cannot prove Excel Xstring semantics.
                     w=openpyxl.Workbook(write_only=True);t=w.create_sheet("Data")
                     t.append(["field"]);t.append([value]);w.save(out)
                     b=openpyxl.load_workbook(out,read_only=True)
-                    try:self.assertEqual(b.active["A2"].value,value)
+                    try:
+                        observed=b.active["A2"].value
+                        # Pure XML serializers may write literal CR, while lxml
+                        # uses character references. Windows text newline conversion
+                        # can turn embedded CRLF into CRCRLF before XML parsing.
+                        allowed={value}
+                        if value=="a\rb":allowed.add("a\nb")
+                        if value=="a\r\nb":allowed.update(("a\nb","a\n\nb"))
+                        self.assertIn(observed,allowed)
                     finally:b.close()
                     before=digest(out)
                     with self.assertRaisesRegex(ValueError,"spreadsheet escape boundary"):
                         operate("verify",src,out,pin)
                     self.assertEqual(digest(out),before);self.assertEqual(digest(src),pin)
+                    # Force a separately specified, exact physical CR reference
+                    # regardless of writer implementation. The rejection must
+                    # hold even when the reader really returns the CSV value.
+                    if "\r" in value:
+                        from xml.etree import ElementTree as ET
+                        import re
+                        exact=root/f"exact{i}.xlsx"
+                        with ZipFile(out) as z,ZipFile(exact,"w") as target:
+                            for info in z.infolist():
+                                data=z.read(info)
+                                if info.filename=="xl/worksheets/sheet1.xml":
+                                    marker=re.compile(rb'(<c r="A2"[^>]*>\s*<is>\s*<t[^>]*>).*?(</t>\s*</is>\s*</c>)',re.S)
+                                    body=value.replace("\r","&#13;").encode("utf8")
+                                    data,n=marker.subn(lambda m:m[1]+body+m[2],data)
+                                    self.assertEqual(n,1)
+                                    ET.fromstring(data)
+                                target.writestr(info,data)
+                        b=openpyxl.load_workbook(exact,read_only=True)
+                        try:self.assertEqual(b.active["A2"].value,value)
+                        finally:b.close()
+                        before=digest(exact)
+                        with self.assertRaisesRegex(ValueError,"spreadsheet escape boundary"):
+                            operate("verify",src,exact,pin)
+                        self.assertEqual(digest(exact),before)
             p=subprocess.run([sys.executable,"-B","-m","examples.csv_literal_xlsx","verify",str(src),str(out),"--require-csv-sha256",pin],cwd=ROOT,capture_output=True,timeout=30)
             self.assertEqual(p.returncode,2);self.assertIn(b"no normalization performed",p.stderr)
             self.assertNotIn(value.encode(),p.stderr)
