@@ -31,3 +31,23 @@ newly selected candidate. Exit 0 means exact acceptance under this
 contract; 1 means mismatch, 2 means unsupported input. Neither file is
 modified. If a candidate is already corrupted, the checker detects the
 difference; it does not reconstruct missing values.
+
+## Prevent the observed loss before importing
+
+For the explicitly declared trailing-absence-as-blank policy, a separate
+standard-library command prepares a rectangular CSV, preserving literal
+header pairs, row keys, quoted values, and embedded CR/LF. It verifies
+the approved source pin and independently reviews all padded values before
+creating the destination. The destination must not exist (including the
+source itself); the command reads the output back and returns its digest.
+It does not automatically overwrite or retry, and a failed write may
+leave an incomplete new destination that should not be used.
+
+```sh
+python -m examples.csv_multiheader_pad source.csv padded.csv --source-sha256 APPROVED_SHA256
+```
+
+The six native fixtures are all accepted after padding, for both pandas
+engines; original and padded CSV files represent the same literal cells
+under the explicit blank policy. Verify the eventual producer delivery
+against the original approved source, not just the padded file.

@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from examples.csv_multiheader_receipt import review
+from examples.csv_multiheader_pad import pad
 
 HEAD = "record,Metrics,Metrics\n,planned,actual\n"
 ROWS = ["lot-A,17,31\n", "lot-B,22,37\n", "lot-C,29,41\n"]
@@ -50,6 +51,41 @@ class MultiHeaderTests(unittest.TestCase):
                 self.assertEqual(done.returncode,code,done.stderr)
                 self.assertEqual(source.read_bytes(),raw)
                 self.assertEqual(candidate.read_bytes(),body)
+    def test_pad_exclusive_literal_and_pin(self):
+        raw=(HEAD+'001,"甲\r乙"\n002,"丙\n丁",007\n').encode()
+        pin=hashlib.sha256(raw).hexdigest()
+        body,report=pad(raw,pin)
+        self.assertTrue(report["matched"])
+        self.assertIn(b'"'+ "甲\r乙".encode()+b'"',body)
+        self.assertIn(b'"'+ "丙\n丁".encode()+b'"',body)
+        self.assertIn(b",007",body)
+        self.assertEqual(pad(body,hashlib.sha256(body).hexdigest())[0],body)
+        with self.assertRaises(ValueError):
+            pad(raw,"0"*64)
+        with TemporaryDirectory() as td:
+            src,out=Path(td)/"source.csv",Path(td)/"padded.csv"
+            src.write_bytes(raw)
+            command=[sys.executable,"-S","-B","-m","examples.csv_multiheader_pad",str(src),str(out),"--source-sha256",pin]
+            initial=subprocess.run(command,capture_output=True,check=False)
+            self.assertEqual(initial.returncode,0,initial.stderr)
+            self.assertEqual(out.read_bytes(),body)
+            self.assertEqual(subprocess.run(command,capture_output=True,check=False).returncode,2)
+            self.assertEqual(out.read_bytes(),body)
+            self.assertEqual(src.read_bytes(),raw)
+            self.assertEqual(subprocess.run(command[:6]+[str(src),"--source-sha256",pin],capture_output=True,check=False).returncode,2)
+            self.assertEqual(src.read_bytes(),raw)
+
+    @unittest.skipUnless(importlib.util.find_spec("pandas"),"requires pandas")
+    def test_native_padded_source_preserves_original_values(self):
+        import pandas as pd
+        for name,data in CASES.items():
+            source=data.encode()
+            padded,_=pad(source,hashlib.sha256(source).hexdigest())
+            for engine in ("c","python"):
+                df=pd.read_csv(StringIO(padded.decode()),header=[0,1],index_col=0,engine=engine,dtype=str,keep_default_na=False)
+                delivered=df.to_csv(lineterminator="\n").encode()
+                self.assertTrue(receipt(source,delivered)["matched"],(name,engine))
+
     @unittest.skipUnless(importlib.util.find_spec("pandas"),"requires pandas")
     def test_native_same_headers_and_rows_but_lost_values(self):
         import pandas as pd
