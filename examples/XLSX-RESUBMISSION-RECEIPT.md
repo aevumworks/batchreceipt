@@ -79,3 +79,6 @@ and independently reads the new title using openpyxl. Exit 1 asks for
 review of the changed snapshot, not for a rerun and not a claim of
 broken cell values. Both the first receipt and all original fixtures
 remain unchanged. See [recorded outcomes](observed-xlsx-resubmission-demo.json).
+
+For a more specific reason to review changed bytes, [opt in to selected
+effective-name binding](XLSX-BATCH-REVIEW.md#opt-in-to-the-effective-binding-of-an-ordinary-defined-name). A changed input binding can regress even when selected formula text and cache still match.

@@ -18,8 +18,9 @@ from examples.xlsx_protection_receipt import compare_snapshots as edit_review
 from examples.xlsx_print_scope_receipt import compare as print_review
 from examples.xlsx_conditional_rule_receipt import compare as rule_review
 from examples.xlsx_calculation_policy_receipt import compare as calc_review
+from examples.xlsx_named_reference_receipt import NAME as NAMED_REFERENCE,read as name_read
 
-CHECKS={"edit-policy","print-scope","conditional-rule","calculation-policy"}
+CHECKS={"edit-policy","print-scope","conditional-rule","calculation-policy","effective-name-binding"}
 UNAVAILABLE=(OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,BadZipFile,ET.ParseError,SyntaxError)
 PLAN_ERRORS=UNAVAILABLE+(ContractError,RecursionError)
 MAX_PLAN=1024*1024
@@ -43,7 +44,8 @@ def read_plan(path,pin):
 
 
 def validate(plan):
-    if not isinstance(plan,dict) or set(plan)!={"schema","template_sha256","sheet","policy_cells","checks","jobs"} or plan["schema"]!="batchreceipt.xlsx-batch-review.v1":
+    base={"schema","template_sha256","sheet","policy_cells","checks","jobs"}
+    if not isinstance(plan,dict) or set(plan) not in (base,base|{"names"}) or plan["schema"]!="batchreceipt.xlsx-batch-review.v1":
         raise ValueError("invalid workbook review plan")
     sheet=plan["sheet"]
     if not isinstance(sheet,str) or not 1<=len(sheet)<=31 or not valid_sha256(plan["template_sha256"]):
@@ -51,6 +53,13 @@ def validate(plan):
     checks=plan["checks"]
     if not isinstance(checks,list) or not checks or len(checks)!=len(set(checks)) or set(checks)-CHECKS:
         raise ValueError("invalid declaration checks")
+    if "effective-name-binding" in checks:
+        names=plan.get("names")
+        if (not isinstance(names,list) or not 1<=len(names)<=8
+                or any(not isinstance(n,str) or not NAMED_REFERENCE.fullmatch(n) or n.lower().startswith("_xlnm.") for n in names)
+                or len({n.casefold() for n in names})!=len(names)):
+            raise ValueError("bounded explicit ordinary names required")
+    elif "names" in plan:raise ValueError("unexpected selected names")
     policy=plan["policy_cells"]
     if "edit-policy" in checks:
         if not isinstance(policy,list):raise ValueError("explicit policy cells required")
@@ -101,6 +110,10 @@ def observe(template,stage,plan_file,pin):
         if snapshot(template,reference)!=plan["template_sha256"]:
             raise ValueError("approved template SHA-256 mismatch")
         bounded_archive(reference)
+        def effective(path,name):
+            r=name_read(path,plan["sheet"],name)
+            return r["effective_scope"],r["effective_target"]
+        name_reference={n:effective(reference,n) for n in plan.get("names",[])}
         outputs=[];remaining=MAX_TOTAL_BYTES
         for j in plan["jobs"]:
             row={"id":j["id"],"file":j["file"],"inventory":"present","checks":{}}
@@ -129,6 +142,9 @@ def observe(template,stage,plan_file,pin):
                             elif key=="edit-policy":ok=edit_review(reference,delivered,plan["sheet"],plan["policy_cells"])["matches"]
                             elif key=="conditional-rule":ok=rule_review(reference,delivered,plan["sheet"])["matches"]
                             elif key=="calculation-policy":ok=calc_review(reference,delivered)["matches"]
+                            elif key=="effective-name-binding":
+                                observed={n:effective(delivered,n) for n in name_reference}
+                                ok=observed==name_reference
                             else:ok=print_review(reference,delivered,plan["sheet"])["matches"]
                         except UNAVAILABLE:row["checks"][key]="unavailable"
                         else:row["checks"][key]="match" if ok else "different"

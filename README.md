@@ -1108,7 +1108,7 @@ batchreceipt --verify-stage --contract approved.json --stage received --require-
 
 [Workbook calculation-policy receipt](examples/XLSX-CALCULATION-POLICY-RECEIPT.md): three actual XlsxWriter workbooks preserve identical worksheet XML, formulas and saved results but differ in calculation declarations. Explicit pinned workbook and batch checks reject policy drift without recalculating formulas.
 
-For delivered report workbooks, the [pinned batch XLSX review](examples/XLSX-BATCH-REVIEW.md) separately verifies per-job selected cell intent, edit-policy and print declarations against one approved workbook template. It reviews existing files only, without launching a producer. [Compare resubmissions](examples/XLSX-RESUBMISSION-RECEIPT.md) to identify repaired reports and previously accepted snapshots that changed despite matching selected facts.
+For delivered report workbooks, the [pinned batch XLSX review](examples/XLSX-BATCH-REVIEW.md) separately verifies per-job selected cell intent, edit-policy and print declarations against one approved workbook template. It reviews existing files only, without launching a producer. [Compare resubmissions](examples/XLSX-RESUBMISSION-RECEIPT.md) to identify repaired reports and previously accepted snapshots that changed despite matching selected facts. The optional [effective name binding](examples/XLSX-BATCH-REVIEW.md#opt-in-to-the-effective-binding-of-an-ordinary-defined-name) check catches a changed selected formula input declaration even when stored cell values and formula text still match.
 
 This separate read-only mode validates the existing ordinary directory
 against the declared artifact constraints and **always** checks the exact

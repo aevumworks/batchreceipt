@@ -139,3 +139,55 @@ openpyxl for the stored cell values.
 ```sh
 python -B -m unittest examples.test_xlsx_batch_plan_from_csv -v
 ```
+
+## Opt in to the effective binding of an ordinary defined name
+
+An unqualified stored formula can still match its approved text and
+cache while the sheet's selected name resolves to a different input.
+For a per-batch check, add `"effective-name-binding"` to the plan's
+`checks` and an explicit `"names": ["Rate"]` list (up to eight unique
+ordinary ASCII names, case-insensitive, excluding reserved/built-in
+names). The original v1 plan remains unchanged when this check is not
+selected. Alternatively compile from the same pinned cell-intent CSV:
+add `--check effective-name-binding --name Rate` to the compiler flags.
+The name selection is bound into the compiled plan and the existing
+pinned template supplies the expected binding in the selected sheet.
+
+This uses the existing [named-reference parser](XLSX-NAMED-REFERENCE-RECEIPT.md)
+on the same trusted byte snapshots already used by the batch reviewer.
+The new check compares the **effective declaration scope and normalized
+direct absolute target**, rather than the entire global/local roster.
+A change to a shadowed global binding or an unrelated local sheet
+binding is not a mismatch when the selected binding is unchanged.
+Changing local to global scope is a mismatch even when the address
+is the same. Unsupported or ambiguous declarations remain unavailable;
+the existing parser is conservative even about shadowed declarations.
+It does not infer arbitrary formulas, hidden-name metadata, current
+cell evaluation, protection enforcement or actual recalculation.
+
+In a real XlsxWriter/openpyxl fictional two-delivery trial, all reports
+initially match. For the second delivery, a stored `=Rate*2` and cache
+`6` still pass both selected cells and calculation policy when
+Report-local `Rate` changes from Rates!A1 to Rates!A2. The optional
+effective-name-binding check detects the changed target. The native
+reader independently observes the local destination and unchanged
+stored formula/cache; no recalculation result is claimed.
+
+| Second delivery | Cells | Effective-name-binding |
+| --- | --- | --- |
+| Same | match | match |
+| Changed selected local target | match | different |
+| Changed shadowed global | match | match |
+| Added other-sheet local override | match | match |
+| Reordered sheets with correct local scope | match | match |
+| Local-to-global with same target | match | different |
+| Changed target and cache | different | different |
+| Changed formula only | different | match |
+| Unsupported dynamic local name | match | unavailable |
+
+The existing [resubmission receipt](XLSX-RESUBMISSION-RECEIPT.md)
+classifies the changed effective binding as regressed; reordered
+but otherwise passing workbooks remain changed-but-matching and
+require review of the new bytes. The optional check never authorizes
+overwrite, rerun or cleanup, and no selected cell values, formula
+text, name strings or target addresses are added to the batch report.

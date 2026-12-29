@@ -13,7 +13,7 @@ from examples.xlsx_batch_review import validate,MAX_PLAN,ordinary
 HEADER=["id","file","cell","kind","value","formula"]
 
 
-def compile_plan(raw,pin,template_pin,sheet,checks,policy_cells):
+def compile_plan(raw,pin,template_pin,sheet,checks,policy_cells,names=None):
     if (not isinstance(raw,bytes) or not 1<=len(raw)<=MAX_PLAN
         or not valid_sha256(pin) or hashlib.sha256(raw).hexdigest()!=pin):
         raise ValueError("pinned CSV unavailable")
@@ -41,6 +41,7 @@ def compile_plan(raw,pin,template_pin,sheet,checks,policy_cells):
         job["cells"].append(item)
     result={"schema":"batchreceipt.xlsx-batch-review.v1","template_sha256":template_pin,
             "sheet":sheet,"checks":checks,"policy_cells":policy_cells,"jobs":list(jobs.values())}
+    if names is not None:result["names"]=names
     validate(result)
     data=(json.dumps(result,sort_keys=True,ensure_ascii=True,indent=2)+"\n").encode("ascii")
     if len(data)>MAX_PLAN:raise ValueError("compiled plan exceeds byte budget")
@@ -53,12 +54,13 @@ def main(argv=None):
     p.add_argument("--template-sha256",required=True);p.add_argument("--sheet",required=True)
     p.add_argument("--check",action="append",required=True)
     p.add_argument("--policy-cell",action="append",default=[])
+    p.add_argument("--name",action="append",default=None)
     p.add_argument("--output",type=Path,required=True)
     a=p.parse_args(argv)
     try:
         ordinary(a.csv)
         with a.csv.open("rb") as f:raw=f.read(MAX_PLAN+1)
-        data=compile_plan(raw,a.require_csv_sha256,a.template_sha256,a.sheet,a.check,a.policy_cell)
+        data=compile_plan(raw,a.require_csv_sha256,a.template_sha256,a.sheet,a.check,a.policy_cell,a.name)
         with a.output.open("xb") as f:f.write(data)
     except (OSError,ValueError,TypeError,ContractError,csv.Error,RecursionError):
         p.exit(2,"workbook plan compilation unavailable; use a new output file\n")
