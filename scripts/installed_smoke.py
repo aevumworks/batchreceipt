@@ -6,6 +6,7 @@ import csv
 from pathlib import Path
 import shutil
 import subprocess
+import struct
 import sys
 import tempfile
 
@@ -69,6 +70,20 @@ def main():
         if changed.returncode!=1 or json.loads(changed.stdout)["index_differences"]!=1:
             raise RuntimeError("installed leading index mismatch was not detected")
         print("Installed CLI: explicit CSV index and column null receipt passed.")
+
+        # Minimal synthetic BigTIFF metadata, not a decoded image.
+        tif=work/"container.tif"
+        raw=b"II"+struct.pack("<HHHQ",43,8,0,16)+struct.pack("<QHHQH6xQ",1,259,3,1,32946,0)
+        tif.write_bytes(raw)
+        for kind,codec,status in (("bigtiff","32946",0),("classic","32946",1),("bigtiff","8",1)):
+            trial=subprocess.run([command,"--verify-tiff-container",str(tif),"--container",kind,
+                                  "--compression",codec],cwd=work,capture_output=True,text=True)
+            if trial.returncode!=status or json.loads(trial.stdout)["matched"]!=(status==0):
+                raise RuntimeError("installed TIFF container receipt mismatch")
+        if tif.read_bytes()!=raw:
+            raise RuntimeError("installed TIFF container checker modified source")
+        print("Installed CLI: TIFF container and exact compression check passed.")
+
 
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)

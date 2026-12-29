@@ -16,9 +16,13 @@ Read-only, dependency-free check for an explicitly required output:
 
 ```sh
 # Expect BigTIFF with two main pages, each TIFF compression tag 32946.
-python -S -B -m examples.tiff_container_receipt result.tif \
+batchreceipt --verify-tiff-container result.tif \
   --container bigtiff --compression 32946 --compression 32946
 ```
+
+The development source command is `python batchreceipt.py --verify-tiff-container`
+with the same arguments, or use the built portable zipapp. The existing
+example module also delegates to the same checker.
 
 Repeat `--compression` in approved page order. Codes are exact TIFF tag
 values, not interchangeable codec family names (e.g. 8 versus 32946).
