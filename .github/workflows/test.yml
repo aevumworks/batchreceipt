@@ -145,6 +145,8 @@ jobs:
           --require test_nullable_csv_producer_replay.NullableProducerTests.test_native_arrow_and_pandas_null_policy
           --require test_preview_capability_replay.PreviewCapabilityTest.test_current_portable_cli_capabilities
           --require test_tiff_page_metadata_receipt.TIFFPageMetadataTests.test_actual_same_pixels_different_page_metadata
+          --require test_tiff_transform_receipt.TiffTransformTests.test_native_transforms
+          --require test_tiff_transform_receipt.TiffTransformTests.test_cli
           --require test_tiff_page_metadata_receipt.TIFFPageMetadataTests.test_cli_and_page_chain_bound
           --require test_tiff_page_metadata_receipt.TIFFStructureTests.test_big_endian_inline_ascii_and_no_metadata
           --require test_jpeg_orientation_receipt.JPEGOrientationTests.test_native_metadata_only_orientation_changes_displayed_pixels
