@@ -261,10 +261,13 @@ def contract_main(argv=None):
     parser.add_argument("--out", required=True, type=Path,
                         help="new JSON contract file (never overwrites)")
     parser.add_argument("--strict-directory-names", action="store_true")
+    parser.add_argument("--csv-field-limit", type=csv_field_budget,
+                        help="explicit native CSV field limit in Unicode characters (1–4194304)")
     args = parser.parse_args(argv)
     try:
-        data = contract_from_csv(args.table,
-                                 strict_directory_names=args.strict_directory_names)
+        with cli_csv_field_limit(args.csv_field_limit):
+            data = contract_from_csv(args.table,
+                                     strict_directory_names=args.strict_directory_names)
         payload = (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
         with args.out.open("xb") as stream:
             stream.write(payload)

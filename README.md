@@ -418,6 +418,27 @@ uses `expected_null_counts_json`, a JSON object of column names and counts, and 
 unchanged. Invalid rows or duplicate/unknown column names are refused
 before writing a contract. An existing output remains untouched.
 
+For a **machine-generated** CSV with an explicitly approved large JSON
+array in a field, the development compiler accepts an optional
+`--csv-field-limit` (1–4,194,304 decoded Unicode characters per field).
+The default remains the native Python parser's current limit. This
+does not expand artifact verification's separate parser budget or
+change application-specific spreadsheet cell limits. Use direct JSON
+contracts if that is easier, never infer the approved roster from the
+candidate delivery.
+
+```sh
+python batchreceipt-source.pyz --compile-contract roster.csv --out contract.json --csv-field-limit 600001
+```
+
+A native 50,000-ID synthetic contract has a 600,001-character
+`expected_jsonl_ids_json` field. The default CPython limit refuses it;
+the explicit limit compiles the exact approved list without truncation,
+and a pinned read-only verification accepts 50,000 reordered IDs but
+rejects a same-count stream with one missing and one repeated ID.
+No source files, approved bytes or candidate files are changed.
+Reproduce with `python -m unittest test_contract_csv_budget -v`.
+
 ```sh
 python scripts/build_zipapp.py --out batchreceipt-source.pyz
 python batchreceipt-source.pyz --compile-contract plan.csv --out contract.json
