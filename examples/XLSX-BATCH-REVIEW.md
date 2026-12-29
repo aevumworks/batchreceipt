@@ -4,7 +4,7 @@ Use one independently approved workbook template for the common
 edit/print declarations and an explicit per-job cell contract for values
 that differ across jobs. This configurable receiver tool combines
 literal/formula/cache checks with selected password-free edit and print
-declarations on the same fixed workbook snapshot. It never runs a
+declarations, including optional supported conditional-warning rules, on the same fixed workbook snapshot. It never runs a
 producer, calculates formulas, edits files or authorizes retries.
 
 Create a plan like this (replace the template hash and the intended
@@ -64,8 +64,9 @@ filenames only, 8 MiB per snapshot / 128 MiB total candidate bytes.
 The tool requires ordinary trusted, settled local workbooks; no
 arbitrary files on other paths, no symlink/reparse traversal within
 the stage, no security or password enforcement assessment. Do not
-treat stored cache equality as proof of a recalculation. If using only
-`print-scope`, set `policy_cells` to an empty list.
+treat stored cache equality as proof of a recalculation. If not selecting `edit-policy`, set `policy_cells` to an empty list.
+`conditional-rule` selects the supported literal numeric RGB declaration
+checks described in [conditional rule replay](XLSX-CONDITIONAL-RULE-REPLAY.md).
 
 ```sh
 python -B -m unittest examples.test_xlsx_batch_review -v

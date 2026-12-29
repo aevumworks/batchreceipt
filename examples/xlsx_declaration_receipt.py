@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt, xlsx_chart_binding_receipt, xlsx_protection_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt, xlsx_chart_binding_receipt, xlsx_protection_receipt, xlsx_conditional_rule_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
@@ -24,6 +24,7 @@ CHECKS = {
     "number-format": xlsx_number_format_receipt.compare_snapshots,
     "chart-binding": xlsx_chart_binding_receipt.compare,
     "edit-policy": xlsx_protection_receipt.compare_snapshots,
+    "conditional-rule": xlsx_conditional_rule_receipt.compare,
 }
 UNAVAILABLE = (OSError, ValueError, KeyError, TypeError, RuntimeError, BadZipFile, ET.ParseError)
 
@@ -79,6 +80,8 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
         xlsx_number_format_receipt.coords(policy_cells)
     elif policy_cells is not None:
         raise ValueError("policy cells require the edit-policy check")
+    if "conditional-rule" in checks and approved_sha256 is None:
+        raise ValueError("conditional-rule requires an independent approved digest")
     if "chart-binding" in checks and approved_sha256 is None:
         raise ValueError("chart-binding requires an independent approved digest")
     if approved_sha256 is not None and (not isinstance(approved_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",approved_sha256)):

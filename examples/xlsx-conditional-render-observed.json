@@ -1,0 +1,31 @@
+{
+  "arms": {
+    "baseline": {
+      "static_amber_fill_verified": true,
+      "static_red_font_verified": true,
+      "value_10_amber_background": true,
+      "value_10_font_rgb": "000000"
+    },
+    "physical-order": {
+      "static_amber_fill_verified": true,
+      "static_red_font_verified": true,
+      "value_10_amber_background": true,
+      "value_10_font_rgb": "000000"
+    },
+    "stop": {
+      "static_amber_fill_verified": true,
+      "static_red_font_verified": true,
+      "value_10_amber_background": true,
+      "value_10_font_rgb": "000000"
+    },
+    "swap-priority": {
+      "static_amber_fill_verified": true,
+      "static_red_font_verified": true,
+      "value_10_amber_background": false,
+      "value_10_font_rgb": "C00000"
+    }
+  },
+  "pymupdf": "1.26.6",
+  "renderer": "LibreOfficeDev 26.8.0.0.alpha0 2c87e51eeaa2b413ff4ae097b2705eea1995d8e5",
+  "same_input_data": true
+}

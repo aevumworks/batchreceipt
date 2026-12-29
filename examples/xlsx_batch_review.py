@@ -16,8 +16,9 @@ from examples.xlsx_number_format_receipt import coords
 from examples.xlsx_formula_cache_receipt import review as cell_review,validate_expected
 from examples.xlsx_protection_receipt import compare_snapshots as edit_review
 from examples.xlsx_print_scope_receipt import compare as print_review
+from examples.xlsx_conditional_rule_receipt import compare as rule_review
 
-CHECKS={"edit-policy","print-scope"}
+CHECKS={"edit-policy","print-scope","conditional-rule"}
 UNAVAILABLE=(OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,BadZipFile,ET.ParseError,SyntaxError)
 PLAN_ERRORS=UNAVAILABLE+(ContractError,RecursionError)
 MAX_PLAN=1024*1024
@@ -125,6 +126,7 @@ def observe(template,stage,plan_file,pin):
                         try:
                             if key=="cells":ok=cell_review(delivered,j["cells"])["matched"]
                             elif key=="edit-policy":ok=edit_review(reference,delivered,plan["sheet"],plan["policy_cells"])["matches"]
+                            elif key=="conditional-rule":ok=rule_review(reference,delivered,plan["sheet"])["matches"]
                             else:ok=print_review(reference,delivered,plan["sheet"])["matches"]
                         except UNAVAILABLE:row["checks"][key]="unavailable"
                         else:row["checks"][key]="match" if ok else "different"
