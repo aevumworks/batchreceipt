@@ -192,3 +192,34 @@ subset passed. The seven PDF receipt tests passed locally with PDFium
 in the configured Ubuntu CI. This does not prove text correctness, OCR
 quality, accessibility, reading order or equivalence across extractors.
 Use only when exact extraction is part of the intended delivery.
+
+## Verify every repeated page's annotation declarations
+
+[pypdf #4745](https://github.com/py-pdf/pypdf/issues/4745) reports
+that `append` and `merge` can silently leave earlier copies of a
+repeated page without annotations. Independently reproduced with
+fictional two-page PDFs, each containing one text note and one URI
+link. In pypdf 6.21.4 and 7.4.2, 16 actual deliveries per version
+cover four selection rosters and four operations. All 32 have the
+expected page rasters **without annotations**. Six per version lose
+both annotations on the earlier copy; distinct pages, separate
+append calls and add_page controls preserve these fixture declarations.
+PyMuPDF 1.26.6 independently confirms note text and URI per page.
+
+```sh
+python -m examples.pdf_annotation_occurrence_receipt source.pdf candidate.pdf --reference-pages 1,2,1 --source-sha256 APPROVED_SHA256
+```
+
+This separate checker verifies a pinned source's occurrence-by-occurrence
+ordered annotation declarations (subtype, rectangle, flag bits, literal
+note text or URI digest). It preserves duplicate page positions, rejects
+same-count wrong note/URI values, and reports only mismatch positions
+and counts. Unsupported annotation subtypes, internal destinations,
+encrypted inputs and excessive sizes are refused. No annotations,
+links or files are executed or changed. This is not an annotation
+appearance, form-widget ownership, PDF/A or semantic link-validity
+check; combine with the rendered-page receipt when appropriate.
+Neither producer workaround is claimed safe for every PDF structure.
+
+Native replay: `python -m unittest examples.test_pdf_annotation_occurrence_receipt`
+with pypdf, PyMuPDF and reportlab available.
