@@ -43,3 +43,20 @@ python -B -m unittest examples.test_exif_transform_labels
 
 For TIFFs, verify the saved labels independently using the
 [per-page metadata receipt](TIFF-PAGE-METADATA-RECEIPT.md).
+
+## Verify saved single-page classic TIFF without Pillow
+
+Use the same approved JSON (its SHA-256 must be pinned independently).
+The verifier rejects changed, omitted, or unapproved selected labels,
+any GPS IFD pointer in the main IFD, and orientation other than absent
+or 1 (normalized). It refuses multipage TIFF, BigTIFF and malformed
+selected evidence. Orientation is a declaration, not a pixel proof.
+
+```sh
+python -S -B -m examples.exif_transform_labels delivered.tif approved.json --require-plan-sha256 APPROVED_SHA256
+```
+
+Exit 0: selected policy matched; 1: mismatch; 2: evidence unavailable.
+This is not a general GPS/privacy scan, full TIFF validation, or proof
+of correct image geometry/color. It checks the two selected labels and
+main-page declarations only; neither input is modified.
