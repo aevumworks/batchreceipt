@@ -223,3 +223,32 @@ Neither producer workaround is claimed safe for every PDF structure.
 
 Native replay: `python -m unittest examples.test_pdf_annotation_occurrence_receipt`
 with pypdf, PyMuPDF and reportlab available.
+
+## Flat form widgets: page presence is still not field ownership
+
+A second fictional two-page source uses one terminal text field on every
+page. In both installed pypdf versions, all 32 delivery rasters excluding
+annotations match. Twelve append/merge results omit earlier widgets.
+Six separate-append deliveries preserve every visible widget occurrence
+but reuse the *same indirect widget object* on two physical pages.
+Eight add_page deliveries also preserve occurrences but omit canonical
+field registration. These are distinct ownership failures.
+
+```sh
+python -m examples.pdf_widget_occurrence_receipt source.pdf candidate.pdf --reference-pages 1,2,1 --source-sha256 APPROVED_SHA256 --suffix-position
+```
+
+The separate checker verifies explicitly approved flat widget name/value,
+rectangle/flags, each page occurrence, unique indirect widget identity,
+its page pointer, and exact root /Fields registration with distinct
+canonical names. `--suffix-position` explicitly chooses unique names
+`original__page_N`; omit it to require unchanged names. A control
+built from fresh readers with distinct names passed all four selections
+in both versions (eight additional deliveries), independently confirmed
+by PyMuPDF. An equal-count changed value is rejected.
+
+The checker does not modify files, infer permission to rename fields,
+or claim form appearance, JavaScript, actions, nested fields,
+XFA, shared logical fields or interactive editing behavior. Unsupported
+forms are refused. This is a narrow independently named terminal
+text-widget delivery contract, not general PDF form repair.
