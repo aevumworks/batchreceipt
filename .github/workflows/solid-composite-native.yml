@@ -1,0 +1,28 @@
+name: Native MoviePy solid-color composite
+on:
+  push:
+    paths: ['.github/workflows/solid-composite-native.yml','examples/solid_composite_receipt.py','examples/moviepy_mask_replay.py','examples/moviepy-mask-observed.json','examples/test_solid_composite_receipt.py','examples/SOLID-COMPOSITE-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/solid-composite-native.yml','examples/solid_composite_receipt.py','examples/moviepy_mask_replay.py','examples/moviepy-mask-observed.json','examples/test_solid_composite_receipt.py','examples/SOLID-COMPOSITE-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install moviepy==2.2.1 opencv-python-headless==4.13.0.92 numpy==2.3.5 Pillow==11.3.0
+      - run: |
+          curl -fLsS --max-time 60 https://codeload.github.com/Zulko/moviepy/tar.gz/211e4b15f6ce4f34a6a9efbfff40590e43a68f77 -o moviepy-source.tar.gz
+          echo '8a4e08332e9ad5080ffca374a6f7081cfa65189acf5a1f93a65bb2fb227bab8a  moviepy-source.tar.gz' | sha256sum -c -
+          mkdir moviepy-source
+          tar -xzf moviepy-source.tar.gz --strip-components=1 -C moviepy-source
+          python -B -m examples.moviepy_mask_replay moviepy-source > actual.json
+          python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/moviepy-mask-observed.json'))"
+      - run: python -S -B -m unittest examples.test_solid_composite_receipt examples.test_example_guide -v
