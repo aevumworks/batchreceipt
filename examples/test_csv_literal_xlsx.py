@@ -129,6 +129,49 @@ class CsvLiteralXlsxTests(unittest.TestCase):
             self.assertEqual(operate("write",src,out,digest(src))["literal_cells"],5)
             self.assertEqual(operate("verify",src,out,digest(src))["literal_cells"],5)
 
+    def test_native_excel_lf_diagnostic_does_not_change_literal_contract(self):
+        try:import xlsxwriter,openpyxl
+        except ImportError:self.skipTest("requires native XLSX reader and writer")
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);src=root/"long fields.csv";out=root/"long fields.xlsx"
+            fields=["START"+"\n"*n+"END" for n in (252,253,254,1000)]
+            with src.open("w",encoding="utf8",newline="") as f:
+                w=csv.writer(f);w.writerow(["id","note"])
+                w.writerows([[str(i),v] for i,v in enumerate(fields)])
+            pin=digest(src)
+            r=operate("write",src,out,pin,excel_lf_diagnostic=True)
+            diag={"documented_limit_per_cell":253,"max_line_feeds":1000,"cells_over_limit":2,"within_documented_limit":False,
+                  "first_over_limit_cells":[{"row":4,"column":2,"line_feeds":254},{"row":5,"column":2,"line_feeds":1000}],"locations_truncated":False}
+            self.assertEqual(r["excel_lf_diagnostic"],diag);self.assertTrue(r["matches"])
+            before=digest(out)
+            b=openpyxl.load_workbook(out,read_only=True)
+            try:
+                observed=[v[1] for v in list(b.active.values)[1:]]
+                self.assertEqual(observed,fields)
+                self.assertEqual([v.count("\n") for v in observed],[252,253,254,1000])
+            finally:b.close()
+            base=operate("verify",src,out,pin)
+            self.assertNotIn("excel_lf_diagnostic",base)
+            p=subprocess.run([sys.executable,"-B","-m","examples.csv_literal_xlsx","verify",str(src),str(out),"--require-csv-sha256",pin,"--excel-lf-diagnostic"],cwd=ROOT,capture_output=True,timeout=30)
+            self.assertEqual(p.returncode,0,p.stderr)
+            self.assertEqual(json.loads(p.stdout),dict(base,excel_lf_diagnostic=diag))
+            self.assertEqual(digest(out),before);self.assertEqual(digest(src),pin)
+            # Hundreds of CRLF record delimiters are not embedded cell LFs.
+            src2=root/"row separators.csv";out2=root/"row separators.xlsx"
+            with src2.open("w",encoding="utf8",newline="") as f:
+                csv.writer(f,lineterminator="\r\n").writerows([[f"{i:05d}","one line"] for i in range(300)])
+            self.assertEqual(src2.read_bytes().count(b"\r\n"),300)
+            r=operate("write",src2,out2,digest(src2),excel_lf_diagnostic=True)
+            self.assertEqual(r["literal_cells"],600)
+            self.assertEqual(r["excel_lf_diagnostic"],dict(diag,max_line_feeds=0,cells_over_limit=0,within_documented_limit=True,first_over_limit_cells=[]))
+            src3=root/"location cap.csv";out3=root/"location cap.xlsx"
+            with src3.open("w",encoding="utf8",newline="") as f:
+                csv.writer(f).writerows([[fields[2]] for _ in range(18)])
+            r=operate("write",src3,out3,digest(src3),excel_lf_diagnostic=True)["excel_lf_diagnostic"]
+            self.assertEqual(r["cells_over_limit"],18);self.assertTrue(r["locations_truncated"])
+            self.assertEqual(r["first_over_limit_cells"],[{"row":i,"column":1,"line_feeds":254} for i in range(1,17)])
+
+
     def test_snapshot_rejects_wrong_pin_without_optional_dependencies(self):
         with TemporaryDirectory() as tmp:
             root=Path(tmp);src=root/"input.csv";out=root/"out.xlsx";src.write_text("a\n")

@@ -49,6 +49,7 @@ jobs:
           --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_bad_inputs_and_false_shape
           --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_no_overwrite_on_publication_race
           --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_spreadsheet_escape_boundary
+          --require test_csv_literal_xlsx.CsvLiteralXlsxTests.test_native_excel_lf_diagnostic_does_not_change_literal_contract
           --require test_try_xlsx_batch.XlsxBatchDemoTests.test_native_included_workbooks_read_only
           --require test_try_xlsx_resubmission.ResubmissionDemoTests.test_native_read_only_resubmission_demo
           --require test_try_xlsx_name_resubmission.NameResubmissionDemoTests.test_native_read_only_name_resubmission_demo

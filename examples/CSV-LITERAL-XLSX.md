@@ -125,3 +125,39 @@ supported subset agree under both readers of the XlsxWriter inline
 artifact. Calamine's returned grid is not a replacement for the
 production checks on actual cells and row coverage. The unsupported
 subset remains rejected; no desktop Excel test was run.
+
+
+## Optional desktop line-feed compatibility diagnostic
+
+For desktop handover, Microsoft [lists 253 line feeds per cell](https://support.microsoft.com/en-us/excel/excel-specifications-and-limits),
+independently of its character limit. The stored-text contract cannot
+establish desktop UI compatibility. Add `--excel-lf-diagnostic` to either
+`write` or `verify` to include a separate aggregate in a successful receipt:
+
+```json
+{"documented_limit_per_cell":253,"max_line_feeds":1000,
+ "cells_over_limit":2,"within_documented_limit":false,
+ "first_over_limit_cells":[{"row":4,"column":2,"line_feeds":254},
+                           {"row":5,"column":2,"line_feeds":1000}],
+ "locations_truncated":false}
+```
+
+These fields describe the decoded CSV cell content independently checked
+in the workbook, not a count of physical CSV newlines. The first 16
+over-limit cell locations are reported in row-major order, using
+one-based row and column numbers including the header; the total count
+is exact and `locations_truncated` indicates omitted locations. No
+field value is printed. The optional
+diagnostic does not alter the default receipt, change the literal match
+verdict or exit code, split or truncate fields, or modify the source.
+Only the documented line-feed limit is assessed; a positive result
+is not a guarantee of desktop Excel compatibility.
+
+Actual XlsxWriter 3.3.5 / openpyxl 3.1.5 controls with 252, 253, 254
+and 1,000 LF characters **inside one quoted field** preserved every
+character and passed the literal contract. The latter two exceed the
+documented limit. A separate 300-record CRLF-delimited source passed
+all 600 fields with zero embedded LFs. No desktop Excel import or
+rendering test was run. The native regression verifies the distinct
+literal and compatibility results, including the unchanged default
+receipt, and never writes back to the source or verified artifact.
