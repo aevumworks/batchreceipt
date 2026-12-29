@@ -88,3 +88,25 @@ every pandas format or null policy works.
 python -m pip install pandas==3.1.2
 python -B -m unittest examples.test_csv_index_null_receipt -v
 ```
+
+
+## Standalone and installed CLI
+
+The development source, single-file zipapp and installed wheel share the
+same receipt implementation. Normalize into an exclusive new path:
+
+```sh
+python batchreceipt.py --normalize-index-csv source.csv plan.json explicit.csv \
+  --require-source-sha256 <approved-source-digest> \
+  --require-plan-sha256 <approved-plan-digest>
+
+python batchreceipt.py --verify-index-csv source.csv plan.json observation.json \
+  --require-source-sha256 <approved-source-digest> \
+  --require-plan-sha256 <approved-plan-digest>
+```
+
+Use the same flags with the development zipapp or installed `batchreceipt`.
+The normalizer checks exact source/plan hashes, preserves parsed field
+contents and refuses an existing output. It does not rewrite the source.
+The reviewer remains read-only. The former example CLI is compatible.
+These are development commands, not a statement about the beta.2 release.

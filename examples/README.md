@@ -195,6 +195,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did exact CSV identifiers survive import/export? | [CSV ID receipt](id_receipt.py) | None |
 | Did selected CSV text fields retain embedded line endings and values by stable row key? | [CSV text receipt](CSV-TEXT-RECEIPT.md) | None |
 | Did a two-level CSV reader retain every literal cell after short records? | [Multiheader CSV receipt and padding](CSV-MULTIHEADER-RECEIPT.md) | None; pandas for native replay |
+| Did an inferred leading index or global null rule erase literal IDs and cells? | [Explicit CSV index and null-scope receipt](CSV-INDEX-NULL-RECEIPT.md) | None; pandas for native replay |
 | Did a loadable checkpoint retain every tensor name, shape and dtype? | [Safetensors schema receipt](SAFETENSORS-SCHEMA-RECEIPT.md) | safetensors + NumPy |
 | Did Parquet serialization preserve exact timestamp resolution? | [Parquet timestamp replay](PARQUET-TIMESTAMP-REPLAY.md) | PyArrow |
 | Did each original row survive exactly once after joining? | [Row-grain receipt](row_grain_receipt.py) | None |

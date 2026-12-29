@@ -51,6 +51,25 @@ def main():
             raise RuntimeError("installed multiheader negative control failed")
         print("Installed CLI: multiheader CSV padding and literal verification passed.")
 
+        idx_source=work/"implicit.csv";idx_source.write_bytes(b"a,b\n-,1,-\ny,-,4\n")
+        idx_plan=work/"idx-plan.json";idx_plan.write_text(json.dumps({"index_name":"id","columns":["a","b"],"null_values":{"a":["-"]}}),encoding="utf8")
+        idx_observed=work/"idx-observed.json";idx_observed.write_text(json.dumps({"columns":["a","b"],"index":["-","y"],"values":[["1","-"],[None,"4"]]}),encoding="utf8")
+        idx_out=work/"explicit.csv"
+        idx_pins=["--require-source-sha256",hashlib.sha256(idx_source.read_bytes()).hexdigest(),"--require-plan-sha256",hashlib.sha256(idx_plan.read_bytes()).hexdigest()]
+        norm=[command,"--normalize-index-csv",str(idx_source),str(idx_plan),str(idx_out),*idx_pins]
+        check=[command,"--verify-index-csv",str(idx_source),str(idx_plan),str(idx_observed),*idx_pins]
+        normalized=subprocess.run(norm,cwd=work,capture_output=True,text=True,check=True)
+        verified=subprocess.run(check,cwd=work,capture_output=True,text=True,check=True)
+        if not json.loads(normalized.stdout)["matched"] or not json.loads(verified.stdout)["matched"] or idx_out.read_bytes()!=b"id,a,b\r\n-,1,-\r\ny,-,4\r\n":
+            raise RuntimeError("installed leading index control failed")
+        if subprocess.run(norm,cwd=work,capture_output=True).returncode!=2:
+            raise RuntimeError("installed leading index overwrite was not refused")
+        idx_observed.write_text(json.dumps({"columns":["a","b"],"index":[None,"y"],"values":[["1",None],[None,"4"]]}),encoding="utf8")
+        changed=subprocess.run(check,cwd=work,capture_output=True,text=True)
+        if changed.returncode!=1 or json.loads(changed.stdout)["index_differences"]!=1:
+            raise RuntimeError("installed leading index mismatch was not detected")
+        print("Installed CLI: explicit CSV index and column null receipt passed.")
+
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
         compiler = shutil.which("batchreceipt-contract")
