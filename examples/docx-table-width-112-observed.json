@@ -1,0 +1,293 @@
+{
+  "cases": [
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 0,
+        "page_width_twips": 11520,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 0,
+        "page_width_twips": 11520,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 2,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 0,
+        "page_width_twips": 11520,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 0,
+        "page_width_twips": 11520,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 0,
+        "page_width_twips": 11520,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 0,
+        "page_width_twips": 11520,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 720,
+        "page_width_twips": 11520,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 720,
+        "page_width_twips": 11520,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 1,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 720,
+        "page_width_twips": 11520,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 720,
+        "page_width_twips": 11520,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 720,
+        "page_width_twips": 11520,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": -1,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 720,
+        "page_width_twips": 11520,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 0,
+        "page_width_twips": 11906,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 1,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 0,
+        "page_width_twips": 11906,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 1,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 0,
+        "page_width_twips": 11906,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 0,
+        "page_width_twips": 11906,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 1,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 0,
+        "page_width_twips": 11906,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": -1,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 0,
+        "page_width_twips": 11906,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 720,
+        "page_width_twips": 11906,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 1,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 720,
+        "page_width_twips": 11906,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 720,
+        "page_width_twips": 11906,
+        "right_twips": 0
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 0,
+      "matched": true,
+      "plan": {
+        "columns": 2,
+        "left_twips": 720,
+        "page_width_twips": 11906,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": 1,
+      "matched": true,
+      "plan": {
+        "columns": 3,
+        "left_twips": 720,
+        "page_width_twips": 11906,
+        "right_twips": 1440
+      }
+    },
+    {
+      "cell_grid_differences": [],
+      "explicit_width_control": true,
+      "grid_delta_twips": -2,
+      "matched": true,
+      "plan": {
+        "columns": 7,
+        "left_twips": 720,
+        "page_width_twips": 11906,
+        "right_twips": 1440
+      }
+    }
+  ],
+  "python_docx": "1.1.2"
+}

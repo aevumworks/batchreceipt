@@ -170,6 +170,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did merged Word cells preserve internal link targets? | [DOCX bookmark receipt](DOCX-BOOKMARK-RECEIPT.md) | Standard library; python-docx for native replay |
 | Did Word sections retain their header/footer inheritance and content? | [DOCX section header/footer receipt](DOCX-SECTION-MARGINALIA-RECEIPT.md) | Standard library; python-docx for native replay |
 | Did Word table row layout declarations survive? | [Word table row layout receipt](DOCX-TABLE-LAYOUT-RECEIPT.md) | Python only; native writer replay uses python-docx |
+| Did the full-width table grid honor explicit page margins? | [Word table grid width receipt](DOCX-TABLE-WIDTH-RECEIPT.md) | Standard library; python-docx for replay |
 | Did DOCX-to-HTML deliver its intended image assets? | [Pandoc media replay](PANDOC-MEDIA-REPLAY.md) | Pandoc, python-docx, Pillow |
 | Did same-name recordings overwrite one another? | [MLX Whisper adapter](mlx_receipt.py) | MLX Whisper and a local model for actual transcription |
 | Did a successful Whisper batch deliver every declared output format? | [Whisper all-formats receipt](WHISPER-ALL-FORMATS-RECEIPT.md) | Your existing local Whisper CLI and model |

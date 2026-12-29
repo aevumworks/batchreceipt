@@ -1,0 +1,29 @@
+name: Native DOCX explicit table grid width
+on:
+  push:
+    paths: ['.github/workflows/docx-table-width.yml','examples/docx_table_width_receipt.py','examples/test_docx_table_width_receipt.py','examples/docx_table_width_replay.py','examples/docx-table-width-*-observed.json','examples/DOCX-TABLE-WIDTH-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/docx-table-width.yml','examples/docx_table_width_receipt.py','examples/test_docx_table_width_receipt.py','examples/docx_table_width_replay.py','examples/docx-table-width-*-observed.json','examples/DOCX-TABLE-WIDTH-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - {version: '1.1.2', report: '112'}
+          - {version: '1.2.0', report: '120'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_docx_table_width_receipt examples.test_example_guide
+      - run: python -m pip install python-docx==${{ matrix.version }} lxml==6.1.1
+      - run: |
+          python -B -m examples.docx_table_width_replay > actual.json
+          python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/docx-table-width-${{ matrix.report }}-observed.json'))"
