@@ -1,0 +1,48 @@
+{
+  "cases": [
+    {
+      "changed": 0,
+      "count": 1,
+      "dynamic": false,
+      "matches": true,
+      "same_formulas": true
+    },
+    {
+      "changed": 1,
+      "count": 1,
+      "dynamic": true,
+      "matches": false,
+      "same_formulas": true
+    },
+    {
+      "changed": 0,
+      "count": 2,
+      "dynamic": false,
+      "matches": true,
+      "same_formulas": true
+    },
+    {
+      "changed": 2,
+      "count": 2,
+      "dynamic": true,
+      "matches": false,
+      "same_formulas": true
+    },
+    {
+      "changed": 0,
+      "count": 3,
+      "dynamic": false,
+      "matches": true,
+      "same_formulas": true
+    },
+    {
+      "changed": 3,
+      "count": 3,
+      "dynamic": true,
+      "matches": false,
+      "same_formulas": true
+    }
+  ],
+  "openpyxl": "3.1.5",
+  "xlsxwriter": "3.3.5"
+}

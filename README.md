@@ -1267,3 +1267,7 @@ Run the native fixture with the two pinned dependencies installed:
 `python -B -m examples.nullable_csv_producer_replay`. The sample uses string
 columns and does not imply every Arrow or pandas CSV quoting/null policy is
 equivalent. It makes the producer, declared dialect and receiver explicit.
+
+### Array formula mode
+
+[Dynamic-array declaration review](examples/XLSX-ARRAY-MODE-RECEIPT.md): all formula texts/ranges survive six native workbook round-trips, but three dynamic workbooks lose their markers.

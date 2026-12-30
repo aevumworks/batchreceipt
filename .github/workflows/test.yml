@@ -119,6 +119,8 @@ jobs:
           --require test_docx_list_receipt.NativeLists.test_native_and_cli
           --require test_xlsx_chart_display_receipt.NativeDisplay.test_real_matrix_roundtrip_and_combined
           --require test_xlsx_chart_display_receipt.LiteralPolicy.test_literal_absence_and_boolean
+          --require test_xlsx_array_mode_receipt.NativeArrayMode.test_native_roundtrip
+          --require test_xlsx_array_mode_receipt.NativeArrayMode.test_independent_pin_and_same_source
           --require test_docx_list_receipt.ListDeclarations.test_partition_and_unsupported
           --require test_docx_language_span_receipt.Projection.test_split_span_equivalence_and_scope
           --require test_docx_revision_receipt.DocxRevisionTests.test_native_equal_paragraphs_different_revision_history
