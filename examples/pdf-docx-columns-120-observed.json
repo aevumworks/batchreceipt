@@ -1,0 +1,483 @@
+{
+  "cases": {
+    "0:600:equal": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          3996,
+          4000,
+          3996
+        ],
+        [
+          3996,
+          4000,
+          3996
+        ]
+      ],
+      "cells_exact": false,
+      "equal_width_control": true,
+      "expected_widths": [
+        4000,
+        4000,
+        4000
+      ],
+      "grid": [
+        3040,
+        3040,
+        3040
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        0,
+        0
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "0:600:reverse": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          5996,
+          4080,
+          1916
+        ],
+        [
+          5996,
+          4080,
+          1916
+        ]
+      ],
+      "cells_exact": false,
+      "equal_width_control": false,
+      "expected_widths": [
+        6000,
+        4080,
+        1920
+      ],
+      "grid": [
+        3040,
+        3040,
+        3040
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        0,
+        0
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "0:600:unequal": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          1916,
+          4080,
+          5996
+        ],
+        [
+          1916,
+          4080,
+          5996
+        ]
+      ],
+      "cells_exact": false,
+      "equal_width_control": false,
+      "expected_widths": [
+        1920,
+        4080,
+        6000
+      ],
+      "grid": [
+        3040,
+        3040,
+        3040
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        0,
+        0
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "20:560:equal": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          3734,
+          3732,
+          3734
+        ],
+        [
+          3734,
+          3732,
+          3734
+        ]
+      ],
+      "cells_exact": false,
+      "equal_width_control": true,
+      "expected_widths": [
+        3733,
+        3733,
+        3733
+      ],
+      "grid": [
+        3745,
+        3745,
+        3745
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        392,
+        372
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "20:560:reverse": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          5600,
+          3808,
+          1792
+        ],
+        [
+          5600,
+          3808,
+          1792
+        ]
+      ],
+      "cells_exact": true,
+      "equal_width_control": false,
+      "expected_widths": [
+        5600,
+        3808,
+        1792
+      ],
+      "grid": [
+        3745,
+        3745,
+        3745
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        392,
+        372
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "20:560:unequal": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          1792,
+          3808,
+          5600
+        ],
+        [
+          1792,
+          3808,
+          5600
+        ]
+      ],
+      "cells_exact": true,
+      "equal_width_control": false,
+      "expected_widths": [
+        1792,
+        3808,
+        5600
+      ],
+      "grid": [
+        3745,
+        3745,
+        3745
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        392,
+        372
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "60:360:equal": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          2400,
+          2400,
+          2400
+        ],
+        [
+          2400,
+          2400,
+          2400
+        ]
+      ],
+      "cells_exact": true,
+      "equal_width_control": true,
+      "expected_widths": [
+        2400,
+        2400,
+        2400
+      ],
+      "grid": [
+        3123,
+        3123,
+        3123
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        1192,
+        1440
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "60:360:reverse": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          3600,
+          2448,
+          1152
+        ],
+        [
+          3600,
+          2448,
+          1152
+        ]
+      ],
+      "cells_exact": true,
+      "equal_width_control": false,
+      "expected_widths": [
+        3600,
+        2448,
+        1152
+      ],
+      "grid": [
+        3123,
+        3123,
+        3123
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        1192,
+        1440
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    },
+    "60:360:unequal": {
+      "actual_acceptance": {
+        "cell_columns_matched": true,
+        "grid_columns_matched": false,
+        "matched": false
+      },
+      "available": true,
+      "cells": [
+        [
+          1152,
+          2448,
+          3600
+        ],
+        [
+          1152,
+          2448,
+          3600
+        ]
+      ],
+      "cells_exact": true,
+      "equal_width_control": false,
+      "expected_widths": [
+        1152,
+        2448,
+        3600
+      ],
+      "grid": [
+        3123,
+        3123,
+        3123
+      ],
+      "grid_cells_agree": false,
+      "grid_exact": false,
+      "labels": [
+        [
+          "R1C1",
+          "R1C2",
+          "R1C3"
+        ],
+        [
+          "R2C1",
+          "R2C2",
+          "R2C3"
+        ]
+      ],
+      "margins": [
+        1192,
+        1440
+      ],
+      "page_width": 12000,
+      "synchronized_approved": true,
+      "tables": 1
+    }
+  },
+  "pdf2docx": "0.5.13",
+  "python_docx": "1.2.0"
+}

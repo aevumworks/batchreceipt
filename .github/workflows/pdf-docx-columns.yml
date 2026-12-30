@@ -1,0 +1,31 @@
+name: Native PDF to DOCX column-width evidence
+on:
+  push:
+    paths: ['.github/workflows/pdf-docx-columns.yml','examples/docx_table_width_receipt.py','examples/test_docx_table_width_receipt.py','examples/pdf_docx_column_replay.py','examples/pdf-docx-columns-*-observed.json','examples/DOCX-TABLE-WIDTH-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/pdf-docx-columns.yml','examples/docx_table_width_receipt.py','examples/test_docx_table_width_receipt.py','examples/pdf_docx_column_replay.py','examples/pdf-docx-columns-*-observed.json','examples/DOCX-TABLE-WIDTH-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_docx_table_width_receipt
+      - run: python -m pip install pdf2docx==0.5.13 python-docx==1.2.0 PyMuPDF==2.3 reportlab==4.4.10 numpy==2.3.5 opencv-python-headless==5.1.0.95 lxml==6.1.1 fonttools==4.61.1 fire==0.7.1
+      - run: |
+          work="$(mktemp -d)"
+          sha=03ecea4f414f2ac84dec56c6b0f1ee0d4868e4c6
+          curl -fsSL "https://codeload.github.com/python-openxml/python-docx/tar.gz/$sha" -o "$work/source.tgz"
+          gzip -dc "$work/source.tgz" > "$work/source.tar"
+          test "$(git get-tar-commit-id < "$work/source.tar")" = "$sha"
+          mkdir "$work/candidate"
+          tar xf "$work/source.tar" -C "$work/candidate" --strip-components=1
+          python -B -m examples.pdf_docx_column_replay > original.json
+          PYTHONPATH="$work/candidate/src" python -B -m examples.pdf_docx_column_replay > candidate.json
+          python -c "import json; assert json.load(open('original.json')) == json.load(open('examples/pdf-docx-columns-120-observed.json')); assert json.load(open('candidate.json')) == json.load(open('examples/pdf-docx-columns-candidate-observed.json'))"
