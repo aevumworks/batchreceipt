@@ -1,4 +1,5 @@
 import csv
+from itertools import product
 import hashlib
 import io
 import json
@@ -51,6 +52,26 @@ class NullableBatchCSVTests(unittest.TestCase):
                     return super().read(min(chunk, n))
             self.assertEqual(list(nullable_csv_rows(TinyRead(raw))), fixture)
         self.assertEqual(self.inspect(raw.encode("utf-8")), "ok")
+
+    def test_bulk_spans_every_single_cut_and_long_decoded_fields(self):
+        values=(None,"","甲𠮷",'x"y',"a,\r\nb")
+        def encode(value):
+            return "" if value is None else '"'+value.replace('"','""')+'"'
+        for ending in ("lf","crlf"):
+            sep="\n" if ending=="lf" else "\r\n"
+            for a,b in product(values,repeat=2):
+                raw=encode(a)+","+encode(b)+sep
+                for cut in range(1,len(raw)+1):
+                    class Split:
+                        def __init__(self): self.parts=iter((raw[:cut],raw[cut:]))
+                        def read(self,n): return next(self.parts,"")
+                    self.assertEqual(list(nullable_csv_rows(Split(),ending)),[[a,b]])
+        field="𠮷"*65535+'"'
+        raw='"'+field.replace('"','""')+'",\r\n'
+        with cli_csv_field_limit(65536):
+            self.assertEqual(list(nullable_csv_rows(io.StringIO(raw))),[[field,None]])
+            with self.assertRaisesRegex(csv.Error,"field larger than field limit"):
+                list(nullable_csv_rows(io.StringIO('"'+("𠮷"*65537)+'",\r\n')))
 
     def test_invalid_dialect_and_field_budget(self):
         for raw in (b'id,note\r\na,\r\nb,""\r\n', b'"id","note"\n"a",\n"b",""\n',

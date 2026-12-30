@@ -1271,3 +1271,26 @@ equivalent. It makes the producer, declared dialect and receiver explicit.
 ### Array formula mode
 
 [Dynamic-array declaration review](examples/XLSX-ARRAY-MODE-RECEIPT.md): all formula texts/ranges survive six native workbook round-trips, but three dynamic workbooks lose their markers.
+
+#### Scan quoted fields in contiguous chunks
+
+The development parser now retains quote-free spans as bounded decoded
+text chunks instead of appending each character separately. Escaped
+quotes, CRLF/LF declarations, embedded newlines, bare null versus quoted
+empty text and the decoded-character field budget keep the same rules.
+The streaming parser still consumes a field in order across chunk cuts.
+
+```sh
+python -S -B nullable_csv_benchmark.py
+```
+
+A direct old/new local run of 4,000 synthetic rows and 6,102,918 decoded
+characters (including Chinese text, escaped quotes, embedded line endings
+and nulls) returned the same acceptance result. One observed run fell from
+1.498 to 0.088 seconds, approximately 17 times faster on Python 3.12.
+The benchmark also verifies every decoded field value independently.
+The regression exercises every single cut of short literal fields in
+both declared newline modes, plus long astral Unicode fields crossing
+the parser's read boundary and the exact character budget. Timing is
+illustrative, not a performance guarantee, and no package or vendor
+CSV conversion is involved.

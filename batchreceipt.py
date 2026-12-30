@@ -403,26 +403,44 @@ def nullable_csv_rows(stream, record_ending="crlf"):
         raise csv.Error("unsupported nullable CSV record ending")
     terminator = "\r" if record_ending == "crlf" else "\n"
     row, field = [], []
+    field_length = 0
     state = "start"
     limit = csv.field_size_limit()
     for chunk in iter(lambda: stream.read(65536), ""):
-        for char in chunk:
+        i = 0
+        while i < len(chunk):
+            if state == "quoted":
+                # Quote-free spans have no state transitions. Retain them as
+                # a chunk rather than one Python object per decoded character.
+                end = chunk.find('"', i)
+                if end == -1:
+                    end = len(chunk)
+                field_length += end - i
+                if field_length > limit:
+                    raise csv.Error(f"field larger than field limit ({limit})")
+                if end > i:
+                    field.append(chunk[i:end])
+                if end < len(chunk):
+                    state = "quote_end"
+                    i = end + 1
+                else:
+                    i = end
+                continue
+            char = chunk[i]
+            i += 1
             if state == "record_cr":
                 if char != "\n":
                     raise csv.Error("expected CRLF")
                 yield row
                 row, state = [], "start"
-            elif state == "quoted":
-                if char == '"':
-                    state = "quote_end"
-                else:
-                    field.append(char)
             elif state == "quote_end" and char == '"':
                 field.append(char)
+                field_length += 1
                 state = "quoted"
             elif state in ("start", "quote_end") and char in (",", terminator):
                 row.append(None if state == "start" else "".join(field))
                 field = []
+                field_length = 0
                 if char == terminator and record_ending == "lf":
                     yield row
                     row, state = [], "start"
@@ -432,7 +450,7 @@ def nullable_csv_rows(stream, record_ending="crlf"):
                 state = "quoted"
             else:
                 raise csv.Error("invalid nullable CSV field or record")
-            if len(field) > limit:
+            if field_length > limit:
                 raise csv.Error(f"field larger than field limit ({limit})")
     if row or field or state != "start":
         raise csv.Error("unterminated nullable CSV record")
