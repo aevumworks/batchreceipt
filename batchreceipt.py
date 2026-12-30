@@ -1101,7 +1101,7 @@ MULTIHEADER_MAX_BYTES = 4 * 1024 * 1024
 MULTIHEADER_MAX_CELLS = 500_000
 
 
-def read_multiheader_csv(raw, *, ragged):
+def _multiheader_scan(raw, *, ragged):
     if not isinstance(raw, bytes) or len(raw) > MULTIHEADER_MAX_BYTES:
         raise ValueError("CSV byte budget exceeded")
     text = raw.decode("utf-8-sig")
@@ -1117,39 +1117,58 @@ def read_multiheader_csv(raw, *, ragged):
     # One index field; no inferred index row or implicit index columns.
     if not top[0].strip() or lower[0] != "":
         raise ValueError("explicit single index header required")
-    rows = {}
-    short = 0
-    for row in reader:
-        if not row or not row[0].strip() or row[0] in rows:
-            raise ValueError("blank or duplicate index")
-        if len(row) > len(top) or (not ragged and len(row) != len(top)):
-            raise ValueError("unexpected record width")
-        if (len(rows)+1)*len(top) > MULTIHEADER_MAX_CELLS:
-            raise ValueError("cell budget exceeded")
-        # The contract explicitly equates trailing absence with a blank cell.
-        short += len(top)-len(row)
-        rows[row[0]] = tuple(row[1:] + [""]*(len(top)-len(row)))
-    if not rows:
-        raise ValueError("at least one data row required")
-    return (tuple(top),tuple(lower)),rows,short
+    def records():
+        seen=set()
+        for row in reader:
+            if not row or not row[0].strip() or row[0] in seen:
+                raise ValueError("blank or duplicate index")
+            if len(row) > len(top) or (not ragged and len(row) != len(top)):
+                raise ValueError("unexpected record width")
+            if (len(seen)+1)*len(top) > MULTIHEADER_MAX_CELLS:
+                raise ValueError("cell budget exceeded")
+            seen.add(row[0])
+            # The contract explicitly equates trailing absence with a blank cell.
+            short=len(top)-len(row)
+            yield row[0],tuple(row[1:]+[""]*short),short
+        if not seen:
+            raise ValueError("at least one data row required")
+    return (tuple(top),tuple(lower)),records()
+
+
+def read_multiheader_csv(raw, *, ragged):
+    headers,records=_multiheader_scan(raw,ragged=ragged)
+    rows={}
+    short=0
+    for ident,values,absent in records:
+        rows[ident]=values
+        short+=absent
+    return headers,rows,short
 
 
 def review_multiheader_csv(source, candidate, source_sha256):
     if not isinstance(source,bytes) or hashlib.sha256(source).hexdigest()!=source_sha256:
         raise ValueError("approved source digest mismatch")
     expected, a, short = read_multiheader_csv(source,ragged=True)
-    actual, b, _ = read_multiheader_csv(candidate,ragged=False)
+    actual, records = _multiheader_scan(candidate,ragged=False)
     same_header = expected == actual
-    same_roster = tuple(a) == tuple(b)
-    missing = sum(k not in b for k in a)
-    extra = sum(k not in a for k in b)
-    changed = None
-    if same_header:
-        changed = sum(x!=y for k in a if k in b for x,y in zip(a[k],b[k]))
+    same_roster = True
+    order=iter(a)
+    sentinel=object()
+    count=shared=changed=0
+    for ident,values,_ in records:
+        count+=1
+        if next(order,sentinel)!=ident:
+            same_roster=False
+        if ident in a:
+            shared+=1
+            if same_header:
+                changed+=sum(x!=y for x,y in zip(a[ident],values))
+    same_roster=same_roster and count==len(a)
+    if not same_header:changed=None
     return {"matched":same_header and same_roster and changed==0,
             "header_matches":same_header,"row_roster_matches":same_roster,
-            "source_rows":len(a),"candidate_rows":len(b),"source_trailing_absences":short,
-            "missing_rows":missing,"extra_rows":extra,"changed_cells":changed}
+            "source_rows":len(a),"candidate_rows":count,"source_trailing_absences":short,
+            "missing_rows":len(a)-shared,"extra_rows":count-shared,"changed_cells":changed}
 
 
 def multiheader_review_main(argv=None):

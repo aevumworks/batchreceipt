@@ -37,6 +37,21 @@ class MultiHeaderTests(unittest.TestCase):
         with self.assertRaises(ValueError):review(raw,correct,"0"*64)
         with self.assertRaises(ValueError):receipt(raw,correct+correct.splitlines(keepends=True)[-1])
 
+        # Candidate records can be streamed without retaining their cells,
+        # but duplicate IDs, order and all shared cells still matter.
+        raw=(HEAD+"".join(f"r{i},{i:05d},x{i}\n" for i in range(4000))).encode()
+        records=raw.splitlines(keepends=True)[2:]
+        altered=b"".join(raw.splitlines(keepends=True)[:2]+
+                         [records[1],records[0]]+records[2:-1]+[b"extra,1,2\n"])
+        out=receipt(raw,altered)
+        self.assertFalse(out["row_roster_matches"])
+        self.assertEqual((out["missing_rows"],out["extra_rows"],out["changed_cells"]),(1,1,0))
+        self.assertEqual(receipt(raw,altered.replace(b",00001,x1\n",b",00001,changed\n"))["changed_cells"],1)
+        wrong_header=altered.replace(b",actual\n",b",other\n")
+        self.assertIsNone(receipt(raw,wrong_header)["changed_cells"])
+        for bad in (altered+records[0], altered+b"bad,1\n", HEAD.encode()):
+            with self.assertRaises(ValueError):receipt(raw,bad)
+
     def test_cli_exact_text_and_exit_codes(self):
         raw=(HEAD+'001,00017,"甲,乙"\n002,00023\n').encode()
         good=raw.replace(b"002,00023\n",b"002,00023,\n")
