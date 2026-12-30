@@ -88,4 +88,51 @@ class ChartCacheTests(unittest.TestCase):
         with self.assertRaises(ValueError):numeric("nan")
         with self.assertRaises(ValueError):numeric("1e9999")
 
+
+    def test_bounded_cache_reuse_keeps_point_identity_and_late_validation(self):
+        import xml.etree.ElementTree as ET
+        from examples.xlsx_chart_cache_receipt import cache_values,tag
+        for mode in ("repeated","distinct"):
+            ref=ET.Element(tag(C,"numRef"))
+            cache=ET.SubElement(ref,tag(C,"numCache"))
+            ET.SubElement(cache,tag(C,"ptCount"),{"val":"4096"})
+            expected=[]
+            for i in reversed(range(4096)):
+                n=i%10 if mode=="repeated" else i
+                point=ET.SubElement(cache,tag(C,"pt"),{"idx":str(i)})
+                ET.SubElement(point,tag(C,"v")).text=str(n)+".0000e-2"
+                expected.append([i,numeric(str(n)+".0000e-2")])
+            plan={"cells":["A1","A4096"]}
+            self.assertEqual(cache_values(ref,plan),{"status":"complete","count":4096,
+                             "kind":"numeric","points":expected[::-1]})
+            cache[-1].find(tag(C,"v")).text="NaN"
+            with self.assertRaises(ValueError):cache_values(ref,plan)
+            cache[-1].find(tag(C,"v")).text="0"
+            cache[-1].set("idx","1")
+            with self.assertRaises(ValueError):cache_values(ref,plan)
+
+
+    @unittest.skipUnless(openpyxl and xlsxwriter,"requires native chart writer and reader")
+    def test_native_maximum_cache_with_one_late_difference(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td);a=root/"a.xlsx";b=root/"b.xlsx"
+            original=[i%10 for i in range(4096)]
+            for path,values in ((a,original),(b,original[:-1]+[999])):
+                with xlsxwriter.Workbook(path) as w:
+                    ws=w.add_worksheet("Data")
+                    ws.write_column("A1",list(range(4096)))
+                    ws.write_column("B1",original)
+                    c=w.add_chart({"type":"column"})
+                    c.add_series({"categories":"=Data!$A$1:$A$4096","values":"=Data!$B$1:$B$4096",
+                                  "values_data":values,"categories_data":list(range(4096))})
+                    ws.insert_chart("D2",c)
+                native=openpyxl.load_workbook(path)
+                try:
+                    points=native["Data"]._charts[0].series[0].val.numRef.numCache.pt
+                    self.assertEqual([(v.idx,v.v) for v in points],list(enumerate(values)))
+                finally:native.close()
+            self.assertEqual(worksheet(a),worksheet(b))
+            self.assertTrue(review(a,a,"Data",pin(a))["matches"])
+            self.assertFalse(review(a,b,"Data",pin(a))["matches"])
+
 if __name__=="__main__":unittest.main()

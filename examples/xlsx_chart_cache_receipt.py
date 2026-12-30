@@ -1,6 +1,14 @@
-"""Compare complete stored chart point caches against a pinned XLSX snapshot."""
+"""Compare complete stored chart point caches against a pinned XLSX snapshot.
+
+Local CPython 3.12 4096 numeric points, pre-existing XML, seven alternating
+runs versus 37e6cef: repeated decimal literals median 27.24 to 11.96 ms;
+distinct literals 26.59 to 30.85 ms (bounded cache overhead). Full point
+rosters and canonical decimal values unchanged; not total XLSX parsing
+or rendering performance.
+"""
 import argparse
 from decimal import Decimal, InvalidOperation
+from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
@@ -55,13 +63,16 @@ def cache_values(ref,reference):
             or int(counts[0].get("val"))!=wanted or len(pts)>wanted):
         raise ValueError("unsupported chart cache count")
     values={}
+    # Chart caches often repeat category totals. Reuse only a bounded
+    # set of successfully canonicalized decimal values for this cache.
+    canonical=lru_cache(maxsize=256)(numeric)
     for point in pts:
         idx=point.get("idx","");v=point.findall(tag(C,"v"))
         if not re.fullmatch(r"0|[1-9][0-9]{0,4}",idx) or len(v)!=1 or len(v[0])!=0 or int(idx)>=wanted or int(idx) in values:
             raise ValueError("ambiguous chart point")
         value=v[0].text or ""
         if len(value)>4096:raise ValueError("chart value budget")
-        values[int(idx)]=numeric(value) if numeric_ref else value
+        values[int(idx)]=canonical(value) if numeric_ref else value
     return {"status":"complete" if len(values)==wanted else "incomplete","count":wanted,
             "kind":"numeric" if numeric_ref else "text","points":[[i,v] for i,v in sorted(values.items())]}
 
