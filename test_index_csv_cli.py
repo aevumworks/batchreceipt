@@ -41,3 +41,40 @@ class IndexCliTests(unittest.TestCase):
                 self.assertEqual((a.read_bytes(),b.read_bytes(),c.read_bytes()),(raw,plan,bad))
                 all_results.append((fixed,normalized.stdout,received.stdout,changed.stdout))
             self.assertEqual(*all_results)
+
+
+    def test_streamed_comparison_exact_order_nulls_and_late_validation(self):
+        import csv,io,random
+        from batchreceipt import review_index_csv
+        plan={"index_name":"id","columns":["a","b","c"],"null_values":{"a":["-"],"c":[""]}}
+        rng=random.Random(1024)
+        for count in (0,1,2,31,100):
+            original=[[str(i),rng.choice(["-","a","甲"]),rng.choice(["-","", "a,\nb"]),
+                       rng.choice(["", "text", "🦤"])] for i in range(count)]
+            stream=io.StringIO(newline="")
+            w=csv.writer(stream)
+            w.writerow(plan["columns"]);w.writerows(original)
+            raw=stream.getvalue().encode("utf-8-sig")
+            pin=hashlib.sha256(raw).hexdigest()
+            base_ids=[r[0] for r in original]
+            base_values=[[None if a=="-" else a,b,None if c=="" else c]
+                         for _,a,b,c in original]
+            variants=[(base_ids,base_values),(base_ids[::-1],base_values[::-1]),
+                      (base_ids[:-1],base_values+[[None,"extra",""]]),
+                      (base_ids+[None],base_values[:-1]),
+                      (base_ids,[["wrong"]]*count),([],[])]
+            for ids,values in variants:
+                for cols in (plan["columns"],plan["columns"][::-1]):
+                    r=review_index_csv(raw,plan,pin,{"columns":cols,"index":ids,"values":values})
+                    id_diffs=sum(a!=b for a,b in zip(ids,base_ids))+abs(len(ids)-count)
+                    value_diffs=sum(a!=b for a,b in zip(values,base_values))+abs(len(values)-count)
+                    self.assertEqual(r,{"matched":cols==plan["columns"] and not id_diffs and not value_diffs,
+                                        "columns_matched":cols==plan["columns"],
+                                        "index_matched":not id_diffs,"values_matched":not value_diffs,
+                                        "index_differences":id_diffs,"different_value_rows":value_diffs,
+                                        "expected_rows":count,"observed_rows":len(values),"approved_sha256":pin})
+            if count:
+                invalid=raw+b"0,x,y,z\r\n"
+                with self.assertRaises(ValueError):
+                    review_index_csv(invalid,plan,hashlib.sha256(invalid).hexdigest(),
+                                     {"columns":[],"index":[],"values":[]})
