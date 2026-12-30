@@ -91,7 +91,7 @@ def load_pinned_contract(path, expected, *, strict_directory_names=False):
 
 def valid_record_identity(value):
     return (isinstance(value, str) and bool(value.strip())
-            and not any(0xD800 <= ord(char) <= 0xDFFF for char in value))
+            and (value.isascii() or not any(0xD800 <= ord(char) <= 0xDFFF for char in value)))
 
 
 def validate_contract(data, *, strict_directory_names=False):
@@ -502,10 +502,14 @@ def inspect_jsonl_stream(stream, art):
     remaining = set(art["expected_jsonl_ids"]) if "expected_jsonl_ids" in art else None
     wrong_identity = False
     key = art.get("jsonl_identity_key")
+    # Reuse a strict decoder across physical records; the scanner resets
+    # per-record state, while duplicate-member and nonfinite hooks stay on.
+    decoder = json.JSONDecoder(object_pairs_hook=unique_object,
+                               parse_constant=bad_constant)
     try:
         for line in stream:
-            value = json.loads(line, object_pairs_hook=unique_object,
-                               parse_constant=bad_constant)
+            value = (decoder.decode(line) if isinstance(line, str) else
+                     json.loads(line, object_pairs_hook=unique_object, parse_constant=bad_constant))
             count += 1
             if remaining is not None:
                 ident = value.get(key) if isinstance(value, dict) else None

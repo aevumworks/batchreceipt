@@ -125,3 +125,26 @@ d=Path(sys.argv[1])
         self.assertEqual([row["artifacts"][0]["status"] for row in report["inputs"]],
                          ["ok"]*3+["invalid_jsonl"]*3)
         self.assertEqual({key: (stage/(key+".jsonl")).read_bytes() for key in cases}, cases)
+
+    def test_reused_decoder_preserves_late_record_failures(self):
+        from batchreceipt import inspect_jsonl_stream, valid_record_identity
+        import io
+        baseline='{"custom_id":"001","payload":{"value":[1,2]}}\n'
+        endings=[
+            ('{"custom_id":"002","payload":{"value":3}}',"ok"),
+            ('{"custom_id":"002","payload":{"a":1,"a":2}}',"invalid_jsonl"),
+            ('{"custom_id":"002","payload":{"a":NaN}}',"invalid_jsonl"),
+            ('{"custom_id":"002"} {"custom_id":"003"}',"invalid_jsonl"),
+            ('{"custom_id":"001"}',"wrong_jsonl_ids"),
+            ('{"custom_id":"\\ud800"}',"wrong_jsonl_ids"),
+            ('\ufeff{"custom_id":"002"}',"invalid_jsonl"),
+            ('\t {"custom_id":"002"}\r\n',"ok"),
+        ]
+        art={**self.art,"jsonl_identity_key":"custom_id","expected_jsonl_ids":["001","002"]}
+        for suffix,want in endings:
+            with self.subTest(suffix=suffix):
+                self.assertEqual(inspect_jsonl_stream(io.StringIO(baseline+suffix),art),want)
+        self.assertEqual(inspect_jsonl_stream([baseline.encode(),b'{"custom_id":"002"}'],art),"ok")
+        for s in (""," ","x","\u0085","\u2028","é","e\u0301","😀","\ud800","a\udfff",*(chr(i) for i in range(128))):
+            self.assertEqual(valid_record_identity(s), bool(s.strip()) and
+                             not any(0xD800<=ord(c)<=0xDFFF for c in s))
