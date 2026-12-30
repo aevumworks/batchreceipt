@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "case": "preserve",
+      "changed": [],
+      "literal_equal": true,
+      "matches": true
+    },
+    {
+      "case": "renumber",
+      "changed": [],
+      "literal_equal": true,
+      "matches": true
+    },
+    {
+      "case": "merge",
+      "changed": [
+        {
+          "fields": [
+            "selected_list_group"
+          ],
+          "paragraph_ordinal": 2
+        },
+        {
+          "fields": [
+            "selected_list_group"
+          ],
+          "paragraph_ordinal": 3
+        }
+      ],
+      "literal_equal": true,
+      "matches": false
+    },
+    {
+      "case": "split",
+      "changed": [
+        {
+          "fields": [
+            "selected_list_group"
+          ],
+          "paragraph_ordinal": 1
+        }
+      ],
+      "literal_equal": true,
+      "matches": false
+    },
+    {
+      "case": "wrong-format",
+      "changed": [
+        {
+          "fields": [
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 2
+        },
+        {
+          "fields": [
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 3
+        }
+      ],
+      "literal_equal": true,
+      "matches": false
+    },
+    {
+      "case": "different-start",
+      "changed": [
+        {
+          "fields": [
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 0
+        },
+        {
+          "fields": [
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 1
+        },
+        {
+          "fields": [
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 2
+        },
+        {
+          "fields": [
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 3
+        }
+      ],
+      "literal_equal": true,
+      "matches": false
+    },
+    {
+      "case": "text-only",
+      "changed": [
+        {
+          "fields": [
+            "selected_list_group",
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 0
+        },
+        {
+          "fields": [
+            "selected_list_group",
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 1
+        },
+        {
+          "fields": [
+            "selected_list_group",
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 2
+        },
+        {
+          "fields": [
+            "selected_list_group",
+            "explicit_level_definition"
+          ],
+          "paragraph_ordinal": 3
+        }
+      ],
+      "literal_equal": true,
+      "matches": false
+    }
+  ],
+  "python_docx": "1.2.0"
+}
