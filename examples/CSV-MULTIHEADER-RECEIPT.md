@@ -113,3 +113,22 @@ For a different one-header CSV format with an extra leading ID and per-column
 missing-value rules, see [the explicit index and null-scope receipt](CSV-INDEX-NULL-RECEIPT.md).
 It does not infer the index, and distinguishes literal dash IDs/values from
 missing data in the explicitly declared column.
+
+### Stream padded output, retain independent verification
+
+Padding now consumes validated source rows directly into a UTF-8 byte
+buffer using the same CRLF CSV writer. It no longer retains a complete
+source row dictionary throughout generation and independent verification,
+or builds a complete Unicode output before encoding it. Every source
+row and duplicate identity is still checked; the resulting byte buffer
+must pass the same independent literal delivery review before publication.
+
+Compared with `f508c52`, 80,000 invented rows with five literal data
+columns and an index (480,000 cells), mixed Chinese text, leading zeroes
+and trailing absent cells produced exactly the same 1,562,249 output
+bytes and complete receipt. Local Python 3.12 traced extra peak (inputs
+already allocated) fell from 61,345,070 to 37,371,304 bytes, about
+39% less; three-run median padding plus verification time fell from
+1.150 s to 0.695 s. No general I/O throughput claim is implied.
+An independent CRLF writer oracle verifies Unicode, embedded delimiters,
+literal zeroes, trailing blank padding and late duplicate rejection.

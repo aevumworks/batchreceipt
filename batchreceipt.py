@@ -1196,14 +1196,18 @@ def multiheader_review_main(argv=None):
 def pad_multiheader_csv(source, source_sha256):
     if not isinstance(source,bytes) or len(source)>MULTIHEADER_MAX_BYTES or hashlib.sha256(source).hexdigest()!=source_sha256:
         raise ValueError("bounded approved source required")
-    headers,rows,_ = read_multiheader_csv(source,ragged=True)
-    stream=io.StringIO(newline="")
-    # CRLF ensures both embedded CR and LF receive CSV quoting.
-    writer=csv.writer(stream,lineterminator="\r\n")
-    writer.writerows(headers)
-    for key,values in rows.items():
-        writer.writerow((key,*values))
-    output=stream.getvalue().encode("utf-8")
+    headers,records = _multiheader_scan(source,ragged=True)
+    # Stream the independently validated source records straight into
+    # UTF-8 bytes, without retaining a second full row dictionary or
+    # complete Unicode output. CRLF preserves embedded CR/LF quoting.
+    with io.BytesIO() as sink:
+        with io.TextIOWrapper(sink,encoding="utf-8",newline="") as stream:
+            writer=csv.writer(stream,lineterminator="\r\n")
+            writer.writerows(headers)
+            for key,values,_ in records:
+                writer.writerow((key,*values))
+            stream.flush()
+            output=sink.getvalue()
     if len(output)>MULTIHEADER_MAX_BYTES:
         raise ValueError("padded output exceeds byte budget")
     receipt=review_multiheader_csv(source,output,source_sha256)

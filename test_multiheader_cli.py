@@ -44,5 +44,26 @@ class MultiheaderCliTests(unittest.TestCase):
                 outcomes.append((padded,json.loads(pad.stdout),json.loads(good.stdout),json.loads(bad.stdout)))
             self.assertEqual(outcomes[0],outcomes[1])
 
+    def test_streamed_padding_exact_literal_bytes_and_late_duplicate(self):
+        import csv,io
+        from batchreceipt import pad_multiheader_csv
+        header=[["record","A","A","B"],["","q","n","m"]]
+        for n in (1,2,17,2000):
+            rows=[[str(i),"甲,乙\r\n🦤"+str(i),"001",""][:2+i%3] for i in range(n)]
+            source=io.StringIO(newline="")
+            w=csv.writer(source,lineterminator="\r\n")
+            w.writerows(header+rows)
+            raw=source.getvalue().encode("utf-8-sig")
+            expected=io.StringIO(newline="")
+            w=csv.writer(expected,lineterminator="\r\n")
+            w.writerows(header+[r+[""]*(4-len(r)) for r in rows])
+            body,report=pad_multiheader_csv(raw,hashlib.sha256(raw).hexdigest())
+            self.assertEqual(body,expected.getvalue().encode("utf-8"))
+            self.assertTrue(report["matched"])
+            self.assertEqual(report["source_trailing_absences"],sum(4-len(r) for r in rows))
+            malformed=raw+b"0,a,b,c\r\n"
+            with self.assertRaises(ValueError):
+                pad_multiheader_csv(malformed,hashlib.sha256(malformed).hexdigest())
+
 
 if __name__=="__main__":unittest.main()
