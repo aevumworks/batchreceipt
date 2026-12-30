@@ -122,6 +122,7 @@ jobs:
           --require test_docx_bookmark_receipt.NativeBookmarkTests.test_vertical_merge_retains_markers_but_changes_range_or_continuation
           --require test_docx_section_marginalia_receipt.NativeMarginaliaTests.test_linked_section_header_footer_and_page_flags
           --require test_docx_table_layout_receipt.TableLayoutTests.test_same_text_and_counts_missing_flags
+          --require test_docx_table_layout_receipt.TableLayoutTests.test_optional_body_order_catches_extra_and_reordered_paragraphs
           --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_native_slide_to_pdf_policy_receipt
           --require test_pptx_pdf_delivery_receipt.SlidePDFTests.test_anchor_order_and_ambiguity
           --require test_pptx_slide_sequence_receipt.SlideSequenceTests.test_native_same_slide_parts_different_navigation
@@ -201,6 +202,11 @@ jobs:
           python -m pip install python-calamine==0.6.1
           python -B -m examples.xlsx_xstring_replay > observed-xlsx-xstring.json
           python -c "import json; assert json.load(open('observed-xlsx-xstring.json')) == json.load(open('examples/xlsx-xstring-observed.json'))"
+      - name: Replay native DOCX style fallback and body order
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -B -m examples.docx_style_fallback_replay > observed-docx-style-fallback.json
+          python -c "import json; assert json.load(open('observed-docx-style-fallback.json')) == json.load(open('examples/docx-style-fallback-observed.json'))"
       - name: Require native literal workbook on Windows
         if: matrix.os == 'windows-latest' && matrix.python == '3.12'
         run: |

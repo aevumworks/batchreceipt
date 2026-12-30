@@ -30,7 +30,7 @@ def flag(properties, name):
     raise ValueError("invalid on/off declaration")
 
 
-def inventory(raw):
+def inventory(raw, *, include_body_order=False):
     if not 0 < len(raw) <= MAX_BYTES:
         raise ValueError("package size")
     with ZipFile(io.BytesIO(raw)) as z:
@@ -42,7 +42,23 @@ def inventory(raw):
         bodies = root.findall(W + "body")
         if root.tag != W + "document" or len(bodies) != 1:
             raise ValueError("unsupported main story")
-        tables = bodies[0].findall(W + "tbl")
+        body = bodies[0]
+        block_order = []
+        if include_body_order:
+            if len(body) > 20001:
+                raise ValueError("body block budget")
+            table_index = 0
+            for i, block in enumerate(body):
+                if block.tag == W + "p":
+                    # Bind the projected text to this paragraph's position.
+                    text = "".join(t.text or "" for t in block.iter(W + "t"))
+                    block_order.append(("paragraph", hashlib.sha256(text.encode("utf-8")).hexdigest()))
+                elif block.tag == W + "tbl":
+                    table_index += 1
+                    block_order.append(("table", table_index))
+                elif block.tag != W + "sectPr" or i != len(body) - 1:
+                    raise ValueError("unsupported direct body block")
+        tables = body.findall(W + "tbl")
         if len(tables) != sum(1 for _ in root.iter(W + "tbl")):
             raise ValueError("nested/non-direct tables outside scope")
         rows = {}
@@ -65,13 +81,17 @@ def inventory(raw):
                 rows[(ti, ri)] = (digest, flag(p, "tblHeader"), flag(p, "cantSplit"))
                 if len(rows) > 20000:
                     raise ValueError("row budget")
-        return rows
+        return (rows, block_order) if include_body_order else rows
 
 
-def compare(approved, delivered, pin):
+def compare(approved, delivered, pin, *, include_body_order=False):
     if not re.fullmatch(r"[0-9a-f]{64}", pin) or hashlib.sha256(approved).hexdigest() != pin:
         raise ValueError("approved snapshot mismatch")
-    a, b = inventory(approved), inventory(delivered)
+    a = inventory(approved, include_body_order=include_body_order)
+    b = inventory(delivered, include_body_order=include_body_order)
+    if include_body_order:
+        a, ao = a
+        b, bo = b
     changes = []
     for key in sorted(a.keys() | b.keys()):
         if a.get(key) != b.get(key):
@@ -82,10 +102,20 @@ def compare(approved, delivered, pin):
                             "delivered_header": new[1] if new else None,
                             "approved_cant_split": old[2] if old else None,
                             "delivered_cant_split": new[2] if new else None})
-    return {"matched": a == b, "scope": "direct_main_story_table_rows",
+    result = {"matched": a == b, "scope": "direct_main_story_table_rows",
             "approved_sha256": pin, "delivered_sha256": hashlib.sha256(delivered).hexdigest(),
             "approved_rows": len(a), "delivered_rows": len(b),
             "changed_rows": changes, "rendered": False, "effective_styles_resolved": False}
+    if include_body_order:
+        matched = ao == bo
+        result.update({
+            "scope": "direct_main_story_table_rows_and_body_order",
+            "matched": result["matched"] and matched,
+            "body_order_matched": matched,
+            "approved_body_blocks": len(ao),
+            "delivered_body_blocks": len(bo),
+        })
+    return result
 
 
 def main():
@@ -93,9 +123,10 @@ def main():
     parser.add_argument("approved", type=Path)
     parser.add_argument("delivered", type=Path)
     parser.add_argument("--require-approved-sha256", required=True)
+    parser.add_argument("--include-body-order", action="store_true", help="also compare direct paragraph/table order and projected paragraph text")
     args = parser.parse_args()
     try:
-        result = compare(read(args.approved), read(args.delivered), args.require_approved_sha256)
+        result = compare(read(args.approved), read(args.delivered), args.require_approved_sha256, include_body_order=args.include_body_order)
     except (OSError, ValueError, TypeError, KeyError, BadZipFile, RuntimeError, ET.ParseError):
         parser.exit(2, "selected DOCX table evidence unavailable\n")
     print(json.dumps(result, sort_keys=True))

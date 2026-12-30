@@ -49,6 +49,31 @@ class TableLayoutTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compare(a, b, "0" * 64)
 
+    def test_optional_body_order_catches_extra_and_reordered_paragraphs(self):
+        def p(text):
+            return f"<w:p><w:r><w:t>{text}</w:t></w:r></w:p>"
+        def wrap(prefix, suffix):
+            raw = document(row("A"))
+            with ZipFile(io.BytesIO(raw)) as z:
+                xml = z.read("word/document.xml").decode()
+            target = io.BytesIO()
+            with ZipFile(target, "w") as z:
+                z.writestr("word/document.xml", xml.replace("<w:tbl>", prefix+"<w:tbl>").replace("</w:tbl>", "</w:tbl>"+suffix))
+            return target.getvalue()
+        approved = wrap(p("before"), p("after"))
+        pin = hashlib.sha256(approved).hexdigest()
+        self.assertTrue(compare(approved,approved,pin,include_body_order=True)["matched"])
+        for bad in (wrap(p("before")+p("before"),p("after")),
+                    wrap(p("before")+p("after"),""),
+                    wrap(p("before"),p("altered")),
+                    wrap(p("before")+p(""),p("after"))):
+            self.assertTrue(compare(approved,bad,pin)["matched"])
+            r=compare(approved,bad,pin,include_body_order=True)
+            self.assertFalse(r["matched"])
+            self.assertFalse(r["body_order_matched"])
+        with self.assertRaises(ValueError):
+            compare(approved,wrap("<w:sdt/>",""),pin,include_body_order=True)
+
 try:
     from docx import Document
     from docx.oxml import OxmlElement
