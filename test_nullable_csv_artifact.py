@@ -102,6 +102,26 @@ class NullableBatchCSVTests(unittest.TestCase):
         swapped = b'"id","note"\r\n"a",""\r\n"b",\r\n'
         self.assertEqual(self.inspect(swapped), "ok")
 
+    def test_wide_header_resolves_selected_counts_once(self):
+        header=[f"column_{i}" for i in range(20000)]
+        row=[None if i%2 else "" for i in range(len(header))]
+        # Match the explicit dialect on all supported Python versions;
+        # also check the native writer when QUOTE_NOTNULL is available.
+        raw=(','.join('"'+name+'"' for name in header)+'\r\n'
+             +','.join('' if value is None else '""' for value in row)+'\r\n')
+        if hasattr(csv,"QUOTE_NOTNULL"):
+            f=io.StringIO(newline="")
+            writer=csv.writer(f,quoting=csv.QUOTE_NOTNULL)
+            writer.writerow(header);writer.writerow(row)
+            self.assertEqual(f.getvalue(),raw)
+        art={"path":"result.csv","kind":"csv","columns":header,"expected_rows":1,
+             "expected_null_counts":{header[i]:i%2 for i in reversed(range(len(header)))}}
+        validate_contract({"version":1,"inputs":[{"id":"wide","artifacts":[art]}]})
+        self.assertEqual(self.inspect(raw.encode(),art),"ok")
+        wrong=dict(art,expected_null_counts={**art["expected_null_counts"],header[-1]:0})
+        self.assertEqual(self.inspect(raw.encode(),wrong),"wrong_null_count")
+        self.assertEqual(self.inspect(raw.encode(),dict(art,expected_null_counts={header[-1]:1})),"ok")
+
     def test_source_and_portable_retry_only_the_wrong_count(self):
         source = Path(__file__).resolve().parent
         app = self.root / "batchreceipt.pyz"

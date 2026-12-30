@@ -468,7 +468,12 @@ def inspect_csv_stream(stream, art):
             return "invalid_csv"
         if "columns" in art and header != art["columns"]:
             return "wrong_header"
-        selected = {name: header.index(name) for name in null_counts} if null_counts is not None else {}
+        # The header is already unique. Resolve selected columns in one
+        # walk instead of repeating a full header search for each column.
+        selected = ({name: index for index, name in enumerate(header) if name in null_counts}
+                    if null_counts is not None else {})
+        if null_counts is not None and len(selected) != len(null_counts):
+            raise ValueError("selected null count column absent")
         observed_nulls = dict.fromkeys(selected, 0)
         count = 0
         for row in reader:
