@@ -215,6 +215,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Do selected stored SUM formula caches equal their independent expected values? | [Formula receipt](formula_receipt.py) | openpyxl |
 | Did selected calendar dates survive a change of XLSX date system? | [Stored XLSX date receipt](XLSX-DATE-VALUE-RECEIPT.md) | openpyxl |
 | Did declared formulas retain expected stored integer results? | [Formula cache receipt](XLSX-FORMULA-CACHE-RECEIPT.md) | openpyxl |
+| Do array formulas retain their supported dynamic-array cell metadata? | [Array mode receipt](XLSX-ARRAY-MODE-RECEIPT.md) | Python standard library; native replay optional |
 | Did month membership change under different date interpretations? | [Date receipt](date_receipt.py) | None |
 | Did month membership change under different explicit time zones? | [Timestamp month receipt](timestamp_month_receipt.py) | IANA time-zone data (tzdata where unavailable) |
 | Did the required CI matrix and applicable named steps all pass? | [CI matrix receipt](JOB-MATRIX-RECEIPT.md) | Local job records |
