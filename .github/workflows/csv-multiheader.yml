@@ -23,4 +23,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pandas==${{ matrix.pandas }}
-      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromNames(['examples.test_csv_multiheader_receipt','examples.test_csv_multiheader_frame','test_multiheader_cli','examples.test_csv_index_null_receipt','test_index_csv_cli'])); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==14 and not r.skipped else 1)"
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromNames(['examples.test_csv_multiheader_receipt','examples.test_csv_multiheader_frame','test_multiheader_cli','examples.test_csv_index_null_receipt','test_index_csv_cli'])); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==15 and not r.skipped else 1)"

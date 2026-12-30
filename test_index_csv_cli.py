@@ -78,3 +78,30 @@ class IndexCliTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     review_index_csv(invalid,plan,hashlib.sha256(invalid).hexdigest(),
                                      {"columns":[],"index":[],"values":[]})
+
+    def test_streamed_normalization_preserves_literal_rows(self):
+        import csv,io,random
+        from batchreceipt import normalize_index_csv_header
+
+        plan={"index_name":"编号 id","columns":["a","b","c"],"null_values":{"a":["-"]}}
+        rng=random.Random(42)
+        for n in (0,1,2,17,1000,20_000):
+            rows=[[str(i),rng.choice(["-","甲","a\rb","x\ny"]),rng.choice(["","a,b",'"quote"']),
+                   rng.choice(["🦤","\r\n","0"])] for i in range(n)]
+            for encoding,line in (("utf-8-sig","\r\n"),("utf-8","\n")):
+                # Quote all fields, including embedded carriage returns.
+                s=io.StringIO(newline="")
+                w=csv.writer(s,lineterminator=line,quoting=csv.QUOTE_ALL)
+                w.writerow(plan["columns"]);w.writerows(rows)
+                raw=s.getvalue().encode(encoding)
+                pinned=hashlib.sha256(raw).hexdigest()
+                expected=io.StringIO(newline="")
+                w=csv.writer(expected,lineterminator="\r\n")
+                w.writerow([plan["index_name"],*plan["columns"]]);w.writerows(rows)
+                self.assertEqual(normalize_index_csv_header(raw,plan,pinned),
+                                 expected.getvalue().encode("utf-8"))
+                if n:
+                    for tail in (b"0,a,b,c\r\n",b"new,a,b\r\n",b'new,"unfinished',b"new,a,b,\x00\r\n"):
+                        invalid=raw+tail
+                        with self.assertRaises((ValueError,csv.Error)):
+                            normalize_index_csv_header(invalid,plan,hashlib.sha256(invalid).hexdigest())
