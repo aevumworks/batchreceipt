@@ -63,3 +63,53 @@ class WorkbookBatchTests(unittest.TestCase):
             path.write_text(json.dumps(plan),encoding="utf8")
             with self.assertRaises(ValueError):observe(reference,stage,path,sha(path.read_bytes()))
             self.assertEqual(before,{p.name:sha(p.read_bytes()) for p in stage.iterdir()})
+
+    def test_native_validation_batch_compiled_from_csv(self):
+        try:import xlsxwriter,openpyxl
+        except ImportError:self.skipTest("requires native workbook writer and reader")
+        from examples.xlsx_batch_plan_from_csv import compile_plan
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);stage=root/"交付 2026";stage.mkdir()
+            reference=root/"approved.xlsx"
+            def create(path,kind):
+                with xlsxwriter.Workbook(path) as book:
+                    s=book.add_worksheet("Report")
+                    s.write_number("A2",20)
+                    s.write_formula("B2","=A2*2",None,40)
+                    if kind!="lost":
+                        s.data_validation("A2:A9" if kind=="short" else "A2:A10",
+                                          {"validate":"integer","criteria":"between","minimum":1,
+                                           "maximum":30 if kind=="limit" else 100})
+                        s.data_validation("C2:C10",{"validate":"list","source":["Open","Pending" if kind=="list" else "Closed"]})
+            create(reference,"good")
+            ids=("good","lost","short","limit","list")
+            for name in ids:create(stage/(name+".xlsx"),name)
+            # An independent reader confirms all selected cells are identical.
+            for path in [reference,*stage.iterdir()]:
+                for cached in (False,True):
+                    w=openpyxl.load_workbook(path,data_only=cached)
+                    self.assertEqual((w["Report"]["A2"].value,w["Report"]["B2"].value),
+                                     (20,40 if cached else "=A2*2"))
+                    w.close()
+            raw=("id,file,cell,kind,value,formula\n"+"".join(
+                f"{name},{name}.xlsx,A2,literal,20,\n{name},{name}.xlsx,B2,formula,40,=A2*2\n" for name in ids)).encode()
+            plan=compile_plan(raw,sha(raw),sha(reference.read_bytes()),"Report",["validation"],[])
+            path=root/"plan.json";path.write_bytes(plan)
+            before={p:sha(p.read_bytes()) for p in [reference,*stage.iterdir()]}
+            for optimized in (False,True):
+                r=subprocess.run([sys.executable,"-B",*(["-O"] if optimized else []),"-m","examples.xlsx_batch_review",
+                                  "--template",str(reference),"--stage",str(stage),"--plan",str(path),
+                                  "--require-plan-sha256",sha(plan)],cwd=ROOT,capture_output=True,timeout=30)
+                self.assertEqual(r.returncode,1,r.stderr)
+                report=json.loads(r.stdout)
+                self.assertFalse(report["producer_executed"])
+                self.assertEqual({j["id"]:j["checks"] for j in report["jobs"]},
+                                 {name:{"cells":"match","validation":"match" if name=="good" else "different"} for name in ids})
+            self.assertEqual(before,{p:sha(p.read_bytes()) for p in before})
+            # An absent reference rule is not evidence of a valid check.
+            no_rule=stage/"lost.xlsx"
+            plan=compile_plan(raw,sha(raw),sha(no_rule.read_bytes()),"Report",["validation"],[])
+            path.write_bytes(plan)
+            report,code=observe(no_rule,stage,path,sha(plan))
+            self.assertEqual(code,2)
+            self.assertTrue(all(j["checks"]["validation"]=="unavailable" for j in report["jobs"]))

@@ -71,6 +71,18 @@ checks described in [conditional rule replay](XLSX-CONDITIONAL-RULE-REPLAY.md).
 from the pinned template, independent of formula/cache values. See
 [calculation policy replay](XLSX-CALCULATION-POLICY-RECEIPT.md).
 
+Use `"validation"` in `checks` (or `--check validation` in the CSV
+compiler) to require exact ordinary validation declarations from the
+approved sheet. The template must contain supported validation rules;
+if not, the check is unavailable. This checks stored rules, ranges,
+and order, not whether Excel actually enforces them. See
+[validation receipt](XLSX-VALIDATION-RECEIPT.md). A native five-workbook
+batch preserves the identical selected input, formula and cached
+output in every candidate: only the unchanged rule set passes.
+Missing rules, shortened ranges, changed numeric limits and changed
+list choices are rejected independently of the cell-value check.
+
+
 ```sh
 python -B -m unittest examples.test_xlsx_batch_review -v
 ```

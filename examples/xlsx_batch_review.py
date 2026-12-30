@@ -18,9 +18,10 @@ from examples.xlsx_protection_receipt import compare_snapshots as edit_review
 from examples.xlsx_print_scope_receipt import compare as print_review
 from examples.xlsx_conditional_rule_receipt import compare as rule_review
 from examples.xlsx_calculation_policy_receipt import compare as calc_review
+from examples.xlsx_validation_receipt import compare as validation_review
 from examples.xlsx_named_reference_receipt import NAME as NAMED_REFERENCE,read as name_read
 
-CHECKS={"edit-policy","print-scope","conditional-rule","calculation-policy","effective-name-binding"}
+CHECKS={"edit-policy","print-scope","conditional-rule","calculation-policy","effective-name-binding","validation"}
 UNAVAILABLE=(OSError,ValueError,TypeError,KeyError,RuntimeError,ImportError,BadZipFile,ET.ParseError,SyntaxError)
 PLAN_ERRORS=UNAVAILABLE+(ContractError,RecursionError)
 MAX_PLAN=1024*1024
@@ -142,6 +143,7 @@ def observe(template,stage,plan_file,pin):
                             elif key=="edit-policy":ok=edit_review(reference,delivered,plan["sheet"],plan["policy_cells"])["matches"]
                             elif key=="conditional-rule":ok=rule_review(reference,delivered,plan["sheet"])["matches"]
                             elif key=="calculation-policy":ok=calc_review(reference,delivered)["matches"]
+                            elif key=="validation":ok=validation_review(reference,delivered,plan["sheet"])["matches"]
                             elif key=="effective-name-binding":
                                 observed={n:effective(delivered,n) for n in name_reference}
                                 ok=observed==name_reference
