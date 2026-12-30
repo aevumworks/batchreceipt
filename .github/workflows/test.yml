@@ -174,6 +174,7 @@ jobs:
           --require test_batch_download_gate.DownloadGateTests.test_native_sdk_loopback_when_installed
           --require test_save_receipt_shell.SaveReceiptShellTest.test_native_pipeline_and_saved_receipt
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_situations
+          --require test_junit_roster_receipt.JunitRosterTests.test_native_xpass_junit_and_phase_receipt_disagree
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_optimized_helper_can_appear_to_pass
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_same_node_id_changed_parameter_case
           --require test_required_pytest_receipt.ActualPytestReceiptTest.test_native_resolved_parameter_substitution

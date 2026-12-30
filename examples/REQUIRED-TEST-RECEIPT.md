@@ -215,3 +215,44 @@ Missing, repeated or unsupported observations cannot pass. This is a
 hook-boundary check for trusted ordinary Python tests, not proof of
 internal function execution, arbitrary fixture identity, plugin ordering,
 or tamper resistance; a later hook could still change an argument.
+
+## Receiving an existing JUnit XML report
+
+A JUnit XML report is useful for delivery inventory, but it cannot always
+establish that an ordinary required test passed. Actual pytest 8.4.2 on
+two invented tests (ordinary pass and non-strict unexpected pass) exited
+zero and serialized both cases without failure/error/skip elements. The
+existing native phase observer classified the second as
+`expected_failure_or_xpass`, and refused to certify the full two-case
+roster. A second native run produced seven XML testcase records for six logical test IDs: a combined call failure and teardown error appeared twice. The receiver reports that selected identity as repeated, not two separate tests or a pass. Actual skipped, XFAIL, strict XPASS and setup-error controls were non-passing declarations. No change to pytest's reporting semantics is proposed.
+
+For a received local trusted UTF-8 JUnit report, independently choose
+literal XML classname/name pairs (not assumed pytest node-ID mappings):
+
+```json
+[
+  {"classname":"test_fixture","name":"test_pass"},
+  {"classname":"test_fixture","name":"test_xpass"}
+]
+```
+
+```sh
+python -S -B -m examples.junit_roster_receipt approved.json report.xml --require-contract-sha256 APPROVED_DIGEST
+```
+
+The new dependency-free receiver distinguishes a single XML-declared
+pass, missing identity, repeated occurrence, and reported non-pass.
+It checks selected testcase declarations rather than the summary counters.
+Exit 0 means every required entry was reported passed in the XML, not
+that its exact test phases ran correctly. Exit 1 means incomplete or
+non-passing selected declarations; 2 means unsupported/malformed input
+or wrong approved digest. The report explicitly records
+`ordinary_execution_proven: false`. It does not run tests, modify
+inputs, authenticate XML, or certify the whole suite. Flat
+testsuite/testsuites XML only, at most 8 MiB, no DTD or nested suites.
+Use the native phase receipt above, from a trusted ordinary Python
+runtime, when an actual non-XFAIL pass is required.
+
+```sh
+python -B -m unittest discover -s examples -p test_junit_roster_receipt.py -v
+```
