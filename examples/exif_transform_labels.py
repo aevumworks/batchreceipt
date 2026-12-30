@@ -1,5 +1,5 @@
 """Capture only explicitly approved nongeometric EXIF labels before a transform."""
-import argparse,hashlib,json
+import argparse,hashlib,json,struct,zlib
 from pathlib import Path
 from examples.tiff_page_metadata_receipt import TIFF, read, sha
 
@@ -61,18 +61,55 @@ def review_saved_tiff(delivered, plan_bytes, pin):
             "delivered_sha256":sha(delivered),"different_fields":differences}
 
 
+def png_exif_payload(data):
+    """Inspect bounded, static PNG chunk framing and its one optional eXIf payload."""
+    if type(data) is not bytes or not 8<len(data)<=32*1024*1024 or data[:8]!=b"\x89PNG\r\n\x1a\n":
+        raise ValueError("bounded static PNG")
+    offset=8;seen_idat=False;payload=None;count=0
+    while offset<len(data):
+        count+=1
+        if count>4096 or offset+12>len(data):raise ValueError("PNG chunk inventory")
+        n,kind=struct.unpack_from(">I4s",data,offset)
+        end=offset+12+n
+        if end>len(data):raise ValueError("PNG chunk extent")
+        body=data[offset+8:offset+8+n]
+        if (zlib.crc32(kind+body)&0xffffffff)!=struct.unpack_from(">I",data,offset+8+n)[0]:
+            raise ValueError("PNG chunk checksum")
+        if count==1 and (kind!=b"IHDR" or n!=13):raise ValueError("PNG header")
+        if kind in (b"acTL",b"fcTL",b"fdAT"):raise ValueError("animated PNG unsupported")
+        if kind==b"IDAT":seen_idat=True
+        if kind==b"eXIf":
+            if payload is not None or not 1<=n<=1024*1024:raise ValueError("unique bounded eXIf payload")
+            payload=body
+        if kind==b"IEND":
+            if n or end!=len(data) or not seen_idat:raise ValueError("PNG ending")
+            return payload
+        offset=end
+    raise ValueError("missing PNG ending")
+
+
+def review_saved_png(delivered,plan_bytes,pin):
+    plan=approved_labels(plan_bytes,pin)
+    raw=png_exif_payload(delivered)
+    if raw is None:
+        r={"matched":False,"plan_sha256":pin,"different_fields":[{"field":k,"observed_status":"absent"} for k in sorted(plan)]}
+    else:r=review_saved_tiff(raw,plan_bytes,pin)
+    return {**r,"delivered_sha256":sha(delivered),"embedded_exif_present":raw is not None,"scope":"selected EXIF labels in static PNG eXIf; normalized main orientation and absent main GPS pointer only"}
+
+
 def main():
-    p=argparse.ArgumentParser(description="Verify approved selected labels in a saved, single-page classic TIFF")
+    p=argparse.ArgumentParser(description="Verify approved selected labels in a saved classic TIFF or static PNG")
     p.add_argument("delivered",type=Path)
     p.add_argument("plan",type=Path)
     p.add_argument("--require-plan-sha256",required=True)
+    p.add_argument("--format",choices=("tiff","png"),default="tiff")
     args=p.parse_args()
     try:
         with args.plan.open("rb") as f:
             plan=f.read(4097)
-        result=review_saved_tiff(read(args.delivered),plan,args.require_plan_sha256)
+        result=(review_saved_png if args.format=="png" else review_saved_tiff)(read(args.delivered),plan,args.require_plan_sha256)
     except (ValueError,OSError,UnicodeError):
-        p.exit(2,"selected TIFF label evidence unavailable\n")
+        p.exit(2,"selected EXIF label evidence unavailable\n")
     print(json.dumps(result,sort_keys=True))
     return int(not result["matched"])
 

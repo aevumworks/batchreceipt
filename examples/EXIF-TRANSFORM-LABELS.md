@@ -60,3 +60,52 @@ Exit 0: selected policy matched; 1: mismatch; 2: evidence unavailable.
 This is not a general GPS/privacy scan, full TIFF validation, or proof
 of correct image geometry/color. It checks the two selected labels and
 main-page declarations only; neither input is modified.
+
+## A successful save can omit nested-only EXIF
+
+[Pillow #11055](https://github.com/python-pillow/Pillow/issues/11055)
+reports PNG and AVIF outputs dropping EXIF objects that contain only
+nested tags. We tested actual Pillow 13.0.0 with 72 synthetic saves
+(three nested-tag combinations, three root-tag configurations,
+object/serialized bytes and four formats). Tags were invented capture
+dates and GPS date stamps, not actual locations.
+
+| Format | EXIF object preserves selected tags | Serialized bytes preserve selected tags |
+|---|---:|---:|
+| JPEG | 9/9 | 9/9 |
+| WebP | 9/9 | 9/9 |
+| PNG | 6/9 | 9/9 |
+| AVIF | 3/9 | 9/9 |
+
+The decoder-reported results for the four formats are recorded in
+[embedded-exif-observed.json](embedded-exif-observed.json). The three
+PNG failures have no root tags; AVIF also fails with only root
+orientation. This is a specific synthetic test, not a guarantee of
+metadata preservation or a recommendation to copy all metadata.
+
+For an independently approved **static PNG**, the existing label receipt
+now reads the stored eXIf chunk directly (without Pillow), then reuses the
+classic TIFF child-IFD checker. It verifies the selected Make/date
+policy, normal/absent root orientation and absence of a main GPS IFD
+pointer. It also refuses ambiguous eXIf chunks, truncated chunks, CRC
+mismatches and animation. This reads the EXIF payload, not decoded
+pixels, and does not certify absence of all location or private
+metadata. AVIF observations above use Pillow's decoder only; the new
+independent receipt does not support AVIF.
+
+```sh
+python -S -B -m examples.exif_transform_labels delivered.png approved.json --format png --require-plan-sha256 APPROVED_SHA256
+```
+
+Use the same approved JSON containing only the explicitly selected
+labels and its independently approved SHA-256. An absent eXIf chunk
+reports the requested labels missing. Passing serialized **selected**
+labels from `selected_exif` (not an arbitrary EXIF clone) succeeded in
+a native PNG control, and the independent receipt rejected the original
+with unapproved GPS, the nested-only object loss, and a changed date.
+No output values or files are modified by the checker.
+
+```sh
+python -B -m examples.embedded_exif_replay
+python -B -m unittest examples.test_png_exif_labels
+```

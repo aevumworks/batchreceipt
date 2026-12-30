@@ -1,9 +1,9 @@
 name: Native selected EXIF transform labels
 on:
   push:
-    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md']
+    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md','examples/embedded_exif_replay.py','examples/embedded-exif-observed.json','examples/test_png_exif_labels.py']
   pull_request:
-    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md']
+    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md','examples/embedded_exif_replay.py','examples/embedded-exif-observed.json','examples/test_png_exif_labels.py']
 permissions:
   contents: read
 jobs:
@@ -22,3 +22,7 @@ jobs:
       - run: |
           python -B -m examples.exif_transform_labels_replay > actual.json
           python -c "import json;assert json.load(open('actual.json'))==json.load(open('examples/exif-transform-labels-observed.json'))"
+      - run: python -B -m unittest examples.test_png_exif_labels
+      - run: |
+          python -B -m examples.embedded_exif_replay > embedded-actual.json
+          python -c "import json;assert json.load(open('embedded-actual.json'))==json.load(open('examples/embedded-exif-observed.json'))"
