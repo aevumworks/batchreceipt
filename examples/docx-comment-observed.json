@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "approved_comments": 1,
+      "changes": [],
+      "delivered_comments": 1,
+      "delivered_incomplete": 0,
+      "literal_equal": true,
+      "matches": true,
+      "mode": "exact",
+      "scope": "classic_literal_comment_ids_main_direct_paragraph_offsets",
+      "viewer_checked": false
+    },
+    {
+      "approved_comments": 1,
+      "changes": [
+        {
+          "fields": [
+            "range_start",
+            "range_end",
+            "reference",
+            "anchored_text"
+          ],
+          "id": 0
+        }
+      ],
+      "delivered_comments": 1,
+      "delivered_incomplete": 0,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "moved",
+      "scope": "classic_literal_comment_ids_main_direct_paragraph_offsets",
+      "viewer_checked": false
+    },
+    {
+      "approved_comments": 1,
+      "changes": [
+        {
+          "fields": [
+            "literal_comment"
+          ],
+          "id": 0
+        }
+      ],
+      "delivered_comments": 1,
+      "delivered_incomplete": 0,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "changed",
+      "scope": "classic_literal_comment_ids_main_direct_paragraph_offsets",
+      "viewer_checked": false
+    },
+    {
+      "approved_comments": 1,
+      "changes": [
+        {
+          "fields": [
+            "range_start",
+            "range_end",
+            "reference",
+            "anchored_text"
+          ],
+          "id": 0
+        }
+      ],
+      "delivered_comments": 1,
+      "delivered_incomplete": 1,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "rewrite",
+      "scope": "classic_literal_comment_ids_main_direct_paragraph_offsets",
+      "viewer_checked": false
+    },
+    {
+      "approved_comments": 1,
+      "changes": [
+        {
+          "fields": [
+            "anchored_text"
+          ],
+          "id": 0
+        }
+      ],
+      "delivered_comments": 1,
+      "delivered_incomplete": 0,
+      "literal_equal": false,
+      "matches": false,
+      "mode": "anchor_text",
+      "scope": "classic_literal_comment_ids_main_direct_paragraph_offsets",
+      "viewer_checked": false
+    }
+  ]
+}

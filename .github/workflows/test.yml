@@ -126,6 +126,8 @@ jobs:
           --require test_docx_language_span_receipt.Projection.test_split_span_equivalence_and_scope
           --require test_docx_revision_receipt.DocxRevisionTests.test_native_equal_paragraphs_different_revision_history
           --require test_docx_revision_receipt.DocxRevisionTests.test_literal_markers_and_refuse_unsupported_source
+          --require test_docx_comment_receipt.ClassicCommentTests.test_native_rewrite_keeps_body_and_orphans_comment
+          --require test_docx_comment_receipt.ClassicCommentTests.test_cli_exact_mismatch_and_invalid_approval
           --require test_docx_table_layout_receipt.NativeTableLayoutTests.test_native_same_text_lost_row_declarations
           --require test_docx_bookmark_batch_review.BatchTests.test_install_free_trial
           --require test_docx_bookmark_receipt.NativeBookmarkTests.test_merge_keeps_literal_text_but_can_break_bookmark

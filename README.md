@@ -78,6 +78,7 @@ Expect exit 1 and `retry_candidates: ["b"]` even though the fictional producer e
 | Workbook delivery | `python -m pip install openpyxl==3.1.5`, then `python -B -m examples.try_xlsx_batch` · [Guide](examples/XLSX-BATCH-REVIEW.md) |
 | Exact CSV-to-XLSX conversion | [Literal row-major writer](examples/CSV-LITERAL-XLSX.md) |
 | Word bookmark navigation | `python -S -B -m examples.try_docx_bookmark_batch` · [Guide](examples/DOCX-BOOKMARK-RECEIPT.md) |
+| Word review comment attachment | [Read-only receipt and native replay](examples/DOCX-COMMENT-RECEIPT.md) · detects orphaned comments despite identical body text |
 | Large TIFF writer output | `python -S -B -m examples.try_tiff_container` · [Guide](examples/TIFF-CONTAINER-RECEIPT.md) |
 | Muxed subtitles or ordered PDF pages | [Media](REFERENCE.md#check-a-muxed-subtitle-track) · [PDF](REFERENCE.md#check-the-ordered-pages-of-a-merged-pdf) |
 
