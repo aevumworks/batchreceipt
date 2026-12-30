@@ -5,6 +5,10 @@ The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
+## Check images on a copied Excel worksheet
+
+[Picture identity and explicit anchor receipt](XLSX-PICTURE-ANCHOR-RECEIPT.md) checks embedded PNG bytes, anchor coordinates and extents without installing a workbook reader. Native fixtures show why unchanged cell contents and picture count cannot prove that an image was copied correctly.
+
 ## Start with no dependencies
 
 From the repository root, choose a new output directory:
