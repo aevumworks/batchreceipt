@@ -1521,6 +1521,66 @@ def xlsx_filter_bounds_main(argv=None):
     print(json.dumps(result,sort_keys=True));return int(not result["matched"])
 
 
+PPTX_CHART_C="{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+PPTX_CHART_AXES={PPTX_CHART_C+x for x in ("catAx","valAx","dateAx","serAx")}
+def pptx_chart_axis_number(node):
+    import re
+    val=node.get("val","").strip(" \r\n\t")
+    if len(val)>32 or not re.fullmatch(r"[+-]?[0-9]+",val):return None
+    return int(val)
+
+def pptx_chart_axis_review_xml(root):
+    if root.tag!=PPTX_CHART_C+"chartSpace":raise ValueError("chart space")
+    areas=root.findall(PPTX_CHART_C+"chart/"+PPTX_CHART_C+"plotArea")
+    if len(areas)!=1:raise ValueError("unique plot area")
+    p=areas[0]
+    declarations=[];cross=[];plots=[];missing=0
+    for e in p:
+        if e.tag in PPTX_CHART_AXES:
+            ids=e.findall(PPTX_CHART_C+"axId");refs=e.findall(PPTX_CHART_C+"crossAx")
+            if len(ids)!=1 or len(refs)!=1:missing+=1;continue
+            declarations.append(pptx_chart_axis_number(ids[0]));cross.append(pptx_chart_axis_number(refs[0]))
+        elif e.tag.startswith(PPTX_CHART_C) and e.tag.endswith("Chart"):
+            plots.append([pptx_chart_axis_number(n) for n in e.findall(PPTX_CHART_C+"axId")])
+    if not plots or len(plots)>32 or len(declarations)>64 or sum(map(len,plots))>256:raise ValueError("bounded charts")
+    vals=declarations+cross+[v for row in plots for v in row]
+    invalid=sum(v is None or not 0<=v<=0xffffffff for v in vals)
+    known=set(declarations)-{None}
+    duplicate=len(known)!=len([v for v in declarations if v is not None])
+    unknown=sum(v not in known for v in cross+[n for row in plots for n in row])
+    self_cross=sum(a is not None and a==b for a,b in zip(declarations,cross))
+    repeated_plot=sum(len(row)!=len(set(row)) for row in plots)
+    unreferenced=len(known-{v for row in plots for v in row})
+    applicable=bool(vals or missing)
+    return {"matches":applicable and not(invalid or missing or duplicate or unknown or self_cross or repeated_plot or unreferenced),"applicable":applicable,
+            "axis_declarations":len(declarations),"axis_identifier_nodes":len(vals),"invalid_unsigned_ids":invalid,
+            "malformed_axis_declarations":missing,"duplicate_axis_declaration":duplicate,"unknown_references":unknown,
+            "self_crossings":self_cross,"repeated_plot_axis_ids":repeated_plot,"unreferenced_axes":unreferenced,
+            "scope":"selected chart axis ID unsigned 32-bit value and direct reference graph; not full OOXML validation"}
+def pptx_chart_axis_review(path,chart_part,pin):
+    import re
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    with Path(path).open("rb") as f:raw=f.read(32*1024*1024+1)
+    if len(raw)>32*1024*1024:raise ValueError("package byte budget")
+    if hashlib.sha256(raw).hexdigest()!=pin or not re.fullmatch(r"ppt/charts/[A-Za-z0-9_-]+\.xml",chart_part):raise ValueError("approved package and selected chart part")
+    with ZipFile(io.BytesIO(raw)) as z:
+        infos=z.infolist()
+        if len(infos)>10000 or sum(i.file_size for i in infos)>128*1024*1024 or len({i.filename for i in infos})!=len(infos):raise ValueError("package roster")
+        info=z.getinfo(chart_part)
+        if info.file_size>8*1024*1024:raise ValueError("chart XML budget")
+        xml=z.read(info).decode("utf-8-sig")
+        if "<!DOCTYPE" in xml.upper() or "<!ENTITY" in xml.upper():raise ValueError("unsupported XML declarations")
+        root=ET.fromstring(xml)
+    return pptx_chart_axis_review_xml(root)
+def pptx_chart_axis_main(argv=None):
+    import xml.etree.ElementTree as ET
+    from zipfile import BadZipFile
+    p=argparse.ArgumentParser(description="Verify an explicitly approved PPTX chart axis graph",allow_abbrev=False);p.add_argument("pptx",type=Path);p.add_argument("--part",required=True);p.add_argument("--require-sha256",required=True);a=p.parse_args(argv)
+    try:r=pptx_chart_axis_review(a.pptx,a.part,a.require_sha256)
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError,ET.ParseError,BadZipFile):p.exit(2,"chart axis evidence unavailable\n")
+    print(json.dumps(r,sort_keys=True));return 2 if not r["applicable"] else int(not r["matches"])
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
     if args == ["--version"]:
@@ -1544,6 +1604,8 @@ def main(argv=None):
         return index_csv_normalize_main(args[1:])
     if args and args[0] == "--verify-xlsx-filter-bounds":
         return xlsx_filter_bounds_main(args[1:])
+    if args and args[0] == "--verify-pptx-chart-axes":
+        return pptx_chart_axis_main(args[1:])
     if args and args[0] == "--verify-tiff-container":
         return tiff_container_main(args[1:])
     if args and args[0] == "--verify-stage":

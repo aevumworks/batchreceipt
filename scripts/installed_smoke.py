@@ -109,6 +109,17 @@ def main():
         if stale.returncode!=2 or stale.stdout:raise RuntimeError("installed XLSX stale approval accepted")
         print("Installed CLI: XLSX filter bounds and exact source plan checked.")
 
+        chart_ns="http://schemas.openxmlformats.org/drawingml/2006/chart"
+        chart_file=work/"chart.pptx"
+        for axis_id,status in (("10",0),("-10",1)):
+            with ZipFile(chart_file,"w") as z:
+                z.writestr("ppt/charts/chart1.xml",f'<c:chartSpace xmlns:c="{chart_ns}"><c:chart><c:plotArea><c:barChart><c:axId val="{axis_id}"/><c:axId val="20"/></c:barChart><c:catAx><c:axId val="{axis_id}"/><c:crossAx val="20"/></c:catAx><c:valAx><c:axId val="20"/><c:crossAx val="{axis_id}"/></c:valAx></c:plotArea></c:chart></c:chartSpace>')
+            raw=chart_file.read_bytes()
+            trial=subprocess.run([command,"--verify-pptx-chart-axes",str(chart_file),"--part","ppt/charts/chart1.xml","--require-sha256",hashlib.sha256(raw).hexdigest()],cwd=work,capture_output=True,text=True)
+            if trial.returncode!=status or json.loads(trial.stdout)["matches"]!=(status==0) or chart_file.read_bytes()!=raw:
+                raise RuntimeError("installed PPTX chart axis receipt mismatch")
+        print("Installed CLI: PPTX chart axis ID and reference graph checks passed.")
+
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)
         compiler = shutil.which("batchreceipt-contract")

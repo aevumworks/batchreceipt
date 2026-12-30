@@ -1146,6 +1146,8 @@ match. No Excel/structured-reference evaluation or workbook edit.
 Try 16 local receipt decisions with `python -S -B -m examples.try_pptx_review`
 (no packages or office installation). Fictional declaration fixtures only.
 
+[PPTX chart axis ID receipt](examples/PPTX-CHART-AXIS-RECEIPT.md) checks a selected chart’s unsigned identifiers and reference graph without an Office application.
+
 [Slide sequence receipt](examples/PPTX-SLIDE-SEQUENCE-RECEIPT.md):
 all individual slide XML files can match while the assembled slideshow
 runs in a different order. Check ordered slide IDs, visibility and
