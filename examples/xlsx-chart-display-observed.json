@@ -1,0 +1,360 @@
+{
+  "explicit_control": {
+    "matched": true,
+    "policy": {
+      "display_blanks_as": "gap",
+      "plot_visible_only": false
+    }
+  },
+  "matrix": [
+    {
+      "approved": "0-gap",
+      "binding_equal": true,
+      "candidate": "0-gap",
+      "matched": true
+    },
+    {
+      "approved": "0-gap",
+      "binding_equal": true,
+      "candidate": "0-zero",
+      "matched": false
+    },
+    {
+      "approved": "0-gap",
+      "binding_equal": true,
+      "candidate": "0-span",
+      "matched": false
+    },
+    {
+      "approved": "0-gap",
+      "binding_equal": true,
+      "candidate": "1-gap",
+      "matched": false
+    },
+    {
+      "approved": "0-gap",
+      "binding_equal": true,
+      "candidate": "1-zero",
+      "matched": false
+    },
+    {
+      "approved": "0-gap",
+      "binding_equal": true,
+      "candidate": "1-span",
+      "matched": false
+    },
+    {
+      "approved": "0-zero",
+      "binding_equal": true,
+      "candidate": "0-gap",
+      "matched": false
+    },
+    {
+      "approved": "0-zero",
+      "binding_equal": true,
+      "candidate": "0-zero",
+      "matched": true
+    },
+    {
+      "approved": "0-zero",
+      "binding_equal": true,
+      "candidate": "0-span",
+      "matched": false
+    },
+    {
+      "approved": "0-zero",
+      "binding_equal": true,
+      "candidate": "1-gap",
+      "matched": false
+    },
+    {
+      "approved": "0-zero",
+      "binding_equal": true,
+      "candidate": "1-zero",
+      "matched": false
+    },
+    {
+      "approved": "0-zero",
+      "binding_equal": true,
+      "candidate": "1-span",
+      "matched": false
+    },
+    {
+      "approved": "0-span",
+      "binding_equal": true,
+      "candidate": "0-gap",
+      "matched": false
+    },
+    {
+      "approved": "0-span",
+      "binding_equal": true,
+      "candidate": "0-zero",
+      "matched": false
+    },
+    {
+      "approved": "0-span",
+      "binding_equal": true,
+      "candidate": "0-span",
+      "matched": true
+    },
+    {
+      "approved": "0-span",
+      "binding_equal": true,
+      "candidate": "1-gap",
+      "matched": false
+    },
+    {
+      "approved": "0-span",
+      "binding_equal": true,
+      "candidate": "1-zero",
+      "matched": false
+    },
+    {
+      "approved": "0-span",
+      "binding_equal": true,
+      "candidate": "1-span",
+      "matched": false
+    },
+    {
+      "approved": "1-gap",
+      "binding_equal": true,
+      "candidate": "0-gap",
+      "matched": false
+    },
+    {
+      "approved": "1-gap",
+      "binding_equal": true,
+      "candidate": "0-zero",
+      "matched": false
+    },
+    {
+      "approved": "1-gap",
+      "binding_equal": true,
+      "candidate": "0-span",
+      "matched": false
+    },
+    {
+      "approved": "1-gap",
+      "binding_equal": true,
+      "candidate": "1-gap",
+      "matched": true
+    },
+    {
+      "approved": "1-gap",
+      "binding_equal": true,
+      "candidate": "1-zero",
+      "matched": false
+    },
+    {
+      "approved": "1-gap",
+      "binding_equal": true,
+      "candidate": "1-span",
+      "matched": false
+    },
+    {
+      "approved": "1-zero",
+      "binding_equal": true,
+      "candidate": "0-gap",
+      "matched": false
+    },
+    {
+      "approved": "1-zero",
+      "binding_equal": true,
+      "candidate": "0-zero",
+      "matched": false
+    },
+    {
+      "approved": "1-zero",
+      "binding_equal": true,
+      "candidate": "0-span",
+      "matched": false
+    },
+    {
+      "approved": "1-zero",
+      "binding_equal": true,
+      "candidate": "1-gap",
+      "matched": false
+    },
+    {
+      "approved": "1-zero",
+      "binding_equal": true,
+      "candidate": "1-zero",
+      "matched": true
+    },
+    {
+      "approved": "1-zero",
+      "binding_equal": true,
+      "candidate": "1-span",
+      "matched": false
+    },
+    {
+      "approved": "1-span",
+      "binding_equal": true,
+      "candidate": "0-gap",
+      "matched": false
+    },
+    {
+      "approved": "1-span",
+      "binding_equal": true,
+      "candidate": "0-zero",
+      "matched": false
+    },
+    {
+      "approved": "1-span",
+      "binding_equal": true,
+      "candidate": "0-span",
+      "matched": false
+    },
+    {
+      "approved": "1-span",
+      "binding_equal": true,
+      "candidate": "1-gap",
+      "matched": false
+    },
+    {
+      "approved": "1-span",
+      "binding_equal": true,
+      "candidate": "1-zero",
+      "matched": false
+    },
+    {
+      "approved": "1-span",
+      "binding_equal": true,
+      "candidate": "1-span",
+      "matched": true
+    }
+  ],
+  "openpyxl": "3.1.5",
+  "roundtrips": [
+    {
+      "binding_equal": true,
+      "changed": [
+        "display_blanks_as"
+      ],
+      "hidden_row_equal": true,
+      "intent_blank": "gap",
+      "intent_hidden": false,
+      "literal_cells_equal": true,
+      "matched": false,
+      "reader_blanks": "gap",
+      "reader_visible_only": true,
+      "resaved_policy": {
+        "display_blanks_as": "gap",
+        "plot_visible_only": true
+      },
+      "source": "0-gap",
+      "source_policy": {
+        "display_blanks_as": null,
+        "plot_visible_only": true
+      }
+    },
+    {
+      "binding_equal": true,
+      "changed": [],
+      "hidden_row_equal": true,
+      "intent_blank": "zero",
+      "intent_hidden": false,
+      "literal_cells_equal": true,
+      "matched": true,
+      "reader_blanks": "zero",
+      "reader_visible_only": true,
+      "resaved_policy": {
+        "display_blanks_as": "zero",
+        "plot_visible_only": true
+      },
+      "source": "0-zero",
+      "source_policy": {
+        "display_blanks_as": "zero",
+        "plot_visible_only": true
+      }
+    },
+    {
+      "binding_equal": true,
+      "changed": [],
+      "hidden_row_equal": true,
+      "intent_blank": "span",
+      "intent_hidden": false,
+      "literal_cells_equal": true,
+      "matched": true,
+      "reader_blanks": "span",
+      "reader_visible_only": true,
+      "resaved_policy": {
+        "display_blanks_as": "span",
+        "plot_visible_only": true
+      },
+      "source": "0-span",
+      "source_policy": {
+        "display_blanks_as": "span",
+        "plot_visible_only": true
+      }
+    },
+    {
+      "binding_equal": true,
+      "changed": [
+        "plot_visible_only",
+        "display_blanks_as"
+      ],
+      "hidden_row_equal": true,
+      "intent_blank": "gap",
+      "intent_hidden": true,
+      "literal_cells_equal": true,
+      "matched": false,
+      "reader_blanks": "gap",
+      "reader_visible_only": true,
+      "resaved_policy": {
+        "display_blanks_as": "gap",
+        "plot_visible_only": true
+      },
+      "source": "1-gap",
+      "source_policy": {
+        "display_blanks_as": null,
+        "plot_visible_only": null
+      }
+    },
+    {
+      "binding_equal": true,
+      "changed": [
+        "plot_visible_only"
+      ],
+      "hidden_row_equal": true,
+      "intent_blank": "zero",
+      "intent_hidden": true,
+      "literal_cells_equal": true,
+      "matched": false,
+      "reader_blanks": "zero",
+      "reader_visible_only": true,
+      "resaved_policy": {
+        "display_blanks_as": "zero",
+        "plot_visible_only": true
+      },
+      "source": "1-zero",
+      "source_policy": {
+        "display_blanks_as": "zero",
+        "plot_visible_only": null
+      }
+    },
+    {
+      "binding_equal": true,
+      "changed": [
+        "plot_visible_only"
+      ],
+      "hidden_row_equal": true,
+      "intent_blank": "span",
+      "intent_hidden": true,
+      "literal_cells_equal": true,
+      "matched": false,
+      "reader_blanks": "span",
+      "reader_visible_only": true,
+      "resaved_policy": {
+        "display_blanks_as": "span",
+        "plot_visible_only": true
+      },
+      "source": "1-span",
+      "source_policy": {
+        "display_blanks_as": "span",
+        "plot_visible_only": null
+      }
+    }
+  ],
+  "xlsxwriter": "3.3.5"
+}

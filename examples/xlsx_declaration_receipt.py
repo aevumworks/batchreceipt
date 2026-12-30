@@ -10,7 +10,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from zipfile import BadZipFile
 
-from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt, xlsx_chart_binding_receipt, xlsx_protection_receipt, xlsx_conditional_rule_receipt, xlsx_calculation_policy_receipt
+from examples import xlsx_merge_receipt, xlsx_validation_receipt, xlsx_print_scope_receipt, xlsx_navigation_receipt, xlsx_filter_receipt, xlsx_named_reference_receipt, xlsx_table_binding_receipt, xlsx_note_receipt, xlsx_number_format_receipt, xlsx_chart_binding_receipt, xlsx_chart_display_receipt, xlsx_protection_receipt, xlsx_conditional_rule_receipt, xlsx_calculation_policy_receipt
 
 CHECKS = {
     "merged-ranges": xlsx_merge_receipt.compare,
@@ -23,6 +23,7 @@ CHECKS = {
     "legacy-note": xlsx_note_receipt.compare,
     "number-format": xlsx_number_format_receipt.compare_snapshots,
     "chart-binding": xlsx_chart_binding_receipt.compare,
+    "chart-display": xlsx_chart_display_receipt.compare_snapshots,
     "edit-policy": xlsx_protection_receipt.compare_snapshots,
     "conditional-rule": xlsx_conditional_rule_receipt.compare,
     "calculation-policy": xlsx_calculation_policy_receipt.compare,
@@ -85,8 +86,8 @@ def compare(approved, delivered, sheet, checks, *, normalize_filter_defaults=Fal
         raise ValueError("conditional-rule requires an independent approved digest")
     if "calculation-policy" in checks and approved_sha256 is None:
         raise ValueError("calculation-policy requires an independent approved digest")
-    if "chart-binding" in checks and approved_sha256 is None:
-        raise ValueError("chart-binding requires an independent approved digest")
+    if {"chart-binding","chart-display"} & set(checks) and approved_sha256 is None:
+        raise ValueError("chart review requires an independent approved digest")
     if approved_sha256 is not None and (not isinstance(approved_sha256,str) or not re.fullmatch(r"[a-f0-9]{64}",approved_sha256)):
         raise ValueError("invalid approved digest")
     with tempfile.TemporaryDirectory(prefix="xlsx-declarations-") as tmp:

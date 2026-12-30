@@ -274,3 +274,7 @@ a password, encryption or edit-enforcement audit.
 The workbook-level `calculation-policy` check needs no selected sheet
 when used alone, but requires independently retained approved bytes.
 See [the actual calculation policy replay](XLSX-CALCULATION-POLICY-RECEIPT.md).
+
+## Chart display declarations
+
+Select `--check chart-display` with `--require-approved-sha256` and a sheet to compare literal visible-only and blank handling in addition to chart binding. See [native chart display replay](XLSX-CHART-DISPLAY-RECEIPT.md).
