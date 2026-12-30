@@ -185,6 +185,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did the searchable text layer survive in visually matching PDF pages? | [Searchable PDF text replay](PDF-SEARCHABLE-TEXT-REPLAY.md) | PDFium; see replay dependencies |
 | Does the recipient reader expose the corrected tagged OCR text? | [Public ActualText reader replay](PDF-SEARCHABLE-TEXT-REPLAY.md#a-public-tagged-ocr-example-requires-recipient-specific-text-evidence) | Pinned PDF Association source, named native readers |
 | Did DOCX paragraph copying preserve actual hyperlink destinations? | [DOCX hyperlink binding](DOCX-HYPERLINK-RECEIPT.md) | Standard library; python-docx for native replay |
+| Did a multilingual DOCX paragraph preserve explicit proofing-language runs? | [DOCX language span receipt](DOCX-LANGUAGE-SPAN-RECEIPT.md) | Standard library; python-docx for native replay |
 | Can identical-looking redacted PDFs retain known marker text or historical bytes? | [Known marker receipt](PDF-MARKER-RECEIPT.md) | PyMuPDF, pypdf; Poppler for native replay |
 | Does the selected reader return approved text and exclude known stale text? | [Literal PDF text contract](PDF-SEARCHABLE-TEXT-REPLAY.md#check-an-explicit-recipient-text-contract) | One selected PDFium, MuPDF, pypdf or Poppler reader |
 | Does a tagged PDF retain the approved Poppler structure-text sequence? | [PDF tagged reading order](PDF-TAG-ORDER-REPLAY.md) | Poppler pdfinfo; see replay dependencies |

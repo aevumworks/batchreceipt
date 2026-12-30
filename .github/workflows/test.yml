@@ -115,6 +115,8 @@ jobs:
           --require test_pptx_notes_receipt.NotesReceiptTests.test_wrong_notes_binding_with_same_notes_and_slide_bytes_refused
           --require test_docx_hyperlink_receipt.DocxLinkTests.test_native_paragraph_copy_changes_link_binding
           --require test_docx_hyperlink_receipt.DocxLinkStructureTests.test_anchor_and_unresolved_id
+          --require test_docx_language_span_receipt.NativeLanguage.test_native_spans_and_cli
+          --require test_docx_language_span_receipt.Projection.test_split_span_equivalence_and_scope
           --require test_docx_revision_receipt.DocxRevisionTests.test_native_equal_paragraphs_different_revision_history
           --require test_docx_revision_receipt.DocxRevisionTests.test_literal_markers_and_refuse_unsupported_source
           --require test_docx_table_layout_receipt.NativeTableLayoutTests.test_native_same_text_lost_row_declarations

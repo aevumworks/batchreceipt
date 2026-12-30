@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "approved_spans": 2,
+      "changed": [],
+      "delivered_spans": 2,
+      "fixture": 0,
+      "literal_equal": true,
+      "matches": true,
+      "mode": "preserve"
+    },
+    {
+      "approved_spans": 2,
+      "changed": [],
+      "delivered_spans": 2,
+      "fixture": 0,
+      "literal_equal": true,
+      "matches": true,
+      "mode": "split"
+    },
+    {
+      "approved_spans": 2,
+      "changed": [
+        {
+          "fields": [
+            "explicit_language_spans"
+          ],
+          "paragraph_ordinal": 0
+        }
+      ],
+      "delivered_spans": 0,
+      "fixture": 0,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "rewrite"
+    },
+    {
+      "approved_spans": 2,
+      "changed": [
+        {
+          "fields": [
+            "explicit_language_spans"
+          ],
+          "paragraph_ordinal": 0
+        }
+      ],
+      "delivered_spans": 2,
+      "fixture": 0,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "wrong"
+    },
+    {
+      "approved_spans": 2,
+      "changed": [
+        {
+          "fields": [
+            "explicit_language_spans"
+          ],
+          "paragraph_ordinal": 0
+        }
+      ],
+      "delivered_spans": 1,
+      "fixture": 0,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "remove"
+    },
+    {
+      "approved_spans": 3,
+      "changed": [],
+      "delivered_spans": 3,
+      "fixture": 1,
+      "literal_equal": true,
+      "matches": true,
+      "mode": "preserve"
+    },
+    {
+      "approved_spans": 3,
+      "changed": [],
+      "delivered_spans": 3,
+      "fixture": 1,
+      "literal_equal": true,
+      "matches": true,
+      "mode": "split"
+    },
+    {
+      "approved_spans": 3,
+      "changed": [
+        {
+          "fields": [
+            "explicit_language_spans"
+          ],
+          "paragraph_ordinal": 0
+        }
+      ],
+      "delivered_spans": 0,
+      "fixture": 1,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "rewrite"
+    },
+    {
+      "approved_spans": 3,
+      "changed": [
+        {
+          "fields": [
+            "explicit_language_spans"
+          ],
+          "paragraph_ordinal": 0
+        }
+      ],
+      "delivered_spans": 3,
+      "fixture": 1,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "wrong"
+    },
+    {
+      "approved_spans": 3,
+      "changed": [
+        {
+          "fields": [
+            "explicit_language_spans"
+          ],
+          "paragraph_ordinal": 0
+        }
+      ],
+      "delivered_spans": 2,
+      "fixture": 1,
+      "literal_equal": true,
+      "matches": false,
+      "mode": "remove"
+    }
+  ]
+}
