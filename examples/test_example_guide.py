@@ -10,6 +10,17 @@ class GuideTests(unittest.TestCase):
     def test_root_readme_links_to_guide(self):
         self.assertIn("(examples/README.md)", (ROOT/"README.md").read_text(encoding="utf-8"))
 
+    def test_onboarding_preserves_full_reference_and_links(self):
+        landing = ROOT/"README.md"
+        reference = ROOT/"REFERENCE.md"
+        self.assertIn("](REFERENCE.md)", landing.read_text(encoding="utf-8"))
+        self.assertLess(len(landing.read_text(encoding="utf-8").splitlines()), 130)
+        for doc in (landing, reference):
+            for target in re.findall(r"\]\(([^)\s]+)\)", doc.read_text(encoding="utf-8")):
+                if "://" in target or target.startswith(("#", "mailto:")):
+                    continue
+                self.assertTrue((doc.parent/target.split("#",1)[0]).is_file(), (doc.name, target))
+
     def test_guide_local_links_exist(self):
         guide = ROOT/"examples/README.md"
         targets = re.findall(r"\]\(([^)]+)\)", guide.read_text(encoding="utf-8"))
