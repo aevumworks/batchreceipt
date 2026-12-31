@@ -40,7 +40,10 @@ def trial(pack):
         raise ValueError("trusted PackReceipt source checkout required")
     rows=[]
     with tempfile.TemporaryDirectory(prefix="delivery-chain-") as d:
-        root=Path(d);contract=root/"approved.json"
+        # The example creates its own sandbox. Resolve its OS-provided
+        # temporary-directory alias before constructing child paths.
+        # PackReceipt still checks the actual sender directory strictly.
+        root=Path(d).resolve(strict=True);contract=root/"approved.json"
         contract.write_bytes((ROOT/"example.json").read_bytes())
         pin=digest(contract)
         # Deliberately transport incomplete stages only inside this synthetic
@@ -58,7 +61,9 @@ def trial(pack):
                 raise RuntimeError("sender gate unexpected")
             manifest=case/"manifest.json"
             scan=invoke(pack,"-S","-B","-m","packreceipt","scan",sender,"--out",manifest)
-            if scan.returncode!=0:raise RuntimeError("sender manifest unavailable")
+            if scan.returncode!=0:
+                raise RuntimeError("sender manifest unavailable (exit "+str(scan.returncode)+"): "+
+                                   scan.stderr.decode("utf-8", "backslashreplace")[:1000])
             mp=digest(manifest)
             shutil.copytree(sender,receiver)
             if change=="content":(receiver/"b.json").write_text('{"id":"b","payload":"changed"}',encoding="utf8")
