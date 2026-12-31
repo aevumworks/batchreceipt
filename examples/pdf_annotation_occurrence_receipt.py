@@ -1,4 +1,4 @@
-"""Check per-page Text-note and URI-link declarations in a repeated-page PDF."""
+"""Check per-page Text-note, URI-link and simple Square declarations in a repeated-page PDF."""
 import argparse
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -66,6 +66,26 @@ def declarations(raw):
                         or "/Next" in action or "/Dest" in a):
                     raise ValueError("only simple URI actions supported")
                 digest=_digest_text(action.get("/URI"))
+            elif kind==NameObject("/Square"):
+                # Only explicit simple color declarations, not appearance
+                # streams, border styles or a PDF rendering guarantee.
+                allowed={"/Type","/Subtype","/Rect","/F","/P","/C","/IC"}
+                if set(a)-allowed:
+                    raise ValueError("unsupported Square declaration")
+                colors=[]
+                for label in ("/C","/IC"):
+                    if label not in a:
+                        colors.append(None)
+                        continue
+                    values=a[label].get_object()
+                    if (not isinstance(values,ArrayObject) or len(values)!=3
+                            or any(not isinstance(x,(NumberObject,FloatObject)) for x in values)):
+                        raise ValueError("only RGB Square color supported")
+                    rgb=tuple(Decimal(str(x)) for x in values)
+                    if any(not x.is_finite() or not 0<=x<=1 for x in rgb):
+                        raise ValueError("invalid Square color")
+                    colors.append(rgb)
+                digest=tuple(colors)
             else:
                 raise ValueError("unsupported annotation subtype")
             records.append((str(kind),coords,int(flags),digest))

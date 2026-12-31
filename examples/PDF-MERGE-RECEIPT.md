@@ -212,7 +212,7 @@ python -m examples.pdf_annotation_occurrence_receipt source.pdf candidate.pdf --
 
 This separate checker verifies a pinned source's occurrence-by-occurrence
 ordered annotation declarations (subtype, rectangle, flag bits, literal
-note text or URI digest). It preserves duplicate page positions, rejects
+note text or URI digest; see the simple Square extension below). It preserves duplicate page positions, rejects
 same-count wrong note/URI values, and reports only mismatch positions
 and counts. Unsupported annotation subtypes, internal destinations,
 encrypted inputs and excessive sizes are refused. No annotations,
@@ -252,3 +252,24 @@ or claim form appearance, JavaScript, actions, nested fields,
 XFA, shared logical fields or interactive editing behavior. Unsupported
 forms are refused. This is a narrow independently named terminal
 text-widget delivery contract, not general PDF form repair.
+
+### Simple rectangle annotation declarations
+
+The same per-occurrence annotation receipt additionally accepts simple
+`/Square` annotations with a rectangle, flags, and absent or explicit RGB
+stroke/fill declarations. It compares exact numeric values and distinguishes
+absent colors from explicit colors. Any other Square declaration fields
+(including appearance stream, opacity and border style) are unsupported,
+so the result is unavailable rather than silently accepted. This is not a
+rendering, page-reference ownership or PDF appearance equivalence check.
+
+Two pypdf releases (6.21.4 and 7.4.2) each exercised eight real repeated
+page exports containing Square/Text notes and four occurrence rosters;
+the receipt's page discrepancy positions matched independent PyMuPDF
+annotation observations. Separate single-page calls preserved the tested
+rosters; a control with unchanged annotation counts and changed fill was
+reported as different. Existing Text/URI and widget checks remain intact.
+
+```sh
+python -B -m unittest examples.test_pdf_square_occurrence_receipt
+```
