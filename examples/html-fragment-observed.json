@@ -1,0 +1,442 @@
+{
+  "cases": [
+    {
+      "approved": [
+        {
+          "label": "markdown",
+          "target": "target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw HTML",
+          "target": "target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw target markdown",
+          "target": "raw-target",
+          "target_text": "raw target"
+        }
+      ],
+      "case": "unprefixed",
+      "exit": 0,
+      "html": "<h1 id=\"target\">Section</h1>\n<p><a href=\"#target\">markdown</a></p>\n<p><a href=\"#target\">raw HTML</a></p>\n<div id=\"raw-target\">\nraw target\n</div>\n<p><a href=\"#raw-target\">raw target markdown</a></p>\n",
+      "report": {
+        "approved_count": 3,
+        "differences": [],
+        "matched": true,
+        "observed": [
+          {
+            "label": "markdown",
+            "target": "target",
+            "target_count": 1,
+            "target_text": "Section"
+          },
+          {
+            "label": "raw HTML",
+            "target": "target",
+            "target_count": 1,
+            "target_text": "Section"
+          },
+          {
+            "label": "raw target markdown",
+            "target": "raw-target",
+            "target_count": 1,
+            "target_text": "raw target"
+          }
+        ],
+        "observed_count": 3
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "markdown",
+          "target": "copy-target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw HTML",
+          "target": "copy-target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw target markdown",
+          "target": "copy-raw-target",
+          "target_text": "raw target"
+        }
+      ],
+      "case": "prefix_mixed",
+      "exit": 1,
+      "html": "<h1 id=\"copy-target\">Section</h1>\n<p><a href=\"#copy-target\">markdown</a></p>\n<p><a href=\"#target\">raw HTML</a></p>\n<div id=\"copy-raw-target\">\nraw target\n</div>\n<p><a href=\"#copy-raw-target\">raw target markdown</a></p>\n",
+      "report": {
+        "approved_count": 3,
+        "differences": [
+          {
+            "fields": [
+              "target",
+              "target_text",
+              "target_count"
+            ],
+            "index": 1
+          }
+        ],
+        "matched": false,
+        "observed": [
+          {
+            "label": "markdown",
+            "target": "copy-target",
+            "target_count": 1,
+            "target_text": "Section"
+          },
+          {
+            "label": "raw HTML",
+            "target": "target",
+            "target_count": 0,
+            "target_text": null
+          },
+          {
+            "label": "raw target markdown",
+            "target": "copy-raw-target",
+            "target_count": 1,
+            "target_text": "raw target"
+          }
+        ],
+        "observed_count": 3
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "markdown",
+          "target": "copy-target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw HTML",
+          "target": "copy-target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw target markdown",
+          "target": "copy-raw-target",
+          "target_text": "raw target"
+        }
+      ],
+      "case": "prefix_repaired",
+      "exit": 0,
+      "html": "<h1 id=\"copy-target\">Section</h1>\n<p><a href=\"#copy-target\">markdown</a></p>\n<p><a href=\"#copy-target\">raw HTML</a></p>\n<div id=\"copy-raw-target\">\nraw target\n</div>\n<p><a href=\"#copy-raw-target\">raw target markdown</a></p>\n",
+      "report": {
+        "approved_count": 3,
+        "differences": [],
+        "matched": true,
+        "observed": [
+          {
+            "label": "markdown",
+            "target": "copy-target",
+            "target_count": 1,
+            "target_text": "Section"
+          },
+          {
+            "label": "raw HTML",
+            "target": "copy-target",
+            "target_count": 1,
+            "target_text": "Section"
+          },
+          {
+            "label": "raw target markdown",
+            "target": "copy-raw-target",
+            "target_count": 1,
+            "target_text": "raw target"
+          }
+        ],
+        "observed_count": 3
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "\u4e2d\u6587",
+          "target": "\u5efa\u7b51",
+          "target_text": "\u5efa\u7b51"
+        },
+        {
+          "label": "space",
+          "target": "A B",
+          "target_text": "Space target"
+        }
+      ],
+      "case": "unicode_encoded",
+      "exit": 0,
+      "html": "<h1 id=\"\u5efa\u7b51\">\u5efa\u7b51</h1>\n<p><a href=\"#%E5%BB%BA%E7%AD%91\">\u4e2d\u6587</a></p>\n<div id=\"A B\">\nSpace target\n</div>\n<p><a href=\"#A%20B\">space</a></p>\n",
+      "report": {
+        "approved_count": 2,
+        "differences": [],
+        "matched": true,
+        "observed": [
+          {
+            "label": "\u4e2d\u6587",
+            "target": "\u5efa\u7b51",
+            "target_count": 1,
+            "target_text": "\u5efa\u7b51"
+          },
+          {
+            "label": "space",
+            "target": "A B",
+            "target_count": 1,
+            "target_text": "Space target"
+          }
+        ],
+        "observed_count": 2
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "\u4e2d\u6587",
+          "target": "p-\u5efa\u7b51",
+          "target_text": "\u5efa\u7b51"
+        },
+        {
+          "label": "space",
+          "target": "p-A B",
+          "target_text": "Space target"
+        }
+      ],
+      "case": "unicode_prefixed",
+      "exit": 0,
+      "html": "<h1 id=\"p-\u5efa\u7b51\">\u5efa\u7b51</h1>\n<p><a href=\"#p-%E5%BB%BA%E7%AD%91\">\u4e2d\u6587</a></p>\n<div id=\"p-A B\">\nSpace target\n</div>\n<p><a href=\"#p-A%20B\">space</a></p>\n",
+      "report": {
+        "approved_count": 2,
+        "differences": [],
+        "matched": true,
+        "observed": [
+          {
+            "label": "\u4e2d\u6587",
+            "target": "p-\u5efa\u7b51",
+            "target_count": 1,
+            "target_text": "\u5efa\u7b51"
+          },
+          {
+            "label": "space",
+            "target": "p-A B",
+            "target_count": 1,
+            "target_text": "Space target"
+          }
+        ],
+        "observed_count": 2
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "Jump",
+          "target": "dup",
+          "target_text": "First"
+        }
+      ],
+      "case": "duplicate_id",
+      "exit": 1,
+      "html": "<h1 id=\"dup\">First</h1>\n<h1 id=\"dup\">Second</h1>\n<p><a href=\"#dup\">Jump</a></p>\n",
+      "report": {
+        "approved_count": 1,
+        "differences": [
+          {
+            "fields": [
+              "target_text",
+              "target_count"
+            ],
+            "index": 0
+          }
+        ],
+        "matched": false,
+        "observed": [
+          {
+            "label": "Jump",
+            "target": "dup",
+            "target_count": 2,
+            "target_text": null
+          }
+        ],
+        "observed_count": 1
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "Jump",
+          "target": "a",
+          "target_text": "First"
+        }
+      ],
+      "case": "wrong_existing",
+      "exit": 1,
+      "html": "<h1 id=\"a\">First</h1>\n<h1 id=\"b\">Second</h1>\n<p><a href=\"#b\">Jump</a></p>\n",
+      "report": {
+        "approved_count": 1,
+        "differences": [
+          {
+            "fields": [
+              "target",
+              "target_text"
+            ],
+            "index": 0
+          }
+        ],
+        "matched": false,
+        "observed": [
+          {
+            "label": "Jump",
+            "target": "b",
+            "target_count": 1,
+            "target_text": "Second"
+          }
+        ],
+        "observed_count": 1
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "Jump",
+          "target": "a",
+          "target_text": "First"
+        }
+      ],
+      "case": "wrong_target_text",
+      "exit": 1,
+      "html": "<h1 id=\"a\">Wrong</h1>\n<p><a href=\"#a\">Jump</a></p>\n",
+      "report": {
+        "approved_count": 1,
+        "differences": [
+          {
+            "fields": [
+              "target_text"
+            ],
+            "index": 0
+          }
+        ],
+        "matched": false,
+        "observed": [
+          {
+            "label": "Jump",
+            "target": "a",
+            "target_count": 1,
+            "target_text": "Wrong"
+          }
+        ],
+        "observed_count": 1
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "Case",
+          "target": "A-B",
+          "target_text": "Case"
+        }
+      ],
+      "case": "case_diff",
+      "exit": 1,
+      "html": "<h1 id=\"A-B\">Case</h1>\n<p><a href=\"#a-b\">Case</a></p>\n",
+      "report": {
+        "approved_count": 1,
+        "differences": [
+          {
+            "fields": [
+              "target",
+              "target_text",
+              "target_count"
+            ],
+            "index": 0
+          }
+        ],
+        "matched": false,
+        "observed": [
+          {
+            "label": "Case",
+            "target": "a-b",
+            "target_count": 0,
+            "target_text": null
+          }
+        ],
+        "observed_count": 1
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "Jump",
+          "target": "a",
+          "target_text": "First"
+        }
+      ],
+      "case": "missing_link",
+      "exit": 1,
+      "html": "<h1 id=\"a\">First</h1>\n",
+      "report": {
+        "approved_count": 1,
+        "differences": [],
+        "matched": false,
+        "observed": [],
+        "observed_count": 0
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "Jump",
+          "target": "a",
+          "target_text": "First"
+        }
+      ],
+      "case": "bad_escape",
+      "exit": 2,
+      "html": "<h1 id=\"a\">First</h1>\n<p><a href=\"#a%GZ\">Jump</a></p>\n",
+      "report": {
+        "reason": "ValueError",
+        "status": "unavailable"
+      },
+      "wrong_pin": false
+    },
+    {
+      "approved": [
+        {
+          "label": "markdown",
+          "target": "target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw HTML",
+          "target": "target",
+          "target_text": "Section"
+        },
+        {
+          "label": "raw target markdown",
+          "target": "raw-target",
+          "target_text": "raw target"
+        }
+      ],
+      "case": "wrong_pin",
+      "exit": 2,
+      "html": "<h1 id=\"target\">Section</h1>\n<p><a href=\"#target\">markdown</a></p>\n<p><a href=\"#target\">raw HTML</a></p>\n<div id=\"raw-target\">\nraw target\n</div>\n<p><a href=\"#raw-target\">raw target markdown</a></p>\n",
+      "report": {
+        "reason": "ValueError",
+        "status": "unavailable"
+      },
+      "wrong_pin": true
+    }
+  ],
+  "files_unchanged": true,
+  "pandoc": "pandoc 3.1.11.1"
+}

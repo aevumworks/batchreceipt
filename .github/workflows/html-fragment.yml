@@ -1,0 +1,23 @@
+name: HTML fragment captured evidence
+on:
+  push:
+    paths: ['.github/workflows/html-fragment.yml','examples/html_fragment*.py','examples/test_html_fragment_receipt.py','examples/html-fragment-observed.json','examples/HTML-FRAGMENT-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/html-fragment.yml','examples/html_fragment*.py','examples/test_html_fragment_receipt.py','examples/html-fragment-observed.json','examples/HTML-FRAGMENT-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  captured:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_html_fragment_receipt
+      - run: |
+          python -S -B -m examples.html_fragment_replay --captured examples/html-fragment-observed.json --require-capture-sha256 256e4cfa28627065b42055011d61a2fc5e05f604e3ff6566a40bad7417452c96 > actual.json
+          cmp actual.json examples/html-fragment-observed.json

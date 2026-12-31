@@ -23,6 +23,10 @@ another workflow engine.
 
 [PNG description state receipt](PNG-DESCRIPTION-RECEIPT.md) distinguishes empty, absent and retained captions while independently checking decoded RGB identity.
 
+## Check archived document navigation
+
+[Static HTML fragment receipt](HTML-FRAGMENT-RECEIPT.md) checks actual internal link destinations and unique IDs; twelve captured Pandoc outputs are replayable without installing Pandoc.
+
 ## Check bilingual PDF table cell text
 
 [Ordered PDF cell receipt](PDF-CELL-TEXT-RECEIPT.md) compares text and table shape with an independent approved matrix; native observations expose reversed Arabic words even with correct IDs and amounts.

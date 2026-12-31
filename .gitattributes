@@ -14,3 +14,6 @@ examples/csv-literal-demo.csv text eol=lf
 examples/photo-xmp-demo/approved.json text eol=lf
 examples/photo-xmp-demo/**/*.jpg binary
 examples/photo-xmp-demo/**/*.xmp text eol=lf
+
+# Pinned native HTML capture.
+examples/html-fragment-observed.json text eol=lf
