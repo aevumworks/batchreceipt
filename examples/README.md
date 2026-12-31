@@ -7,6 +7,8 @@ another workflow engine.
 
 ## Check photo archive metadata
 
+[Photo capture-time receipt](PHOTO-CAPTURE-TIME-RECEIPT.md) checks the original timestamp, offset and fractional precision separately from pixel equality.
+
 [Explicit photo/XMP pair receipt](PHOTO-XMP-PAIR-RECEIPT.md) catches sidecar swaps across folders with identical basenames, using actual no-install JPEG examples.
 
 [PNG XMP receipt](PNG-XMP-RECEIPT.md) checks literal tag multiplicity and localized captions independently of decoded pixels.
