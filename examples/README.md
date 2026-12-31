@@ -358,7 +358,7 @@ it. Keep actual private artifacts and report identifiers local.
 
 - **Known-byte partial retry:** [1,024-input retry and fresh full-stage replay](KNOWN-DIGEST-RETRY-REPLAY.md) checks recovery of equal-size swaps and an omitted artifact without overwriting earlier attempts.
 
-- [PPTX chart axis receipt](PPTX-CHART-AXIS-RECEIPT.md): verify explicit unsigned axis identifiers and graph references in a pinned chart part.
+- [PPTX chart axis receipt](PPTX-CHART-AXIS-RECEIPT.md): verify unsigned axis IDs, direct graph references, and the whole direct slide chart roster.
 
 - [PPTX slide sequence receipt](PPTX-SLIDE-SEQUENCE-RECEIPT.md): check ordered slide IDs and slideshow visibility even when individual slide parts are byte-identical.
 

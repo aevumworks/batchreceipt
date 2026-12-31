@@ -119,6 +119,19 @@ def main():
             if trial.returncode!=status or json.loads(trial.stdout)["matches"]!=(status==0) or chart_file.read_bytes()!=raw:
                 raise RuntimeError("installed PPTX chart axis receipt mismatch")
         print("Installed CLI: PPTX chart axis ID and reference graph checks passed.")
+        pns="http://schemas.openxmlformats.org/presentationml/2006/main"
+        for axis_id,status in (("10",0),("-10",1)):
+            with ZipFile(chart_file,"w") as z:
+                z.writestr("ppt/presentation.xml",f'<p:presentation xmlns:p="{pns}" xmlns:r="{rel}"><p:sldIdLst><p:sldId id="256" r:id="r1"/></p:sldIdLst></p:presentation>')
+                z.writestr("ppt/_rels/presentation.xml.rels",f'<Relationships xmlns="{pkg}"><Relationship Id="r1" Type="{rel}/slide" Target="slides/slide1.xml"/></Relationships>')
+                z.writestr("ppt/slides/slide1.xml",f'<p:sld xmlns:p="{pns}" xmlns:c="{chart_ns}" xmlns:r="{rel}"><c:chart r:id="r2"/></p:sld>')
+                z.writestr("ppt/slides/_rels/slide1.xml.rels",f'<Relationships xmlns="{pkg}"><Relationship Id="r2" Type="{rel}/chart" Target="../charts/chart1.xml"/></Relationships>')
+                z.writestr("ppt/charts/chart1.xml",f'<c:chartSpace xmlns:c="{chart_ns}"><c:chart><c:plotArea><c:barChart><c:axId val="{axis_id}"/><c:axId val="20"/></c:barChart><c:catAx><c:axId val="{axis_id}"/><c:crossAx val="20"/></c:catAx><c:valAx><c:axId val="20"/><c:crossAx val="{axis_id}"/></c:valAx></c:plotArea></c:chart></c:chartSpace>')
+            raw=chart_file.read_bytes()
+            trial=subprocess.run([command,"--verify-pptx-chart-roster",str(chart_file),"--require-sha256",hashlib.sha256(raw).hexdigest()],cwd=work,capture_output=True,text=True)
+            if trial.returncode!=status or json.loads(trial.stdout)["matches"]!=(status==0) or chart_file.read_bytes()!=raw:
+                raise RuntimeError("installed PPTX chart roster receipt mismatch")
+        print("Installed CLI: PPTX directly attached chart roster checks passed.")
 
         for name in ("example.json", "fixture.py"):
             shutil.copyfile(SOURCE / name, work / name)

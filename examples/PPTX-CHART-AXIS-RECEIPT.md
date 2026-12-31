@@ -54,3 +54,21 @@ python -B -m examples.pptx_chart_axis_replay
 29 generated variants. The native replay produces fresh synthetic
 packages, checks both unsigned type and reference graph and
 compares the read-only receipt to the independent graph observation.
+
+
+## Verify the directly attached chart roster (development source)
+
+```sh
+batchreceipt --verify-pptx-chart-roster presentation.pptx --require-sha256 APPROVED_PPTX_SHA256
+```
+
+This version walks the presentation's actual slide order, resolves each direct chart relationship, checks all unique attached chart parts, and reports chartless, axisless, invalid, unused relationship and orphan-part cases separately. A strict roster rejects unattached ordinary chartSpace parts (not chart styles) and unused chart relationships; this is an explicit acceptance policy, not a claim that every orphan is invalid OOXML. Axisless charts (e.g. pie) are not axis errors. No attached or inventory chart is not applicable (exit 2). Missing or unsupported bindings cause exit 2. No external links are read and no part is changed. This narrow inspector covers standard direct chart bindings on slides, not masters/layouts, relationship graphs outside that scope, ChartEx, or full OOXML schemas.
+
+In 27 actual python-pptx 1.0.2 presentations with three charts each (81 chart bindings over two slides), the binding order matched independently captured public shape/slide IDs in all cases. 27 line, 27 column and 27 pie charts respectively had valid, negative, and inapplicable axis declarations. Eight whole presentations passed; in five cases checking the first chart alone passed but the full roster rejected a later invalid chart. This verifies why selecting chart1.xml is not sufficient for package acceptance.
+
+```sh
+python -S -B -m unittest test_pptx_chart_roster_cli
+python -B -m examples.pptx_chart_roster_replay
+```
+
+This command requires a current development source/install/zipapp, not the fixed beta.2 release.

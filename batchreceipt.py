@@ -1674,6 +1674,103 @@ def pptx_chart_axis_main(argv=None):
     except (OSError,ValueError,TypeError,KeyError,RuntimeError,ET.ParseError,BadZipFile):p.exit(2,"chart axis evidence unavailable\n")
     print(json.dumps(r,sort_keys=True));return 2 if not r["applicable"] else int(not r["matches"])
 
+def pptx_chart_roster_review(path,pin):
+    """Check directly slide-bound chart parts, not only a caller selected part."""
+    import re
+    import xml.etree.ElementTree as ET
+    from zipfile import ZipFile
+    pns="{http://schemas.openxmlformats.org/presentationml/2006/main}"
+    rns="{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
+    relns="{http://schemas.openxmlformats.org/package/2006/relationships}"
+    relation_type=rns[1:-1]+"/"
+    with Path(path).open("rb") as f:raw=f.read(32*1024*1024+1)
+    if len(raw)>32*1024*1024 or hashlib.sha256(raw).hexdigest()!=pin:
+        raise ValueError("approved package")
+    with ZipFile(io.BytesIO(raw)) as z:
+        infos=z.infolist();names=[i.filename for i in infos]
+        if (len(infos)>10000 or sum(i.file_size for i in infos)>128*1024*1024
+                or len({n.casefold() for n in names})!=len(names)):
+            raise ValueError("package roster")
+        members=set(names)
+        def xml(name):
+            info=z.getinfo(name)
+            if info.file_size>8*1024*1024:raise ValueError("XML budget")
+            s=z.read(info).decode("utf-8-sig")
+            if "<!DOCTYPE" in s.upper() or "<!ENTITY" in s.upper():raise ValueError("unsupported XML declarations")
+            return ET.fromstring(s)
+        def relationships(name):
+            if name not in members:return {}
+            node=xml(name)
+            if node.tag!=relns+"Relationships":raise ValueError("relationship root")
+            out={}
+            for r in node:
+                rid=r.get("Id")
+                if r.tag!=relns+"Relationship" or not rid or rid in out:
+                    raise ValueError("ambiguous relationship")
+                out[rid]=r
+            return out
+        def resolve(r,kind):
+            if r is None or r.get("Type")!=relation_type+kind or r.get("TargetMode","Internal")!="Internal":
+                raise ValueError("expected direct internal relationship")
+            t=r.get("Target","")
+            folder="slides" if kind=="slide" else "charts"
+            if t.startswith("/ppt/"+folder+"/"):target=t[1:]
+            elif kind=="slide" and t.startswith("slides/"):target="ppt/"+t
+            elif kind=="chart" and t.startswith("../charts/"):target="ppt/"+t[3:]
+            else:raise ValueError("unsupported chart or slide path")
+            if not re.fullmatch(r"ppt/"+folder+r"/[A-Za-z0-9_-]+\.xml",target) or target not in members:
+                raise ValueError("missing or unsupported target")
+            return target
+        presentation=xml("ppt/presentation.xml")
+        rels=relationships("ppt/_rels/presentation.xml.rels")
+        listings=presentation.findall(pns+"sldIdLst")
+        if presentation.tag!=pns+"presentation" or len(listings)!=1 or len(listings[0])>1000:
+            raise ValueError("bounded slide sequence")
+        slides=set();slide_parts=set();bindings=[];reviews={};unused=[]
+        for slide in listings[0]:
+            sid=slide.get("id","")
+            if (slide.tag!=pns+"sldId" or not re.fullmatch("[1-9][0-9]{0,9}",sid)
+                    or not 256<=int(sid)<=2147483647 or sid in slides):
+                raise ValueError("slide identity")
+            slides.add(sid)
+            sp=resolve(rels.get(slide.get(rns+"id")),"slide")
+            if sp in slide_parts:raise ValueError("duplicate slide part")
+            slide_parts.add(sp)
+            root=xml(sp)
+            if root.tag!=pns+"sld":raise ValueError("slide XML root")
+            sr=relationships("ppt/slides/_rels/"+sp.rsplit("/",1)[1]+".rels")
+            used=set()
+            for i,node in enumerate(root.iter(PPTX_CHART_C+"chart")):
+                if len(bindings)>=10000:raise ValueError("chart binding budget")
+                rid=node.get(rns+"id")
+                cp=resolve(sr.get(rid),"chart");used.add(rid)
+                bindings.append(dict(slide_id=sid,slide_part=sp,ordinal=i,chart_part=cp,relationship_id=rid))
+                if cp not in reviews:
+                    if len(reviews)>=1000:raise ValueError("chart part budget")
+                    reviews[cp]=pptx_chart_axis_review_xml(xml(cp))
+            unused.extend(dict(slide_id=sid,relationship_id=rid) for rid,r in sr.items()
+                          if r.get("Type")==relation_type+"chart" and rid not in used)
+        inventory={n for n in members if re.fullmatch(r"ppt/charts/[A-Za-z0-9_-]+\.xml",n)
+                   and xml(n).tag==PPTX_CHART_C+"chartSpace"}
+        orphan=sorted(inventory-reviews.keys())
+        invalid=sorted(n for n,r in reviews.items() if r["applicable"] and not r["matches"])
+        return dict(matches=bool(bindings) and not (orphan or unused or invalid),applicable=bool(bindings or inventory),
+                    bindings=bindings,chart_reviews=reviews,orphan_chart_parts=orphan,
+                    unused_chart_relationships=unused,invalid_attached_chart_parts=invalid,
+                    scope="direct presentation slide chart bindings and ordinary axis IDs; orphan/unused IDs rejected by strict roster policy; not master/layout or full OOXML validation")
+
+
+def pptx_chart_roster_main(argv=None):
+    import xml.etree.ElementTree as ET
+    from zipfile import BadZipFile
+    p=argparse.ArgumentParser(description="Verify the directly attached PPTX chart roster",allow_abbrev=False)
+    p.add_argument("pptx",type=Path);p.add_argument("--require-sha256",required=True);a=p.parse_args(argv)
+    try:r=pptx_chart_roster_review(a.pptx,a.require_sha256)
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError,ET.ParseError,BadZipFile,RecursionError):
+        p.exit(2,"chart roster evidence unavailable\n")
+    print(json.dumps(r,sort_keys=True));return 2 if not r["applicable"] else int(not r["matches"])
+
+
 def main(argv=None):
     args = sys.argv[1:] if argv is None else list(argv)
     if args == ["--version"]:
@@ -1697,6 +1794,8 @@ def main(argv=None):
         return index_csv_normalize_main(args[1:])
     if args and args[0] == "--verify-xlsx-filter-bounds":
         return xlsx_filter_bounds_main(args[1:])
+    if args and args[0] == "--verify-pptx-chart-roster":
+        return pptx_chart_roster_main(args[1:])
     if args and args[0] == "--verify-pptx-chart-axes":
         return pptx_chart_axis_main(args[1:])
     if args and args[0] == "--verify-tiff-container":

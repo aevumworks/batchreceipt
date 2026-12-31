@@ -1,9 +1,9 @@
 name: Native PowerPoint chart axis graph
 on:
   push:
-    paths: ['.github/workflows/pptx-chart-axis-native.yml','examples/*pptx_chart_axis*','examples/pptx-chart-axis-observed.json','examples/PPTX-CHART-AXIS-RECEIPT.md','batchreceipt.py','test_pptx_chart_axis_cli.py','scripts/installed_smoke.py']
+    paths: ['.github/workflows/pptx-chart-axis-native.yml','examples/*pptx_chart_axis*','examples/pptx-chart-axis-observed.json','examples/PPTX-CHART-AXIS-RECEIPT.md','batchreceipt.py','test_pptx_chart_axis_cli.py','test_pptx_chart_roster_cli.py','examples/pptx_chart_roster_replay.py','examples/pptx-chart-roster-observed.json','scripts/installed_smoke.py']
   pull_request:
-    paths: ['.github/workflows/pptx-chart-axis-native.yml','examples/*pptx_chart_axis*','examples/pptx-chart-axis-observed.json','examples/PPTX-CHART-AXIS-RECEIPT.md','batchreceipt.py','test_pptx_chart_axis_cli.py','scripts/installed_smoke.py']
+    paths: ['.github/workflows/pptx-chart-axis-native.yml','examples/*pptx_chart_axis*','examples/pptx-chart-axis-observed.json','examples/PPTX-CHART-AXIS-RECEIPT.md','batchreceipt.py','test_pptx_chart_axis_cli.py','test_pptx_chart_roster_cli.py','examples/pptx_chart_roster_replay.py','examples/pptx-chart-roster-observed.json','scripts/installed_smoke.py']
 permissions:
   contents: read
 jobs:
@@ -17,8 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -S -B -m unittest examples.test_pptx_chart_axis_receipt_native test_pptx_chart_axis_cli examples.test_example_guide
+      - run: python -S -B -m unittest examples.test_pptx_chart_axis_receipt_native test_pptx_chart_axis_cli test_pptx_chart_roster_cli examples.test_example_guide
       - run: python -m pip install python-pptx==1.0.2 lxml==6.1.1 Pillow==13.0.0 XlsxWriter==3.3.5
       - run: |
           python -B -m examples.pptx_chart_axis_replay > actual.json
           python -c "import json;assert json.load(open('actual.json'))==json.load(open('examples/pptx-chart-axis-observed.json'))"
+      - run: |
+          python -B -m examples.pptx_chart_roster_replay > roster.json
+          python -c "import json;assert json.load(open('roster.json'))==json.load(open('examples/pptx-chart-roster-observed.json'))"
