@@ -33,6 +33,8 @@ another workflow engine.
 
 [PDF attachment delivery](PDF-ATTACHMENT-DELIVERY.md) checks exact named embedded payloads independently of update status or document appearance.
 
+[Literal PDF whitespace receipt](PDF-SPACE-WIDTH-RECEIPT.md) compares approved text to a pinned page and extraction option; native two-version replay measures spaces lost or inserted.
+
 [Ordered PDF cell receipt](PDF-CELL-TEXT-RECEIPT.md) compares text and table shape with an independent approved matrix; native observations expose reversed Arabic words even with correct IDs and amounts.
 
 ## Check images on a copied Excel worksheet
