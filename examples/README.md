@@ -414,3 +414,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - **Selected labels through image transforms:** [EXIF transform labels](EXIF-TRANSFORM-LABELS.md) tests explicitly approved metadata before copy, resize and orientation normalization.
 
 - [MUX stream identity](MUX-STREAM-IDENTITY.md): independently verify selected video and audio stream content.
+
+[PPTX freeform vertices](PPTX-FREEFORM-RECEIPT.md) checks ordered slide-space coordinates against an independent plan.
