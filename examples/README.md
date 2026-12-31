@@ -31,6 +31,8 @@ another workflow engine.
 
 ## Check bilingual PDF table cell text
 
+[PDF attachment delivery](PDF-ATTACHMENT-DELIVERY.md) checks exact named embedded payloads independently of update status or document appearance.
+
 [Ordered PDF cell receipt](PDF-CELL-TEXT-RECEIPT.md) compares text and table shape with an independent approved matrix; native observations expose reversed Arabic words even with correct IDs and amounts.
 
 ## Check images on a copied Excel worksheet
