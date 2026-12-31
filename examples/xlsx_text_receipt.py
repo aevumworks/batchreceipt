@@ -72,10 +72,12 @@ def split_table_row(line, *, escaped_pipes=False):
     line = line.strip()
     if not line.startswith("|") or not line.endswith("|") or "`" in line:
         raise ValueError("Expected a plain pipe table without code spans")
-    if not escaped_pipes:
-        if "\\" in line:
-            raise ValueError("Expected a plain pipe table without escaping")
+    # The opt-in escape mode is also used on ordinary cells. Avoid a
+    # per-character walk when the entire row has no backslash.
+    if "\\" not in line:
         return [cell.strip() for cell in line[1:-1].split("|")]
+    if not escaped_pipes:
+        raise ValueError("Expected a plain pipe table without escaping")
     # Only the single Markdown escape \| is part of this contract. Other
     # backslashes are refused, including doubled or ambiguous escapes.
     cells, cell = [], []

@@ -1,0 +1,39 @@
+{
+  "exhaustive_outcomes": 111974,
+  "full_markdown": {
+    "median_seconds": {
+      "new": 1.2803193269999156,
+      "old": 1.3293582820001575
+    },
+    "rows": 80000
+  },
+  "split": [
+    {
+      "case": "ordinary",
+      "digest": "9f370e09b496d57cf97a17bb3646c8e27d2bb6ae8716a5c33aeec528dd484276",
+      "median_seconds": {
+        "new": 0.3610946950000198,
+        "old": 0.9093407719999504
+      },
+      "rows": 100000
+    },
+    {
+      "case": "mixed",
+      "digest": "318807fd20bf11b19db72b9f185bbed400f926e7464cc437797cdea6b2850582",
+      "median_seconds": {
+        "new": 0.3321126830001049,
+        "old": 0.897561246999885
+      },
+      "rows": 100000
+    },
+    {
+      "case": "dense",
+      "digest": "571db1fd14bb3e8fcc651985e826e52a4653655c000b318a3e261450b43a7cad",
+      "median_seconds": {
+        "new": 1.387388951000048,
+        "old": 1.3293358920000173
+      },
+      "rows": 100000
+    }
+  ]
+}

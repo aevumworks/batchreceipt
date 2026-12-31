@@ -88,3 +88,35 @@ Run the standalone tests with no Qwen-Agent or model dependency:
 ```sh
 python -m unittest discover -s examples -p test_xlsx_text_receipt.py -v
 ```
+
+## Fast path for ordinary rows in escaped-pipe mode
+
+The opt-in mode now uses the normal delimiter splitter when a row has no
+backslash; rows with escapes still use the original character-by-character
+parser. This preserves error categories and literal whitespace handling.
+In a local Python 3.12.16 experiment against the prior source (commit
+`91a3e3c6295d665083d8b0f31e6fa0890cd0c638`, blob
+`40b4bed48d0032b127c56b84926cc0cba6944f73`), all 111,974 bounded
+parser outcomes were identical, including malformed input in both modes.
+For 100,000 synthetic rows, median split-only elapsed times over five
+alternating runs were 0.808 → 0.282 s without escapes, 0.876 → 0.345 s
+with 5% escaped rows, and 1.120 → 1.030 s with every row escaped.
+All parsed-cell digests matched. A complete 80,000-row Markdown text
+load (including row identity and selected-column checks) went from
+1.048 to 0.891 s over three runs, with exactly identical record maps.
+These are local timings, not workbook I/O or production speed guarantees.
+
+To repeat, obtain the pinned previous **source file** above as
+`baseline.py`, then run:
+
+```sh
+python examples/xlsx_text_split_benchmark.py baseline.py
+python -m unittest discover -s examples -p test_xlsx_text_receipt.py -v
+```
+
+A second run during other local tests is preserved in
+[the benchmark output](xlsx-text-split-observed.json). It measured
+2.5× and 2.7× split-only speedups, but the dense case was about 4% slower
+and the full table improved only about 4%. The exact digests and
+outcomes remained the same; concurrent load and allocation costs
+affect timings.

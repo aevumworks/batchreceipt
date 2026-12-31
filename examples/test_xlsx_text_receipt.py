@@ -6,7 +6,28 @@ import sys
 import tempfile
 import unittest
 
-from xlsx_text_receipt import compare, read_markdown, read_xlsx
+from xlsx_text_receipt import compare, read_markdown, read_xlsx, split_table_row
+
+
+class PlainPipeFastPathTests(unittest.TestCase):
+    def test_plain_and_mixed_literal_cells(self):
+        import itertools
+        values = ["", "a", "  alpha  ", "海风", "000001", "12:34", "a|b", "|", "a||b"]
+        for cells in itertools.product(values, repeat=3):
+            line = "| " + " | ".join(cell.replace("|", r"\|") for cell in cells) + " |"
+            expected = [cell.strip() for cell in cells]
+            self.assertEqual(split_table_row(line, escaped_pipes=True), expected)
+            if any("|" in cell for cell in cells):
+                with self.assertRaises(ValueError):
+                    split_table_row(line)
+            else:
+                self.assertEqual(split_table_row(line), expected)
+
+    def test_unsupported(self):
+        for line in (r"|a\q|", r"|a\\|b|", r"|a\|", "|a`b|", "a|b", "|a|b"):
+            for mode in (False, True):
+                with self.assertRaises(ValueError):
+                    split_table_row(line, escaped_pipes=mode)
 
 
 @unittest.skipUnless(importlib.util.find_spec("openpyxl"), "optional openpyxl")
