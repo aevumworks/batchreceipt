@@ -1,4 +1,4 @@
-"""Check per-page Text-note, URI-link and simple Square declarations in a repeated-page PDF."""
+"""Check per-page Text-note, URI-link and simple Square and vertex declarations in a repeated-page PDF."""
 import argparse
 from decimal import Decimal, InvalidOperation
 import hashlib
@@ -86,6 +86,27 @@ def declarations(raw):
                         raise ValueError("invalid Square color")
                     colors.append(rgb)
                 digest=tuple(colors)
+            elif kind in (NameObject("/Polygon"),NameObject("/PolyLine")):
+                # Narrow geometry-only declaration subset, not an appearance
+                # renderer. Preserve the ordered coordinates and intent.
+                allowed={"/Type","/Subtype","/Rect","/F","/P","/Vertices","/IT"}
+                if set(a)-allowed:
+                    raise ValueError("unsupported vertex annotation declaration")
+                vertices=a.get("/Vertices")
+                if vertices is None:
+                    raise ValueError("missing vertices")
+                vertices=vertices.get_object()
+                minimum=6 if kind==NameObject("/Polygon") else 4
+                if (not isinstance(vertices,ArrayObject) or not minimum<=len(vertices)<=4096
+                        or len(vertices)%2 or any(not isinstance(v,(NumberObject,FloatObject)) for v in vertices)):
+                    raise ValueError("bounded vertex coordinate pairs required")
+                points=tuple(Decimal(str(v)) for v in vertices)
+                if any(not v.is_finite() for v in points):
+                    raise ValueError("invalid vertex coordinates")
+                intent=a.get("/IT")
+                if intent is not None and not isinstance(intent,NameObject):
+                    raise ValueError("invalid annotation intent")
+                digest=(points,None if intent is None else str(intent))
             else:
                 raise ValueError("unsupported annotation subtype")
             records.append((str(kind),coords,int(flags),digest))

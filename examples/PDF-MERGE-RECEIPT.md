@@ -212,7 +212,7 @@ python -m examples.pdf_annotation_occurrence_receipt source.pdf candidate.pdf --
 
 This separate checker verifies a pinned source's occurrence-by-occurrence
 ordered annotation declarations (subtype, rectangle, flag bits, literal
-note text or URI digest; see the simple Square extension below). It preserves duplicate page positions, rejects
+note text or URI digest; see the simple Square and vertex extensions below). It preserves duplicate page positions, rejects
 same-count wrong note/URI values, and reports only mismatch positions
 and counts. Unsupported annotation subtypes, internal destinations,
 encrypted inputs and excessive sizes are refused. No annotations,
@@ -273,3 +273,35 @@ reported as different. Existing Text/URI and widget checks remain intact.
 ```sh
 python -B -m unittest examples.test_pdf_square_occurrence_receipt
 ```
+
+### Polygon and polyline vertex declarations
+
+The same receipt now checks a narrow geometry-only subset of
+`/Polygon` and `/PolyLine`: ordered decimal coordinate pairs, annotation
+intent, rectangle, subtype and flags. Unsupported appearance, border or
+other annotation declarations are refused. Numeric comparison is over
+decoded pypdf values, not lexical spelling or arbitrary-precision PDF
+token parsing. It does not validate rendered appearances or drawing
+accuracy.
+
+In [pypdf #4770](https://github.com/py-pdf/pypdf/issues/4770) the author
+already plans a fix. Independently construct the approved PDF using
+explicit float coordinates rather than the high-level Polygon/PolyLine
+constructors, and compare its declarations with the producer's file.
+With native pypdf 6.21.4 and 7.4.2, each 24-case synthetic replay preserves
+rectangles and counts but 20 fractional vertex rosters differ; four
+integer controls match. The approved-source replay checks all 24 exact
+rosters and rejects deliberately reordered vertices and unsupported
+declarations. This is local evidence, not a production prevalence estimate.
+
+```sh
+python -B -m examples.pdf_vertex_occurrence_replay
+python -B -m unittest examples.test_pdf_vertex_occurrence_receipt
+```
+
+Captured decoded declarations and results:
+[6.21.4](pdf-vertices-6214-observed.json),
+[7.4.2](pdf-vertices-742-observed.json).
+No files are modified by the receipt. The source PDF must represent the
+independent approved coordinates, not be made with the same lossy
+constructor and then accepted as its own reference.
