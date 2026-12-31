@@ -1,0 +1,512 @@
+{
+  "cases": [
+    {
+      "case": "approved",
+      "exit": 0,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": true,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "reordered",
+      "exit": 0,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": true,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "lost_duplicate",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": false
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "lost_translation",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": false,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "changed_translation",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": false,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "ja": "\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "empty_tags",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": false
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": []
+        }
+      }
+    },
+    {
+      "case": "absent_tags",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": false
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": null
+        }
+      }
+    },
+    {
+      "case": "empty_caption",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": false,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "duplicate_language",
+      "exit": 2,
+      "report": {
+        "reason": "ValueError",
+        "status": "unavailable"
+      }
+    },
+    {
+      "case": "no_xmp",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": false,
+          "pixels": true,
+          "tags": false
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": null,
+          "tags": null
+        }
+      }
+    },
+    {
+      "case": "resave",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": false,
+          "pixels": true,
+          "tags": false
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": null,
+          "tags": null
+        }
+      }
+    },
+    {
+      "case": "empty_tags_accept",
+      "exit": 0,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": []
+        },
+        "matched": true,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": []
+        }
+      }
+    },
+    {
+      "case": "absent_tags_accept",
+      "exit": 0,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": null
+        },
+        "matched": true,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": null
+        }
+      }
+    },
+    {
+      "case": "empty_caption_accept",
+      "exit": 0,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": true,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": true,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "duplicate_packet",
+      "exit": 2,
+      "report": {
+        "reason": "ValueError",
+        "status": "unavailable"
+      }
+    },
+    {
+      "case": "wrong_pixels",
+      "exit": 1,
+      "report": {
+        "axes": {
+          "captions": true,
+          "pixels": false,
+          "tags": true
+        },
+        "expected": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        },
+        "matched": false,
+        "observed": {
+          "captions": {
+            "ja": "\u591c\u306e\u6e2f",
+            "x-default": "Harbor",
+            "zh-CN": "\u591c\u6e2f"
+          },
+          "tags": [
+            "night",
+            "night",
+            "\u591c\u666f",
+            "\u6e2f\u53e3"
+          ]
+        }
+      }
+    },
+    {
+      "case": "wrong_pin",
+      "exit": 2,
+      "report": {
+        "reason": "ValueError",
+        "status": "unavailable"
+      }
+    }
+  ],
+  "identical_pixels": 11,
+  "pillow": "13.0.0"
+}

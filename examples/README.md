@@ -7,6 +7,8 @@ another workflow engine.
 
 ## Check audiobook chapter delivery
 
+[PNG XMP receipt](PNG-XMP-RECEIPT.md) checks literal tag multiplicity and localized captions independently of decoded pixels.
+
 [M4B chapter receipt](M4B-CHAPTER-RECEIPT.md) uses exact rational timing and ordered titles; six native deliveries show that equal decoded audio does not prove correct navigation.
 
 [Complete M4B delivery contract](M4B-DELIVERY-RECEIPT.md) combines audio, chapters and cover under one independently pinned approval.
