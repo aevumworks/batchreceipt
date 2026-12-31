@@ -9,6 +9,8 @@ another workflow engine.
 
 [M4B chapter receipt](M4B-CHAPTER-RECEIPT.md) uses exact rational timing and ordered titles; six native deliveries show that equal decoded audio does not prove correct navigation.
 
+[Complete M4B delivery contract](M4B-DELIVERY-RECEIPT.md) combines audio, chapters and cover under one independently pinned approval.
+
 [M4B cover receipt](M4B-COVER-RECEIPT.md) compares the independently approved PNG with the attached cover’s decoded dimensions and RGBA; eight native deliveries demonstrate why correct audio is not sufficient.
 
 ## Check an explicit PNG description clear

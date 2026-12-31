@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "axes": {
+        "audio": true,
+        "chapters": true,
+        "cover": true
+      },
+      "case": "case000",
+      "exit": 0
+    },
+    {
+      "axes": {
+        "audio": true,
+        "chapters": false,
+        "cover": true
+      },
+      "case": "case001",
+      "exit": 1
+    },
+    {
+      "axes": {
+        "audio": true,
+        "chapters": true,
+        "cover": false
+      },
+      "case": "case010",
+      "exit": 1
+    },
+    {
+      "axes": {
+        "audio": true,
+        "chapters": false,
+        "cover": false
+      },
+      "case": "case011",
+      "exit": 1
+    },
+    {
+      "axes": {
+        "audio": false,
+        "chapters": true,
+        "cover": true
+      },
+      "case": "case100",
+      "exit": 1
+    },
+    {
+      "axes": {
+        "audio": false,
+        "chapters": false,
+        "cover": true
+      },
+      "case": "case101",
+      "exit": 1
+    },
+    {
+      "axes": {
+        "audio": false,
+        "chapters": true,
+        "cover": false
+      },
+      "case": "case110",
+      "exit": 1
+    },
+    {
+      "axes": {
+        "audio": false,
+        "chapters": false,
+        "cover": false
+      },
+      "case": "case111",
+      "exit": 1
+    }
+  ],
+  "wrong_contract_pin": 2,
+  "wrong_source_pin": 2
+}
