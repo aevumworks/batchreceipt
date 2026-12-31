@@ -5,6 +5,10 @@ The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
+## Check an explicit PNG description clear
+
+[PNG description state receipt](PNG-DESCRIPTION-RECEIPT.md) distinguishes empty, absent and retained captions while independently checking decoded RGB identity.
+
 ## Check bilingual PDF table cell text
 
 [Ordered PDF cell receipt](PDF-CELL-TEXT-RECEIPT.md) compares text and table shape with an independent approved matrix; native observations expose reversed Arabic words even with correct IDs and amounts.

@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "case": "empty",
+      "description_matches": true,
+      "exit": 0,
+      "expected": "",
+      "expected_description": {
+        "present": true,
+        "value": ""
+      },
+      "matched": true,
+      "observed_description": {
+        "present": true,
+        "value": ""
+      },
+      "pixel_matches": true
+    },
+    {
+      "case": "absent",
+      "description_matches": false,
+      "exit": 1,
+      "expected": "",
+      "expected_description": {
+        "present": true,
+        "value": ""
+      },
+      "matched": false,
+      "observed_description": {
+        "present": false,
+        "value": null
+      },
+      "pixel_matches": true
+    },
+    {
+      "case": "absent",
+      "description_matches": true,
+      "exit": 0,
+      "expected": null,
+      "expected_description": {
+        "present": false,
+        "value": null
+      },
+      "matched": true,
+      "observed_description": {
+        "present": false,
+        "value": null
+      },
+      "pixel_matches": true
+    },
+    {
+      "case": "old",
+      "description_matches": false,
+      "exit": 1,
+      "expected": "",
+      "expected_description": {
+        "present": true,
+        "value": ""
+      },
+      "matched": false,
+      "observed_description": {
+        "present": true,
+        "value": "old caption"
+      },
+      "pixel_matches": true
+    },
+    {
+      "case": "unicode",
+      "description_matches": true,
+      "exit": 0,
+      "expected": "\u4e2d\u6587",
+      "expected_description": {
+        "present": true,
+        "value": "\u4e2d\u6587"
+      },
+      "matched": true,
+      "observed_description": {
+        "present": true,
+        "value": "\u4e2d\u6587"
+      },
+      "pixel_matches": true
+    },
+    {
+      "case": "empty-text",
+      "description_matches": true,
+      "exit": 0,
+      "expected": "",
+      "expected_description": {
+        "present": true,
+        "value": ""
+      },
+      "matched": true,
+      "observed_description": {
+        "present": true,
+        "value": ""
+      },
+      "pixel_matches": true
+    },
+    {
+      "case": "changed-pixel",
+      "description_matches": true,
+      "exit": 1,
+      "expected": "",
+      "expected_description": {
+        "present": true,
+        "value": ""
+      },
+      "matched": false,
+      "observed_description": {
+        "present": true,
+        "value": ""
+      },
+      "pixel_matches": false
+    },
+    {
+      "case": "default-save",
+      "description_matches": false,
+      "exit": 1,
+      "expected": "",
+      "expected_description": {
+        "present": true,
+        "value": ""
+      },
+      "matched": false,
+      "observed_description": {
+        "present": false,
+        "value": null
+      },
+      "pixel_matches": true
+    }
+  ],
+  "input_bytes_unchanged": true,
+  "pillow": "13.0.0",
+  "unavailable": [
+    {
+      "case": "wrong-pin",
+      "exit": 2
+    }
+  ]
+}
