@@ -5,6 +5,10 @@ The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
+## Check audiobook chapter delivery
+
+[M4B chapter receipt](M4B-CHAPTER-RECEIPT.md) uses exact rational timing and ordered titles; six native deliveries show that equal decoded audio does not prove correct navigation.
+
 ## Check an explicit PNG description clear
 
 [PNG description state receipt](PNG-DESCRIPTION-RECEIPT.md) distinguishes empty, absent and retained captions while independently checking decoded RGB identity.

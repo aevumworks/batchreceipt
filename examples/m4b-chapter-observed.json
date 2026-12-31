@@ -1,0 +1,184 @@
+{
+  "cases": [
+    {
+      "approved_chapters": 3,
+      "audio_pcm_equal": true,
+      "case": "exact",
+      "count_matches": true,
+      "different": [],
+      "exit": 0,
+      "matched": true,
+      "observed_chapters": 3,
+      "observed_ranges_seconds": [
+        [
+          "0",
+          "5/4"
+        ],
+        [
+          "5/4",
+          "15/4"
+        ],
+        [
+          "15/4",
+          "6"
+        ]
+      ]
+    },
+    {
+      "approved_chapters": 3,
+      "audio_pcm_equal": true,
+      "case": "dropped",
+      "count_matches": false,
+      "different": [],
+      "exit": 1,
+      "matched": false,
+      "observed_chapters": 0,
+      "observed_ranges_seconds": []
+    },
+    {
+      "approved_chapters": 3,
+      "audio_pcm_equal": true,
+      "case": "shifted",
+      "count_matches": true,
+      "different": [
+        {
+          "fields": [
+            "end"
+          ],
+          "index": 0
+        },
+        {
+          "fields": [
+            "start"
+          ],
+          "index": 1
+        }
+      ],
+      "exit": 1,
+      "matched": false,
+      "observed_chapters": 3,
+      "observed_ranges_seconds": [
+        [
+          "0",
+          "3/2"
+        ],
+        [
+          "3/2",
+          "15/4"
+        ],
+        [
+          "15/4",
+          "6"
+        ]
+      ]
+    },
+    {
+      "approved_chapters": 3,
+      "audio_pcm_equal": true,
+      "case": "renamed",
+      "count_matches": true,
+      "different": [
+        {
+          "fields": [
+            "title"
+          ],
+          "index": 1
+        }
+      ],
+      "exit": 1,
+      "matched": false,
+      "observed_chapters": 3,
+      "observed_ranges_seconds": [
+        [
+          "0",
+          "5/4"
+        ],
+        [
+          "5/4",
+          "15/4"
+        ],
+        [
+          "15/4",
+          "6"
+        ]
+      ]
+    },
+    {
+      "approved_chapters": 3,
+      "audio_pcm_equal": true,
+      "case": "swapped-titles",
+      "count_matches": true,
+      "different": [
+        {
+          "fields": [
+            "title"
+          ],
+          "index": 0
+        },
+        {
+          "fields": [
+            "title"
+          ],
+          "index": 2
+        }
+      ],
+      "exit": 1,
+      "matched": false,
+      "observed_chapters": 3,
+      "observed_ranges_seconds": [
+        [
+          "0",
+          "5/4"
+        ],
+        [
+          "5/4",
+          "15/4"
+        ],
+        [
+          "15/4",
+          "6"
+        ]
+      ]
+    },
+    {
+      "approved_chapters": 3,
+      "audio_pcm_equal": true,
+      "case": "submillisecond",
+      "count_matches": true,
+      "different": [
+        {
+          "fields": [
+            "end"
+          ],
+          "index": 0
+        },
+        {
+          "fields": [
+            "start"
+          ],
+          "index": 1
+        }
+      ],
+      "exit": 1,
+      "matched": false,
+      "observed_chapters": 3,
+      "observed_ranges_seconds": [
+        [
+          "0",
+          "5/4"
+        ],
+        [
+          "5/4",
+          "15/4"
+        ],
+        [
+          "15/4",
+          "6"
+        ]
+      ]
+    }
+  ],
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "inputs_unchanged": true,
+  "wrong_pin_exit": 2
+}
