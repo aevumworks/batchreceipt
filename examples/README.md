@@ -37,6 +37,8 @@ another workflow engine.
 
 [PDF attachment delivery](PDF-ATTACHMENT-DELIVERY.md) checks exact named embedded payloads independently of update status or document appearance.
 
+[PDF Dublin Core metadata receipt](PDF-XMP-DC-RECEIPT.md) distinguishes legacy attributes and canonical XMP declarations after a metadata update or clear.
+
 [Literal PDF whitespace receipt](PDF-SPACE-WIDTH-RECEIPT.md) compares approved text to a pinned page and extraction option; native two-version replay measures spaces lost or inserted.
 
 [Ordered PDF cell receipt](PDF-CELL-TEXT-RECEIPT.md) compares text and table shape with an independent approved matrix; native observations expose reversed Arabic words even with correct IDs and amounts.

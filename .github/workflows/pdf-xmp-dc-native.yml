@@ -1,0 +1,30 @@
+name: Native PDF Dublin Core declarations
+on:
+  push:
+    paths: ['examples/pdf_xmp_dc*.py','examples/test_pdf_xmp_dc_receipt.py','examples/pdf-xmp-dc-*-observed.json','.github/workflows/pdf-xmp-dc-native.yml']
+  pull_request:
+    paths: ['examples/pdf_xmp_dc*.py','examples/test_pdf_xmp_dc_receipt.py','examples/pdf-xmp-dc-*-observed.json','.github/workflows/pdf-xmp-dc-native.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - version: '6.21.4'
+            capture: '6214'
+          - version: '7.4.2'
+            capture: '742'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pypdf==${{ matrix.version }}
+      - run: |
+          python -B -m examples.pdf_xmp_dc_replay > actual.json
+          cmp actual.json examples/pdf-xmp-dc-${{ matrix.capture }}-observed.json
+          python -S -B -m unittest examples.test_pdf_xmp_dc_receipt
