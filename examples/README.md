@@ -416,3 +416,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [MUX stream identity](MUX-STREAM-IDENTITY.md): independently verify selected video and audio stream content.
 
 [PPTX freeform vertices](PPTX-FREEFORM-RECEIPT.md) checks ordered slide-space coordinates against an independent plan.
+
+[Pandoc list-tree receipt](PANDOC-LIST-TREE-RECEIPT.md) verifies nested ordered starts and styles across a Markdown handoff.

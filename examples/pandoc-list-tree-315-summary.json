@@ -1,0 +1,6 @@
+{
+  "cases": 20,
+  "matches": 5,
+  "pandoc": "pandoc 3.15",
+  "rows_sha256": "028dbd7b04e87450788f552608fe73b9586849f6aec8612fad1b313c5f41de43"
+}

@@ -1,0 +1,30 @@
+name: Native Pandoc list-tree round trip
+on:
+  push:
+    paths: ['examples/pandoc_list_tree*.py','examples/test_pandoc_list_tree_receipt.py','examples/pandoc-list-tree-*-summary.json','.github/workflows/pandoc-list-tree-native.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_pandoc_list_tree_receipt
+      - run: |
+          python -m pip install pypandoc-binary==1.17
+          p=$(python -c "import pypandoc,pathlib; print(pathlib.Path(pypandoc.__file__).parent/'files'/'pandoc')")
+          python -B -m examples.pandoc_list_tree_replay "$p" --summary > actual39.json
+          cmp actual39.json examples/pandoc-list-tree-39-summary.json
+      - run: |
+          curl -fsSL --max-time 90 https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz -o "$RUNNER_TEMP/pandoc.tar.gz"
+          echo "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac  $RUNNER_TEMP/pandoc.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/pandoc.tar.gz" -C "$RUNNER_TEMP" pandoc-3.15/bin/pandoc
+          python -B -m examples.pandoc_list_tree_replay "$RUNNER_TEMP/pandoc-3.15/bin/pandoc" --summary > actual315.json
+          cmp actual315.json examples/pandoc-list-tree-315-summary.json
