@@ -1,0 +1,138 @@
+{
+  "approved": [
+    [
+      "ID",
+      "Description",
+      "Amount"
+    ],
+    [
+      "0007",
+      "VALUE \u0642\u064a\u0645\u0629",
+      "12.34"
+    ],
+    [
+      "0008",
+      "VALUE \u0643\u062a\u0627\u0628",
+      "12.34"
+    ],
+    [
+      "0009",
+      "VALUE \u0645\u062f\u064a\u0646\u0629",
+      "12.34"
+    ]
+  ],
+  "cell_rectangle": [
+    [
+      "ID",
+      "",
+      "Description",
+      "",
+      "Amount"
+    ],
+    [
+      "0007",
+      "",
+      "VALUE \u0642\u064a\u0645\u062912.34",
+      null,
+      null
+    ],
+    [
+      "0008",
+      "",
+      "VALUE \u0643\u062a\u0627\u062812.34",
+      null,
+      null
+    ],
+    [
+      "0009",
+      "",
+      "VALUE \u0645\u062f\u064a\u0646\u062912.34",
+      null,
+      null
+    ]
+  ],
+  "exact_rectangle": {
+    "different_cells": [],
+    "expected_shape": [
+      4,
+      3
+    ],
+    "matched": false,
+    "observed_shape": [
+      4,
+      5
+    ],
+    "shape_matches": false
+  },
+  "exact_table": {
+    "different_cells": [],
+    "expected_shape": [
+      4,
+      3
+    ],
+    "matched": false,
+    "observed_shape": [
+      4,
+      5
+    ],
+    "shape_matches": false
+  },
+  "input_unchanged": true,
+  "presentation_rectangle": {
+    "different_cells": [],
+    "expected_shape": [
+      4,
+      3
+    ],
+    "matched": false,
+    "observed_shape": [
+      4,
+      5
+    ],
+    "shape_matches": false
+  },
+  "presentation_table": {
+    "different_cells": [],
+    "expected_shape": [
+      4,
+      3
+    ],
+    "matched": false,
+    "observed_shape": [
+      4,
+      5
+    ],
+    "shape_matches": false
+  },
+  "pymupdf": "2.3",
+  "table": [
+    [
+      "ID",
+      "",
+      "Description",
+      "",
+      "Amount"
+    ],
+    [
+      "0007",
+      "",
+      "VALUE \ufe94\ufee4\ufef4\ufed7 12.34",
+      null,
+      null
+    ],
+    [
+      "0008",
+      "",
+      "VALUE \ufe8f\ufe8e\ufe98\ufedb 12.34",
+      null,
+      null
+    ],
+    [
+      "0009",
+      "",
+      "VALUE \ufe94\ufee8\ufef3\ufeaa\ufee3 12.34",
+      null,
+      null
+    ]
+  ]
+}
