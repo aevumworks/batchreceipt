@@ -5,9 +5,13 @@ The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
-## Check audiobook chapter delivery
+## Check photo archive metadata
+
+[Explicit photo/XMP pair receipt](PHOTO-XMP-PAIR-RECEIPT.md) catches sidecar swaps across folders with identical basenames, using actual no-install JPEG examples.
 
 [PNG XMP receipt](PNG-XMP-RECEIPT.md) checks literal tag multiplicity and localized captions independently of decoded pixels.
+
+## Check audiobook chapter delivery
 
 [M4B chapter receipt](M4B-CHAPTER-RECEIPT.md) uses exact rational timing and ordered titles; six native deliveries show that equal decoded audio does not prove correct navigation.
 

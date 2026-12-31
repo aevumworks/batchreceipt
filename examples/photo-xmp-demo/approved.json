@@ -1,0 +1,29 @@
+[
+  {
+    "captions": {
+      "x-default": "Harbor",
+      "zh-CN": "\u591c\u6e2f"
+    },
+    "id": "A",
+    "photo": "A/IMG.jpg",
+    "sidecar": "A/IMG.jpg.xmp",
+    "source_sha256": "05ed0e89fd0f8d6be9a0b198c6bcc3b86f1a0170d018c2390a6d62255bb4ecde",
+    "tags": [
+      "\u6e2f\u53e3",
+      "night"
+    ]
+  },
+  {
+    "captions": {
+      "ja": "\u4e18",
+      "x-default": "Hill"
+    },
+    "id": "B",
+    "photo": "B/IMG.jpg",
+    "sidecar": "B/IMG.jpg.xmp",
+    "source_sha256": "8a69e7a9ef4ad756299d3c5087736bf870e46dad4c62c43544b3f4c6cc3a1dc9",
+    "tags": [
+      "mountain"
+    ]
+  }
+]

@@ -1,0 +1,247 @@
+{
+  "cases": [
+    {
+      "case": "intact",
+      "exit": 0,
+      "report": {
+        "exit": 0,
+        "matched": true,
+        "rows": [
+          {
+            "id": "A",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "A/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          }
+        ]
+      }
+    },
+    {
+      "case": "swapped_sidecars",
+      "exit": 1,
+      "report": {
+        "exit": 1,
+        "matched": false,
+        "rows": [
+          {
+            "id": "A",
+            "metadata_axes": {
+              "captions": false,
+              "tags": false
+            },
+            "photo": "A/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": false,
+            "status": "different"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": false,
+              "tags": false
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": false,
+            "status": "different"
+          }
+        ]
+      }
+    },
+    {
+      "case": "missing_sidecar",
+      "exit": 1,
+      "report": {
+        "exit": 1,
+        "matched": false,
+        "rows": [
+          {
+            "id": "A",
+            "photo": "A/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": false,
+            "sidecar_status": "missing",
+            "status": "different"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          }
+        ]
+      }
+    },
+    {
+      "case": "changed_photo",
+      "exit": 1,
+      "report": {
+        "exit": 1,
+        "matched": false,
+        "rows": [
+          {
+            "id": "A",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "A/IMG.jpg",
+            "photo_matches": false,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "different"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          }
+        ]
+      }
+    },
+    {
+      "case": "reordered_tags",
+      "exit": 0,
+      "report": {
+        "exit": 0,
+        "matched": true,
+        "rows": [
+          {
+            "id": "A",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "A/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          }
+        ]
+      }
+    },
+    {
+      "case": "invalid_xml",
+      "exit": 2,
+      "report": {
+        "exit": 2,
+        "matched": false,
+        "rows": [
+          {
+            "id": "A",
+            "photo": "A/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": null,
+            "sidecar_status": "ParseError",
+            "status": "unavailable"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": true,
+            "status": "matched"
+          }
+        ]
+      }
+    },
+    {
+      "case": "shared_sidecar",
+      "exit": 1,
+      "report": {
+        "exit": 1,
+        "matched": false,
+        "rows": [
+          {
+            "id": "A",
+            "metadata_axes": {
+              "captions": true,
+              "tags": true
+            },
+            "photo": "A/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "A/IMG.jpg.xmp",
+            "sidecar_matches": false,
+            "sidecar_status": "shared_file_identity",
+            "status": "different"
+          },
+          {
+            "id": "B",
+            "metadata_axes": {
+              "captions": false,
+              "tags": false
+            },
+            "photo": "B/IMG.jpg",
+            "photo_matches": true,
+            "sidecar": "B/IMG.jpg.xmp",
+            "sidecar_matches": false,
+            "sidecar_status": "shared_file_identity",
+            "status": "different"
+          }
+        ]
+      }
+    },
+    {
+      "case": "wrong_pin",
+      "exit": 2,
+      "report": {
+        "reason": "ValueError",
+        "status": "unavailable"
+      }
+    }
+  ],
+  "inputs_unchanged": true
+}

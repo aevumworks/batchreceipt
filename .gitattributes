@@ -9,3 +9,8 @@ examples/save_receipt.sh text eol=lf
 
 # Pinned literal CSV example must retain LF.
 examples/csv-literal-demo.csv text eol=lf
+
+# Pinned photo/XMP demo input bytes.
+examples/photo-xmp-demo/approved.json text eol=lf
+examples/photo-xmp-demo/**/*.jpg binary
+examples/photo-xmp-demo/**/*.xmp text eol=lf
