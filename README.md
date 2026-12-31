@@ -75,6 +75,7 @@ Expect exit 1 and `retry_candidates: ["b"]` even though the fictional producer e
 | Need | Trial / guide (development source) |
 | --- | --- |
 | Batch model/API outputs, without making API calls | `python -S -B -m examples.try_batch_recovery` · [Guide](examples/BATCH-ID-RECEIPT.md) |
+| Exact sender-to-receiver handoff | [Combined artifact and transport acceptance](examples/DELIVERY-CHAIN.md) |
 | Workbook delivery | `python -m pip install openpyxl==3.1.5`, then `python -B -m examples.try_xlsx_batch` · [Guide](examples/XLSX-BATCH-REVIEW.md) |
 | Exact CSV-to-XLSX conversion | [Literal row-major writer](examples/CSV-LITERAL-XLSX.md) |
 | Word bookmark navigation | `python -S -B -m examples.try_docx_bookmark_batch` · [Guide](examples/DOCX-BOOKMARK-RECEIPT.md) |

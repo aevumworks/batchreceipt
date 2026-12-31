@@ -5,6 +5,10 @@ The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
+## Check the complete delivery chain
+
+[Artifact and transport acceptance](DELIVERY-CHAIN.md) combines BatchReceipt and PackReceipt against separately approved contracts; six actual CLI controls distinguish sender failure from changed transport.
+
 ## Check photo archive metadata
 
 [Photo capture-time receipt](PHOTO-CAPTURE-TIME-RECEIPT.md) checks the original timestamp, offset and fractional precision separately from pixel equality.

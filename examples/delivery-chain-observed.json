@@ -1,0 +1,97 @@
+{
+  "automatic_publication": false,
+  "cases": [
+    {
+      "all_three_match": true,
+      "case": "complete",
+      "pack_counts": {
+        "added": 0,
+        "modified": 0,
+        "moved": 0,
+        "removed": 0,
+        "unchanged": 2
+      },
+      "producer_exit": 0,
+      "receiver_batch_exit": 0,
+      "sender_batch_exit": 0,
+      "transport_pack_exit": 0
+    },
+    {
+      "all_three_match": false,
+      "case": "missing_before_freeze",
+      "pack_counts": {
+        "added": 0,
+        "modified": 0,
+        "moved": 0,
+        "removed": 0,
+        "unchanged": 1
+      },
+      "producer_exit": 0,
+      "receiver_batch_exit": 1,
+      "sender_batch_exit": 1,
+      "transport_pack_exit": 0
+    },
+    {
+      "all_three_match": false,
+      "case": "swapped_before_freeze",
+      "pack_counts": {
+        "added": 0,
+        "modified": 0,
+        "moved": 0,
+        "removed": 0,
+        "unchanged": 2
+      },
+      "producer_exit": 0,
+      "receiver_batch_exit": 1,
+      "sender_batch_exit": 1,
+      "transport_pack_exit": 0
+    },
+    {
+      "all_three_match": false,
+      "case": "content_changed_in_transit",
+      "pack_counts": {
+        "added": 0,
+        "modified": 1,
+        "moved": 0,
+        "removed": 0,
+        "unchanged": 1
+      },
+      "producer_exit": 0,
+      "receiver_batch_exit": 0,
+      "sender_batch_exit": 0,
+      "transport_pack_exit": 1
+    },
+    {
+      "all_three_match": false,
+      "case": "missing_in_transit",
+      "pack_counts": {
+        "added": 0,
+        "modified": 0,
+        "moved": 0,
+        "removed": 1,
+        "unchanged": 1
+      },
+      "producer_exit": 0,
+      "receiver_batch_exit": 1,
+      "sender_batch_exit": 0,
+      "transport_pack_exit": 1
+    },
+    {
+      "all_three_match": false,
+      "case": "extra_in_transit",
+      "pack_counts": {
+        "added": 1,
+        "modified": 0,
+        "moved": 0,
+        "removed": 0,
+        "unchanged": 2
+      },
+      "producer_exit": 0,
+      "receiver_batch_exit": 1,
+      "sender_batch_exit": 0,
+      "transport_pack_exit": 1
+    }
+  ],
+  "scope": "invented_local_delivery_two_independent_contracts",
+  "wrong_manifest_pin_refused": true
+}

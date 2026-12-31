@@ -1,0 +1,27 @@
+name: Cross-project artifact and transport acceptance
+on:
+  push:
+    paths: ['.github/workflows/delivery-chain.yml','examples/try_delivery_chain.py','examples/check_delivery_chain.py','examples/delivery-chain-observed.json','examples/DELIVERY-CHAIN.md','batchreceipt.py','fixture.py','example.json']
+  pull_request:
+    paths: ['.github/workflows/delivery-chain.yml','examples/try_delivery_chain.py','examples/check_delivery_chain.py','examples/delivery-chain-observed.json','examples/DELIVERY-CHAIN.md','batchreceipt.py','fixture.py','example.json']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          root="$(mktemp -d)"
+          curl -fsSL --max-time 40 https://codeload.github.com/aevumworks/packreceipt/zip/293af7b504cf9d2cec4511a91830d2fd8e667d90 -o "$root/pack.zip"
+          unzip -q "$root/pack.zip" -d "$root"
+          pack="$root/packreceipt-293af7b504cf9d2cec4511a91830d2fd8e667d90"
+          (cd "$pack"; git init -q; git add -f .; test "$(git write-tree)" = 8e33dbecc3dba2134388b966d9833567b1b0b8a9)
+          python -S -B -m examples.try_delivery_chain --packreceipt-root "$pack" > actual.json
+          cmp actual.json examples/delivery-chain-observed.json
