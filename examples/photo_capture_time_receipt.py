@@ -44,6 +44,35 @@ def read_fields(path):
         nested=exif.get_ifd(34665)
         return {k:nested.get(v) for k,v in TAG.items()}
 
+def read_container_fields(path):
+    """Read selected nested ASCII declarations from static PNG or classic TIFF."""
+    from examples.exif_transform_labels import png_exif_payload
+    from examples.tiff_page_metadata_receipt import TIFF, read
+    raw=read(path)
+    empty={k:None for k in TAG}
+    if raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raw=png_exif_payload(raw)
+        if raw is None: return empty
+    elif raw[:2] not in (b"II",b"MM"):
+        raise ValueError("container reader supports static PNG/classic TIFF")
+    t=TIFF(raw)
+    root,following=t.ifd(t.root)
+    if following or any(tag in root for tag in TAG.values()):
+        raise ValueError("unsupported page chain or root timestamp")
+    if 34665 not in root: return empty
+    typ,count,offset,_=root[34665]
+    if (typ,count)!=(4,1): raise ValueError("invalid EXIF IFD")
+    nested,following=t.ifd(offset)
+    if following: raise ValueError("unsupported EXIF page chain")
+    for key,tag in TAG.items():
+        status,_=t.text(nested,tag)
+        if status=="present":
+            _,n,value,inline=nested[tag]
+            pos=inline if n<=4 else value
+            empty[key]=t.data[pos:pos+n-1].decode("ascii")
+    return empty
+
+
 def review(plan,observed):
     if not isinstance(plan,dict) or set(plan)!=set(TAG) or plan["datetime_original"] is None or plan["offset_time_original"] is None:
         raise ValueError("explicit approved date, offset and fraction (or null) required")
@@ -58,11 +87,13 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("image",type=Path);p.add_argument("plan",type=Path)
     p.add_argument("--require-plan-sha256",required=True)
+    p.add_argument("--reader",choices=("pillow","container"),default="pillow")
     a=p.parse_args()
     try:
         with a.plan.open("rb") as f: raw=f.read(4097)
         if len(raw)>4096 or hashlib.sha256(raw).hexdigest()!=a.require_plan_sha256: raise ValueError("plan mismatch")
-        result=review(json.loads(raw,object_pairs_hook=unique),read_fields(a.image))
+        reader=read_container_fields if a.reader=="container" else read_fields
+        result=review(json.loads(raw,object_pairs_hook=unique),reader(a.image))
     except (OSError,ValueError,TypeError,OverflowError,ImportError):
         p.exit(2,"capture-time evidence unavailable\n")
     print(json.dumps(result,sort_keys=True))

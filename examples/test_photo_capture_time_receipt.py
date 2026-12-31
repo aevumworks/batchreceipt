@@ -1,6 +1,6 @@
 import hashlib,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from examples.photo_capture_time_receipt import TAG,instant,read_fields,review
+from examples.photo_capture_time_receipt import TAG,instant,read_fields,read_container_fields,review
 try:
     from PIL import Image
 except ImportError:
@@ -30,6 +30,17 @@ class CaptureTimeTest(unittest.TestCase):
                             ("datetime_original","2026:02:30 12:00:00"),("subsec_time_original","1234567890")]:
             with self.subTest(field=field,value=value),self.assertRaises(ValueError):instant({**PLAN,field:value})
 
+    def test_no_install_demo(self):
+        root=Path(__file__).with_name("photo-time-demo")
+        pin="0a48883eb03202cee69ece43e77c2ee07ae109fab388a70c48252e52365f82f0"
+        p=root/"plan.json"
+        self.assertEqual(hashlib.sha256(p.read_bytes()).hexdigest(),pin)
+        for name in ("exact","date_only","shift"):
+            f=root/(name+".png")
+            self.assertEqual(read_container_fields(f),CONTROLS[name])
+            proc=subprocess.run([sys.executable,"-S","-B","-m","examples.photo_capture_time_receipt",str(f),str(p),"--require-plan-sha256",pin,"--reader","container"],capture_output=True,timeout=8)
+            self.assertEqual(proc.returncode,0 if name=="exact" else 1,proc.stderr)
+
     @unittest.skipIf(Image is None,"Pillow unavailable")
     def test_native_24_images_and_cli(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -48,6 +59,11 @@ class CaptureTimeTest(unittest.TestCase):
                     proc=subprocess.run([sys.executable,"-B","-m","examples.photo_capture_time_receipt",str(f),str(p),"--require-plan-sha256",pin],capture_output=True,timeout=8)
                     self.assertEqual(proc.returncode,0 if name=="exact" else 1,proc.stderr)
                     self.assertEqual(json.loads(proc.stdout),result)
+                    if fmt in ("PNG","TIFF"):
+                        self.assertEqual(read_container_fields(f),fields)
+                        independent=subprocess.run([sys.executable,"-S","-B","-m","examples.photo_capture_time_receipt",str(f),str(p),"--require-plan-sha256",pin,"--reader","container"],capture_output=True,timeout=8)
+                        self.assertEqual(independent.returncode,proc.returncode,independent.stderr)
+                        self.assertEqual(json.loads(independent.stdout),result)
                     self.assertEqual(f.read_bytes(),data);count+=1
                 self.assertEqual(len(hashes),1)
             self.assertEqual(count,24)

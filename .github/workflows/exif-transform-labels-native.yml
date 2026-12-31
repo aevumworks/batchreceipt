@@ -1,9 +1,9 @@
 name: Native selected EXIF transform labels
 on:
   push:
-    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md','examples/embedded_exif_replay.py','examples/embedded-exif-observed.json','examples/test_png_exif_labels.py','examples/photo_capture_time_receipt.py','examples/test_photo_capture_time_receipt.py','examples/PHOTO-CAPTURE-TIME-RECEIPT.md']
+    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md','examples/embedded_exif_replay.py','examples/embedded-exif-observed.json','examples/test_png_exif_labels.py','examples/photo_capture_time_receipt.py','examples/test_photo_capture_time_receipt.py','examples/PHOTO-CAPTURE-TIME-RECEIPT.md','examples/photo-time-demo/**']
   pull_request:
-    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md','examples/embedded_exif_replay.py','examples/embedded-exif-observed.json','examples/test_png_exif_labels.py','examples/photo_capture_time_receipt.py','examples/test_photo_capture_time_receipt.py','examples/PHOTO-CAPTURE-TIME-RECEIPT.md']
+    paths: ['.github/workflows/exif-transform-labels-native.yml','examples/exif_transform_labels*.py','examples/test_exif_transform_labels.py','examples/exif-transform-labels-observed.json','examples/EXIF-TRANSFORM-LABELS.md','examples/embedded_exif_replay.py','examples/embedded-exif-observed.json','examples/test_png_exif_labels.py','examples/photo_capture_time_receipt.py','examples/test_photo_capture_time_receipt.py','examples/PHOTO-CAPTURE-TIME-RECEIPT.md','examples/photo-time-demo/**']
 permissions:
   contents: read
 jobs:
@@ -26,4 +26,4 @@ jobs:
       - run: |
           python -B -m examples.embedded_exif_replay > embedded-actual.json
           python -c "import json;assert json.load(open('embedded-actual.json'))==json.load(open('examples/embedded-exif-observed.json'))"
-      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('examples.test_photo_capture_time_receipt')); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==3 and not r.skipped else 1)"
+      - run: python -B -c "import unittest; r=unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromName('examples.test_photo_capture_time_receipt')); raise SystemExit(0 if r.wasSuccessful() and r.testsRun==4 and not r.skipped else 1)"

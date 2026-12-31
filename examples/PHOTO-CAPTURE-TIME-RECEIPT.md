@@ -40,3 +40,28 @@ full container validation or metadata/privacy audit; it does not verify
 actual camera time, timezone location, pixels on arbitrary input, or
 the behavior of a photo library's database. Native tests use only
 fictional images with metadata created in temporary files.
+
+## No-install container reader
+
+For a static PNG or single-page classic TIFF, use the independent
+standard-library reader instead of Pillow:
+
+```sh
+python -S -B -m examples.photo_capture_time_receipt photo.png plan.json --require-plan-sha256 APPROVED_SHA256 --reader container
+```
+
+It reads only the selected nested EXIF ASCII declarations; PNG framing is
+checked by the existing static PNG reader. JPEG and WebP still require
+the Pillow reader. The native test verifies both readers and both
+standalone CLI outcomes on all 12 saved PNG/TIFF controls, with the
+independent reader running under Python `-S` (no site packages).
+
+A ready-to-run fictional PNG trio lives in `examples/photo-time-demo`.
+Use its independently fixed approval digest:
+
+```sh
+python -S -B -m examples.photo_capture_time_receipt examples/photo-time-demo/exact.png examples/photo-time-demo/plan.json --require-plan-sha256 0a48883eb03202cee69ece43e77c2ee07ae109fab388a70c48252e52365f82f0 --reader container
+```
+
+Replace `exact.png` with `shift.png` or `date_only.png` to see a
+known mismatch without installing anything.
