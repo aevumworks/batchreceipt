@@ -18,6 +18,9 @@ def digest(path):
 
 def invoke(root,*args):
     env={k:v for k,v in os.environ.items() if k not in ("PYTHONPATH","PYTHONHOME")}
+    # The subprocess boundary carries UTF-8 JSON and diagnostic text.
+    # In particular, Windows redirected stdout may otherwise use cp1252.
+    env["PYTHONIOENCODING"]="utf-8"
     return subprocess.run([sys.executable,*map(str,args)],cwd=root,env=env,capture_output=True,timeout=45)
 
 
