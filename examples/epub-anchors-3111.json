@@ -1,0 +1,653 @@
+{
+  "cases": [
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "inline",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 1
+        }
+      ],
+      "form": "inline",
+      "matched": false,
+      "nested_anchors": 1,
+      "nested_source": true,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "reference",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 1
+        }
+      ],
+      "form": "reference",
+      "matched": false,
+      "nested_anchors": 1,
+      "nested_source": true,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "inline",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 2
+        }
+      ],
+      "form": "inline",
+      "matched": false,
+      "nested_anchors": 2,
+      "nested_source": true,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "reference",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 2
+        }
+      ],
+      "form": "reference",
+      "matched": false,
+      "nested_anchors": 2,
+      "nested_source": true,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "inline",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 3
+        }
+      ],
+      "form": "inline",
+      "matched": false,
+      "nested_anchors": 3,
+      "nested_source": true,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "reference",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 3
+        }
+      ],
+      "form": "reference",
+      "matched": false,
+      "nested_anchors": 3,
+      "nested_source": true,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "external"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "inline",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 1
+        }
+      ],
+      "form": "inline",
+      "matched": false,
+      "nested_anchors": 1,
+      "nested_source": true,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "reference",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 5,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 3,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 1
+        }
+      ],
+      "form": "reference",
+      "matched": false,
+      "nested_anchors": 1,
+      "nested_source": true,
+      "notes": 1,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "inline",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 2
+        }
+      ],
+      "form": "inline",
+      "matched": false,
+      "nested_anchors": 2,
+      "nested_source": true,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "reference",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 8,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 6,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 2
+        }
+      ],
+      "form": "reference",
+      "matched": false,
+      "nested_anchors": 2,
+      "nested_source": true,
+      "notes": 2,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "inline",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 3
+        }
+      ],
+      "form": "inline",
+      "matched": false,
+      "nested_anchors": 3,
+      "nested_source": true,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 0
+        }
+      ],
+      "form": "reference",
+      "matched": true,
+      "nested_anchors": 0,
+      "nested_source": false,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    },
+    {
+      "anchors": 11,
+      "documents": [
+        {
+          "anchors": 2,
+          "member": "EPUB/nav.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 0,
+          "member": "EPUB/text/title_page.xhtml",
+          "nested_anchors": 0
+        },
+        {
+          "anchors": 9,
+          "member": "EPUB/text/ch001.xhtml",
+          "nested_anchors": 3
+        }
+      ],
+      "form": "reference",
+      "matched": false,
+      "nested_anchors": 3,
+      "nested_source": true,
+      "notes": 3,
+      "scope": "literal .xhtml members only",
+      "url_kind": "fragment"
+    }
+  ],
+  "version": "pandoc 3.1.11.1"
+}
