@@ -31,3 +31,34 @@ python -S -B -m unittest examples.test_docx_content_control_receipt
 
 Exit 0 matches, 1 differs, 2 evidence unavailable. The native fixture is
 regenerated using `python -B -m examples.docx_content_control_replay`.
+
+## Apply to a whole delivery folder
+
+Try `python -S -B -m examples.try_docx_content_control_batch`. Three real
+offline CLI invocations review two independently approved templates and
+their delivered files. Matching text without its control, a wrong template,
+a missing file and an empty file are detected; duplicate IDs make evidence
+unavailable even when another job is already different. Inputs are unchanged.
+
+For settled own files, use a separate approved/source directory and destination
+directory, a pinned JSON roster, and independently retained approval hashes:
+
+```json
+{"schema":"batchreceipt.docx-content-control-batch.v1","jobs":[{"id":"form-A","approved":"A.docx","approved_sha256":"<approved-file-digest>","file":"delivered-A.docx"}]}
+```
+
+```sh
+python -S -B -m examples.docx_content_control_batch_review --approved approved-dir --stage delivered-dir --plan plan.json --require-plan-sha256 APPROVED_PLAN_DIGEST
+```
+
+All source file hashes and supported control declarations are checked before
+any output review. This checks only listed outputs, not unlisted files.
+Limits: 128 jobs, 128 MiB total source and candidate bytes; ordinary settled
+local input paths only. A missing or empty file is a difference; unavailable
+evidence takes precedence. The same batch runner backs the existing bookmark
+receipt; its schema and output remain unchanged.
+
+A separate native batch replay also writes the 24 real merge outputs per
+version to individual files, then checks each job against its own approved
+source. Each version agrees with the earlier 19 matches / 5 differences;
+no original or delivered file is changed.

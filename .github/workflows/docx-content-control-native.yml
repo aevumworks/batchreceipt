@@ -1,9 +1,9 @@
 name: Native DOCX content-control receipt
 on:
   push:
-    paths: ['.github/workflows/docx-content-control-native.yml','examples/docx_content_control*.py','examples/docx-content-control-*.json','examples/test_docx_content_control_receipt.py','examples/DOCX-CONTENT-CONTROL-RECEIPT.md']
+    paths: ['.github/workflows/docx-content-control-native.yml','examples/docx_content_control*.py','examples/docx-content-control-*.json','examples/test_docx_content_control_receipt.py','examples/DOCX-CONTENT-CONTROL-RECEIPT.md','examples/docx_batch_review_core.py','examples/try_docx_content_control_batch.py','examples/test_docx_content_control_batch_review.py','examples/docx_bookmark_batch_review.py']
   pull_request:
-    paths: ['.github/workflows/docx-content-control-native.yml','examples/docx_content_control*.py','examples/docx-content-control-*.json','examples/test_docx_content_control_receipt.py','examples/DOCX-CONTENT-CONTROL-RECEIPT.md']
+    paths: ['.github/workflows/docx-content-control-native.yml','examples/docx_content_control*.py','examples/docx-content-control-*.json','examples/test_docx_content_control_receipt.py','examples/DOCX-CONTENT-CONTROL-RECEIPT.md','examples/docx_batch_review_core.py','examples/try_docx_content_control_batch.py','examples/test_docx_content_control_batch_review.py','examples/docx_bookmark_batch_review.py']
 permissions:
   contents: read
 jobs:
@@ -22,8 +22,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -S -B -m unittest examples.test_docx_content_control_receipt examples.test_example_guide
+      - run: python -S -B -m unittest examples.test_docx_content_control_receipt examples.test_docx_content_control_batch_review examples.test_docx_bookmark_batch_review examples.test_example_guide
       - run: python -m pip install python-docx==${{ matrix.version }} lxml==6.1.1
       - run: |
           python -B -m examples.docx_content_control_replay > actual.json
           python -c "import json; assert json.load(open('actual.json')) == json.load(open('examples/docx-content-control-${{ matrix.report }}-observed.json'))"
+      - run: python -B -m examples.docx_content_control_batch_native
