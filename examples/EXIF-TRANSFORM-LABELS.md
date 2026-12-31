@@ -109,3 +109,7 @@ No output values or files are modified by the checker.
 python -B -m examples.embedded_exif_replay
 python -B -m unittest examples.test_png_exif_labels
 ```
+
+For photo archive capture-time acceptance including timezone and
+subseconds, see [Photo capture-time receipt](PHOTO-CAPTURE-TIME-RECEIPT.md).
+The selected-label check above intentionally does not infer a UTC instant.
