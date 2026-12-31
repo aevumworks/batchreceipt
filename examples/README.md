@@ -174,6 +174,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Why can a Word document batch retain memory after finishing each item? | [Isolated document retention study](DOCX-BATCH-RETENTION.md) | Native python-docx 1.2.0 |
 | Are Word review comments still attached to their original text? | [Classic DOCX comment receipt](DOCX-COMMENT-RECEIPT.md) | Python only; native writer replay uses python-docx 1.2.0 |
 | Did merged Word cells preserve internal link targets? | [DOCX bookmark receipt](DOCX-BOOKMARK-RECEIPT.md) | Standard library; python-docx for native replay |
+| Did a Word merge retain editable inline text controls? | [DOCX content-control receipt](DOCX-CONTENT-CONTROL-RECEIPT.md) | Standard library; python-docx for native replay |
 | Did Word sections retain their header/footer inheritance and content? | [DOCX section header/footer receipt](DOCX-SECTION-MARGINALIA-RECEIPT.md) | Standard library; python-docx for native replay |
 | Did Word table row layout declarations survive? | [Word table row layout receipt](DOCX-TABLE-LAYOUT-RECEIPT.md) | Python only; native writer replay uses python-docx |
 | Did the full-width table grid honor explicit page margins? | [Word table grid width receipt](DOCX-TABLE-WIDTH-RECEIPT.md) | Standard library; python-docx for replay |
