@@ -1,0 +1,17 @@
+{
+  "by_mode": {
+    "blank-line": 0,
+    "comment": 6,
+    "double": 6,
+    "indented": 6,
+    "middle": 6,
+    "ordinary-newline": 0,
+    "prefix": 0,
+    "suffix": 0
+  },
+  "cases": 48,
+  "pandoc": "pandoc 3.15",
+  "paragraph_mismatches": 24,
+  "rows_sha256": "5030260b0c2976decae1931b74a8eff484cce18141c1512fed263f87d3b7198b",
+  "text_matches": 48
+}
