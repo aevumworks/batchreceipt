@@ -1,0 +1,157 @@
+{
+  "cases": [
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "approved",
+      "exit": 0,
+      "receipt": {
+        "actual": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": true
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "retained",
+      "exit": 0,
+      "receipt": {
+        "actual": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": true
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "plain",
+      "exit": 1,
+      "receipt": {
+        "actual": {
+          "count": 0
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": false
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "stripped",
+      "exit": 1,
+      "receipt": {
+        "actual": {
+          "count": 0
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": false
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "wrong",
+      "exit": 1,
+      "receipt": {
+        "actual": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "312683a3cf1770496b6af334fef948e625dea346154a09b87a0ade6e7cc62c54",
+          "width": 32
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": false
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "duplicate",
+      "exit": 1,
+      "receipt": {
+        "actual": {
+          "count": 2
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": false
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "alpha",
+      "exit": 1,
+      "receipt": {
+        "actual": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "77234fd8f1cb28daf2a61eba0fc866c3ea46646f34fc63b78004846bda110c28",
+          "width": 32
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": false
+      }
+    },
+    {
+      "audio": "SHA256=de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc31",
+      "case": "reshaped",
+      "exit": 1,
+      "receipt": {
+        "actual": {
+          "count": 1,
+          "height": 64,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 16
+        },
+        "expected": {
+          "count": 1,
+          "height": 32,
+          "rgba_sha256": "45fc7a304e388ffec399976336c6b9080ec1e74953633ea41ef0533ec56209ea",
+          "width": 32
+        },
+        "matched": false
+      }
+    }
+  ],
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "wrong_approval_exit": 2
+}

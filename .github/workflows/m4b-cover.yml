@@ -1,0 +1,24 @@
+name: Native M4B cover receipt
+on:
+  push:
+    paths: ['.github/workflows/m4b-cover.yml','examples/m4b_cover*.py','examples/test_m4b_cover_receipt.py','examples/m4b-cover-observed.json','examples/M4B-COVER-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/m4b-cover.yml','examples/m4b_cover*.py','examples/test_m4b_cover_receipt.py','examples/m4b-cover-observed.json','examples/M4B-COVER-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python -S -B -m unittest examples.test_m4b_cover_receipt
+      - run: |
+          python -B -m examples.m4b_cover_replay > actual.json
+          python -c "import json; a=json.load(open('actual.json')); b=json.load(open('examples/m4b-cover-observed.json')); assert a['wrong_approval_exit']==b['wrong_approval_exit']==2; assert len({r['audio'] for r in a['cases']})==1; assert [{k:v for k,v in r.items() if k!='audio'} for r in a['cases']]==[{k:v for k,v in r.items() if k!='audio'} for r in b['cases']]"
