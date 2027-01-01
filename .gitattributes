@@ -26,3 +26,5 @@ examples/photo-time-demo/*.png binary
 # conversion change the digest of a zipapp built from the same commit.
 batchreceipt.py text eol=lf
 LICENSE text eol=lf
+
+/examples/pandoc-bib-*-observed.json -text

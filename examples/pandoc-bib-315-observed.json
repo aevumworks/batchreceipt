@@ -1,0 +1,114 @@
+{
+  "observation_sha256": "7c8e11096eb2d6e900890e4dc1a122f8f94861dc9a155361a70e9d6ba65fd5d1",
+  "pandoc": "pandoc 3.15",
+  "rows": [
+    {
+      "alignment": "flush",
+      "count": 1,
+      "exact": false,
+      "kind": "bracket",
+      "paragraphs": 1,
+      "plain_separator_present": true,
+      "redundant_spaces": 1
+    },
+    {
+      "alignment": "flush",
+      "count": 1,
+      "exact": false,
+      "kind": "dot",
+      "paragraphs": 1,
+      "plain_separator_present": true,
+      "redundant_spaces": 1
+    },
+    {
+      "alignment": "flush",
+      "count": 3,
+      "exact": false,
+      "kind": "bracket",
+      "paragraphs": 3,
+      "plain_separator_present": true,
+      "redundant_spaces": 3
+    },
+    {
+      "alignment": "flush",
+      "count": 3,
+      "exact": false,
+      "kind": "dot",
+      "paragraphs": 3,
+      "plain_separator_present": true,
+      "redundant_spaces": 3
+    },
+    {
+      "alignment": "flush",
+      "count": 12,
+      "exact": false,
+      "kind": "bracket",
+      "paragraphs": 12,
+      "plain_separator_present": true,
+      "redundant_spaces": 12
+    },
+    {
+      "alignment": "flush",
+      "count": 12,
+      "exact": false,
+      "kind": "dot",
+      "paragraphs": 12,
+      "plain_separator_present": true,
+      "redundant_spaces": 12
+    },
+    {
+      "alignment": "margin",
+      "count": 1,
+      "exact": false,
+      "kind": "bracket",
+      "paragraphs": 1,
+      "plain_separator_present": true,
+      "redundant_spaces": 1
+    },
+    {
+      "alignment": "margin",
+      "count": 1,
+      "exact": false,
+      "kind": "dot",
+      "paragraphs": 1,
+      "plain_separator_present": true,
+      "redundant_spaces": 1
+    },
+    {
+      "alignment": "margin",
+      "count": 3,
+      "exact": false,
+      "kind": "bracket",
+      "paragraphs": 3,
+      "plain_separator_present": true,
+      "redundant_spaces": 3
+    },
+    {
+      "alignment": "margin",
+      "count": 3,
+      "exact": false,
+      "kind": "dot",
+      "paragraphs": 3,
+      "plain_separator_present": true,
+      "redundant_spaces": 3
+    },
+    {
+      "alignment": "margin",
+      "count": 12,
+      "exact": false,
+      "kind": "bracket",
+      "paragraphs": 12,
+      "plain_separator_present": true,
+      "redundant_spaces": 12
+    },
+    {
+      "alignment": "margin",
+      "count": 12,
+      "exact": false,
+      "kind": "dot",
+      "paragraphs": 12,
+      "plain_separator_present": true,
+      "redundant_spaces": 12
+    }
+  ]
+}
