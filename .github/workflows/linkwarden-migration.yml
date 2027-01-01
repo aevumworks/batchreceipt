@@ -1,9 +1,9 @@
 name: Pinned Linkwarden migration preflight
 on:
   push:
-    paths: ['.github/workflows/linkwarden-migration.yml','examples/*linkwarden*.mjs','examples/linkwarden-migration-observed.json','examples/linkwarden-order-observed.json','examples/LINKWARDEN-MIGRATION-PREFLIGHT.md']
+    paths: ['.github/workflows/linkwarden-migration.yml','examples/*linkwarden*.mjs','examples/linkwarden-migration-observed.json','examples/linkwarden-order-observed.json','examples/LINKWARDEN-MIGRATION-PREFLIGHT.md','examples/linkwarden-backup-demo/**']
   pull_request:
-    paths: ['.github/workflows/linkwarden-migration.yml','examples/*linkwarden*.mjs','examples/linkwarden-migration-observed.json','examples/linkwarden-order-observed.json','examples/LINKWARDEN-MIGRATION-PREFLIGHT.md']
+    paths: ['.github/workflows/linkwarden-migration.yml','examples/*linkwarden*.mjs','examples/linkwarden-migration-observed.json','examples/linkwarden-order-observed.json','examples/LINKWARDEN-MIGRATION-PREFLIGHT.md','examples/linkwarden-backup-demo/**']
 permissions:
   contents: read
 jobs:
@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '24'
-      - run: node --test examples/test_linkwarden_preflight.mjs examples/test_linkwarden_order_preflight.mjs
+      - run: node --test examples/test_linkwarden_preflight.mjs examples/test_linkwarden_order_preflight.mjs examples/test_linkwarden_backup_receipt.mjs
       - run: |
           d="$RUNNER_TEMP/linkwarden-source"
           mkdir "$d"

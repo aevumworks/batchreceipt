@@ -7,6 +7,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {orderPreflight} from './linkwarden_order_preflight.mjs';
+import {auditBackup} from './linkwarden_backup_receipt.mjs';
 const root=process.argv[2]||'pinned';
 const files=['importFromLinkwarden.ts','oldestFirst.ts','shortenText.ts','linkOrder.ts'];
 const texts=Object.fromEntries(files.map(f=>[f,readFileSync(root+'/'+f,'utf8')]));
@@ -44,6 +45,8 @@ try{
   if(actual.status!==200||actual.userUpdates!==0||actual.collections.length!==2)throw Error('unexpected storage boundary');
   const observed=actual.collections.map(c=>({collection_id:Number(c.name.slice(1)),ids:actual.links.filter(l=>l.collection===c.name).sort((a,b)=>b.rank-a.rank||b.id-a.id).map(l=>Number(l.name.slice(1)))}));
   if(JSON.stringify(observed)!==JSON.stringify(r.link_orders.map(x=>({collection_id:x.collection_id,ids:x.predicted}))))throw Error('order prediction differs');
+  const raw=Buffer.from(JSON.stringify(data)),combined=auditBackup(raw,createHash('sha256').update(raw).digest('hex'));
+  if(combined.identity.status!=='pass'||JSON.stringify(combined.order.result)!==JSON.stringify(r)||combined.status!==(r.preserves_covered_fields?'pass':'review'))throw Error('combined receipt disagrees');
   const filename=join(temp,'backup.json');writeFileSync(filename,JSON.stringify(data));
   const cli=spawnSync(process.execPath,[fileURLToPath(new URL('./linkwarden_order_preflight.mjs',import.meta.url)),filename],{encoding:'utf8'});
   if(cli.status!==Number(!r.preserves_covered_fields)||JSON.stringify(JSON.parse(cli.stdout))!==JSON.stringify(r))throw Error('CLI disagrees');

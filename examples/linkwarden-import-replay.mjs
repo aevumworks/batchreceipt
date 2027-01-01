@@ -7,6 +7,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import {preflight} from './linkwarden_migration_preflight.mjs';
+import {auditBackup} from './linkwarden_backup_receipt.mjs';
 const root=process.argv[2]||'pinned';
 const files=['importFromLinkwarden.ts','oldestFirst.ts','shortenText.ts','linkOrder.ts'];
 const texts=Object.fromEntries(files.map(f=>[f,readFileSync(root+'/'+f,'utf8')]));
@@ -51,6 +52,8 @@ try {for(const c of cases){
  const skipped=mapped.filter(l=>!actual.links.some(x=>x.name===l.name)).map(l=>l.id);
  const flattened=c.collections.filter(col=>col.parentId!=null&&actual.collections.some(x=>x.name===col.name&&x.parentId===null)).map(col=>col.id);
  if(JSON.stringify(skipped)!==JSON.stringify(prediction.invalid_url_skipped)||JSON.stringify(flattened)!==JSON.stringify(prediction.hierarchy_flattened))throw Error('roster or hierarchy prediction differs');
+ const raw=Buffer.from(JSON.stringify(c)),combined=auditBackup(raw,createHash('sha256').update(raw).digest('hex'));
+ if(combined.status!=='unavailable'||combined.order.status!=='unavailable'||JSON.stringify(combined.identity.result)!==JSON.stringify(prediction)||combined.known_mismatch===prediction.preserves_covered_fields)throw Error('combined receipt hides known finding');
  const filename=join(temp,'backup.json');writeFileSync(filename,JSON.stringify(c));
  const cli=spawnSync(process.execPath,[fileURLToPath(new URL('./linkwarden_migration_preflight.mjs',import.meta.url)),filename],{encoding:'utf8'});
  if(cli.status!==Number(!prediction.preserves_covered_fields)||JSON.stringify(JSON.parse(cli.stdout))!==JSON.stringify(prediction))throw Error('CLI disagrees');

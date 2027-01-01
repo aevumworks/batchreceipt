@@ -36,3 +36,6 @@ LICENSE text eol=lf
 /examples/office-delivery-demo/delivered/*.pptx binary
 
 /examples/pdf-vertex-plan-*.json -text
+
+/examples/linkwarden-backup-demo/backup.json -text
+/examples/linkwarden-backup-demo/receipt.json -text

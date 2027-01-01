@@ -1,0 +1,23 @@
+{
+  "collectionOrder": [20, 10],
+  "collections": [
+    {
+      "id": 10,
+      "name": "Research sample",
+      "parentId": null,
+      "links": [
+        {"id": 101, "url": "https://example.invalid/paper", "collectionOrder": 20, "createdAt": "2024-01-01T00:00:00.000Z"},
+        {"id": 102, "url": "https://example.invalid/topic", "collectionOrder": 10, "createdAt": "2024-01-02T00:00:00.000Z"}
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Nested sample",
+      "parentId": 10,
+      "links": [
+        {"id": 201, "url": "https://example.invalid/paper", "collectionOrder": 10, "createdAt": "2024-01-03T00:00:00.000Z"}
+      ]
+    }
+  ],
+  "pinnedLinks": [{"id": 101, "url": "https://example.invalid/paper"}]
+}

@@ -5,6 +5,26 @@ distinguishes a bookmark data export from a full archive backup. Its
 preserved screenshots, PDFs and page snapshots are not included.
 The documented Linkwarden import also flattens collection hierarchy.
 
+## One-command backup review
+
+Run both independent checks against exactly one approved byte snapshot:
+
+```sh
+node examples/linkwarden_backup_receipt.mjs backup.json --require-sha256 <approved-backup-sha256>
+```
+
+Record the SHA-256 independently when taking your backup (for example `sha256sum backup.json` on Linux or `Get-FileHash backup.json -Algorithm SHA256` in PowerShell). The report contains only counts, occurrence IDs, hash and outcomes. It never uploads, imports, modifies, or follows the URLs in the backup. A section can be unavailable while the other still reports a known mismatch; exit 2 preserves this distinction and does not conceal the known findings. Exit 0 means both covered sections passed, 1 means both assessed and a finding needs review, and 2 means at least one unavailable or source approval failed. This is not a full migration recovery guarantee.
+
+Try an [invented backup](linkwarden-backup-demo/backup.json) with no installation beyond Node:
+
+```sh
+node examples/linkwarden_backup_receipt.mjs examples/linkwarden-backup-demo/backup.json --require-sha256 3c062018e0fa428070491c0b31c2d5ef7e5b4e41674efb8870d0722c769cfbfa
+```
+
+Expected exit 1: [captured receipt](linkwarden-backup-demo/receipt.json) identifies the flattened collection 20, newly pinned occurrence 201, and collection 10's predicted reversed manual order. The two existing source-level replays additionally check the combined receipt for all 29 importer invocations without changing their original observations.
+
+## Individual identity and hierarchy checks
+
 This local preflight additionally predicts a more subtle occurrence
 identity difference: a pinned link is restored by URL equality, not by
 the original occurrence ID. The pinned

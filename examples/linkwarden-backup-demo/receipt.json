@@ -1,0 +1,64 @@
+{
+  "source_sha256": "3c062018e0fa428070491c0b31c2d5ef7e5b4e41674efb8870d0722c769cfbfa",
+  "identity": {
+    "status": "review",
+    "result": {
+      "collections": 2,
+      "links": 3,
+      "pinned_occurrences": 1,
+      "hierarchy_flattened": [
+        20
+      ],
+      "invalid_url_skipped": [],
+      "url_absent_unknown": [],
+      "url_text_changed": [],
+      "pin_gain": [
+        201
+      ],
+      "pin_loss": [],
+      "unresolved_pinned_occurrence": [],
+      "preserves_covered_fields": false,
+      "scope": "source prediction for pinned importer, not database migration or archive-file preservation"
+    }
+  },
+  "order": {
+    "status": "review",
+    "result": {
+      "declared_collection_order": [
+        20,
+        10
+      ],
+      "collection_order_replayed": false,
+      "collection_order_requires_review": true,
+      "link_orders": [
+        {
+          "collection_id": 10,
+          "approved": [
+            101,
+            102
+          ],
+          "predicted": [
+            102,
+            101
+          ],
+          "matched": false
+        },
+        {
+          "collection_id": 20,
+          "approved": [
+            201
+          ],
+          "predicted": [
+            201
+          ],
+          "matched": true
+        }
+      ],
+      "preserves_covered_fields": false,
+      "scope": "pinned importer only; saved collection order not replayed, actual sidebar and database not assessed"
+    }
+  },
+  "known_mismatch": true,
+  "status": "review",
+  "scope": "two covered pinned-import predictions only; not migration, archive-file integrity or server state"
+}
