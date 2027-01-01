@@ -14,6 +14,7 @@ another workflow engine.
 [Artifact and transport acceptance](DELIVERY-CHAIN.md) combines BatchReceipt and PackReceipt against separately approved contracts; six actual CLI controls distinguish sender failure from changed transport.
 
 ## Check photo archive metadata
+[TIFF rational receipt](TIFF-RATIONAL-RECEIPT.md) checks exact selected resolution and exposure values, including zero-denominator declarations despite intact image pixels.
 
 [Photo preview batch receipt](PHOTO-PREVIEW-BATCH-RECEIPT.md) checks explicitly paired original/preview snapshots for wrong filename format and a collapsed-black preview.
 

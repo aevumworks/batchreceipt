@@ -1,0 +1,121 @@
+[
+  {
+    "denominator": 1,
+    "expected": "72",
+    "field": "x_resolution",
+    "numerator": 72,
+    "status": "match"
+  },
+  {
+    "denominator": 1,
+    "expected": "300",
+    "field": "x_resolution",
+    "numerator": 300,
+    "status": "match"
+  },
+  {
+    "denominator": 7,
+    "expected": "300/7",
+    "field": "x_resolution",
+    "numerator": 300,
+    "status": "match"
+  },
+  {
+    "denominator": 1,
+    "expected": "4000000000",
+    "field": "x_resolution",
+    "numerator": 4000000000,
+    "status": "match"
+  },
+  {
+    "denominator": 1,
+    "expected": "8000000000",
+    "field": "x_resolution",
+    "numerator": 4294967295,
+    "status": "different"
+  },
+  {
+    "denominator": 0,
+    "expected": "9000000000",
+    "field": "x_resolution",
+    "numerator": 1,
+    "status": "nonfinite"
+  },
+  {
+    "denominator": 0,
+    "expected": "10000000000",
+    "field": "x_resolution",
+    "numerator": 1,
+    "status": "nonfinite"
+  },
+  {
+    "denominator": 1,
+    "expected": "96",
+    "field": "y_resolution",
+    "numerator": 96,
+    "status": "match"
+  },
+  {
+    "denominator": 1,
+    "expected": "600",
+    "field": "y_resolution",
+    "numerator": 600,
+    "status": "match"
+  },
+  {
+    "denominator": 2,
+    "expected": "601/2",
+    "field": "y_resolution",
+    "numerator": 601,
+    "status": "match"
+  },
+  {
+    "denominator": 1,
+    "expected": "8000000000",
+    "field": "y_resolution",
+    "numerator": 4294967295,
+    "status": "different"
+  },
+  {
+    "denominator": 0,
+    "expected": "9000000000",
+    "field": "y_resolution",
+    "numerator": 1,
+    "status": "nonfinite"
+  },
+  {
+    "denominator": 1,
+    "expected": "-1",
+    "field": "exposure_bias",
+    "numerator": -1,
+    "status": "match"
+  },
+  {
+    "denominator": 1,
+    "expected": "0",
+    "field": "exposure_bias",
+    "numerator": 0,
+    "status": "match"
+  },
+  {
+    "denominator": 3,
+    "expected": "1/3",
+    "field": "exposure_bias",
+    "numerator": 1,
+    "status": "match"
+  },
+  {
+    "denominator": -1,
+    "expected": "-3000000000",
+    "field": "exposure_bias",
+    "numerator": 2147483647,
+    "status": "different"
+  },
+  {
+    "denominator": 0,
+    "expected": "-10000000000",
+    "field": "exposure_bias",
+    "numerator": 1,
+    "status": "nonfinite"
+  }
+]

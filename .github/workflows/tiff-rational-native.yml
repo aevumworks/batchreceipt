@@ -1,0 +1,28 @@
+name: Native TIFF rational declarations
+on:
+  push:
+    paths: ['examples/tiff_rational_receipt.py','examples/test_tiff_rational_receipt.py','examples/tiff-rational-observed.json','examples/tiff_page_metadata_receipt.py','examples/TIFF-RATIONAL-RECEIPT.md','.github/workflows/tiff-rational-native.yml']
+  pull_request:
+    paths: ['examples/tiff_rational_receipt.py','examples/test_tiff_rational_receipt.py','examples/tiff-rational-observed.json','examples/tiff_page_metadata_receipt.py','examples/TIFF-RATIONAL-RECEIPT.md','.github/workflows/tiff-rational-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        pillow: ['12.2.0','13.0.0']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_tiff_rational_receipt examples.test_example_guide
+      - run: python -m pip install Pillow==${{ matrix.pillow }}
+      - run: |
+          python -B -m unittest examples.test_tiff_rational_receipt
+          python -B -m examples.test_tiff_rational_receipt > actual.json
+          cmp actual.json examples/tiff-rational-observed.json
