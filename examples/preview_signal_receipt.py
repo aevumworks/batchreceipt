@@ -11,6 +11,8 @@ except ImportError:
 
 MAX_BYTES=64*1024*1024
 MAX_PIXELS=16_000_000
+TILE_WIDTH=4096
+TILE_HEIGHT=128
 
 def read(path):
     with Path(path).open("rb") as f:raw=f.read(MAX_BYTES+1)
@@ -22,13 +24,23 @@ def signal(raw):
     with Image.open(io.BytesIO(raw)) as image:
         if image.mode not in ("L","RGB","RGBA") or image.width*image.height>MAX_PIXELS or image.n_frames!=1:
             raise ValueError("bounded single opaque L/RGB/RGBA only")
-        if image.mode=="RGBA" and image.getchannel("A").getextrema()!=(255,255):
-            raise ValueError("opaque images only")
-        rgb=image.convert("RGB")
-        # Max-channel histogram avoids cancellation across colored channels.
-        from PIL import ImageChops
-        r,g,b=rgb.split()
-        hist=ImageChops.lighter(ImageChops.lighter(r,g),b).histogram()
+        if image.mode in ("L","RGB") and "transparency" in image.info:
+            raise ValueError("declared transparency unsupported")
+        # Grayscale is already the max-channel image. Color processing uses
+        # bounded tiles rather than allocating several full-image copies.
+        if image.mode=="L":
+            hist=image.histogram()
+        else:
+            from PIL import ImageChops
+            hist=[0]*256
+            for y in range(0,image.height,TILE_HEIGHT):
+                for x in range(0,image.width,TILE_WIDTH):
+                    tile=image.crop((x,y,min(x+TILE_WIDTH,image.width),min(y+TILE_HEIGHT,image.height)))
+                    if tile.mode=="RGBA" and tile.getchannel("A").getextrema()!=(255,255):
+                        raise ValueError("opaque images only")
+                    r,g,b=tile.convert("RGB").split()
+                    counts=ImageChops.lighter(ImageChops.lighter(r,g),b).histogram()
+                    hist=[a+b for a,b in zip(hist,counts)]
         return {"dimensions":[image.width,image.height],"pixels":sum(hist),
                 "above_32":sum(hist[33:]),"max_channel":max(i for i,v in enumerate(hist) if v)}
 

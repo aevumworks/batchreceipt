@@ -1,0 +1,195 @@
+{
+  "modes": {
+    "L": {
+      "baseline": {
+        "median_ms": 819.735,
+        "median_peak_KiB": 172892,
+        "runs": [
+          {
+            "ms": 1564.846,
+            "peak_KiB": 172636
+          },
+          {
+            "ms": 1112.845,
+            "peak_KiB": 172892
+          },
+          {
+            "ms": 819.735,
+            "peak_KiB": 172892
+          },
+          {
+            "ms": 609.344,
+            "peak_KiB": 172768
+          },
+          {
+            "ms": 386.435,
+            "peak_KiB": 172896
+          }
+        ]
+      },
+      "bounded": {
+        "median_ms": 154.582,
+        "median_peak_KiB": 32224,
+        "runs": [
+          {
+            "ms": 273.155,
+            "peak_KiB": 32224
+          },
+          {
+            "ms": 191.57,
+            "peak_KiB": 32216
+          },
+          {
+            "ms": 154.582,
+            "peak_KiB": 32224
+          },
+          {
+            "ms": 154.511,
+            "peak_KiB": 32224
+          },
+          {
+            "ms": 148.719,
+            "peak_KiB": 32224
+          }
+        ]
+      },
+      "result": {
+        "above_32": 8000000,
+        "dimensions": [
+          4000,
+          4000
+        ],
+        "max_channel": 170,
+        "pixels": 16000000
+      }
+    },
+    "RGB": {
+      "baseline": {
+        "median_ms": 1031.149,
+        "median_peak_KiB": 219744,
+        "runs": [
+          {
+            "ms": 1929.293,
+            "peak_KiB": 219616
+          },
+          {
+            "ms": 1365.725,
+            "peak_KiB": 219744
+          },
+          {
+            "ms": 1031.149,
+            "peak_KiB": 219744
+          },
+          {
+            "ms": 474.911,
+            "peak_KiB": 219736
+          },
+          {
+            "ms": 481.366,
+            "peak_KiB": 219744
+          }
+        ]
+      },
+      "bounded": {
+        "median_ms": 699.648,
+        "median_peak_KiB": 85984,
+        "runs": [
+          {
+            "ms": 699.648,
+            "peak_KiB": 85984
+          },
+          {
+            "ms": 1403.105,
+            "peak_KiB": 85984
+          },
+          {
+            "ms": 520.802,
+            "peak_KiB": 85988
+          },
+          {
+            "ms": 1120.985,
+            "peak_KiB": 85988
+          },
+          {
+            "ms": 398.495,
+            "peak_KiB": 85984
+          }
+        ]
+      },
+      "result": {
+        "above_32": 8000000,
+        "dimensions": [
+          4000,
+          4000
+        ],
+        "max_channel": 160,
+        "pixels": 16000000
+      }
+    },
+    "RGBA": {
+      "baseline": {
+        "median_ms": 747.76,
+        "median_peak_KiB": 219824,
+        "runs": [
+          {
+            "ms": 747.76,
+            "peak_KiB": 219824
+          },
+          {
+            "ms": 573.833,
+            "peak_KiB": 219824
+          },
+          {
+            "ms": 1320.047,
+            "peak_KiB": 219652
+          },
+          {
+            "ms": 922.867,
+            "peak_KiB": 219824
+          },
+          {
+            "ms": 635.099,
+            "peak_KiB": 219824
+          }
+        ]
+      },
+      "bounded": {
+        "median_ms": 417.271,
+        "median_peak_KiB": 85992,
+        "runs": [
+          {
+            "ms": 406.488,
+            "peak_KiB": 85992
+          },
+          {
+            "ms": 410.934,
+            "peak_KiB": 85992
+          },
+          {
+            "ms": 455.025,
+            "peak_KiB": 85992
+          },
+          {
+            "ms": 659.698,
+            "peak_KiB": 85876
+          },
+          {
+            "ms": 417.271,
+            "peak_KiB": 85992
+          }
+        ]
+      },
+      "result": {
+        "above_32": 8000000,
+        "dimensions": [
+          4000,
+          4000
+        ],
+        "max_channel": 160,
+        "pixels": 16000000
+      }
+    }
+  },
+  "repeats": 5,
+  "scope": "invented opaque 4000x4000 PNG; fresh Linux child processes"
+}
