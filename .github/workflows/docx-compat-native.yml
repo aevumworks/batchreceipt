@@ -1,9 +1,9 @@
 name: Native DOCX compatibility declarations
 on:
   push:
-    paths: ['examples/docx_compat_mode*.py','examples/test_docx_compat_mode_receipt.py','examples/docx-compat-*.json','.github/workflows/docx-compat-native.yml']
+    paths: ['examples/docx_compat_mode*.py','examples/test_docx_compat_mode*.py','examples/docx-compat-*.json','.github/workflows/docx-compat-native.yml']
   pull_request:
-    paths: ['examples/docx_compat_mode*.py','examples/test_docx_compat_mode_receipt.py','examples/docx-compat-*.json','.github/workflows/docx-compat-native.yml']
+    paths: ['examples/docx_compat_mode*.py','examples/test_docx_compat_mode*.py','examples/docx-compat-*.json','.github/workflows/docx-compat-native.yml']
 permissions:
   contents: read
 jobs:
@@ -23,7 +23,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install python-docx==${{ matrix.version }}
-      - run: python -S -B -m unittest examples.test_docx_compat_mode_receipt examples.test_example_guide
+      - run: python -S -B -m unittest examples.test_docx_compat_mode_receipt examples.test_docx_compat_mode_batch examples.test_example_guide
       - run: |
           python -B -m examples.docx_compat_mode_native > actual.json
           cmp actual.json examples/docx-compat-${{ matrix.tag }}.json
+          python -B -m examples.docx_compat_mode_batch_native
