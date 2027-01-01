@@ -38,8 +38,12 @@ def descriptions(raw,kind):
             result.append(props[0].get('descr'))
     return result
 
-def review(raw,kind,expected):
+def validate_expected(expected):
     if type(expected) is not list or not 1<=len(expected)<=128 or any(type(v) is not str or len(v)>4096 for v in expected):raise ValueError('explicit picture description roster required')
+    return expected
+
+def review(raw,kind,expected):
+    validate_expected(expected)
     actual=descriptions(raw,kind)
     return {'accepted':actual==expected,'expected_pictures':len(expected),'observed_pictures':len(actual),
             'missing_pictures':max(0,len(expected)-len(actual)),'extra_pictures':max(0,len(actual)-len(expected)),

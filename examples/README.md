@@ -434,3 +434,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [DOCX bibliography separator receipt](PANDOC-BIBLIOGRAPHY-RECEIPT.md): check literal label/body tab alignment against approved source.
 
 [Picture description delivery](PANDOC-PICTURE-ALT-RECEIPT.md) distinguishes exact picture alternative descriptions from media locators and omitted pictures in actual DOCX/PPTX conversions.
+
+[Mixed Office delivery review](OFFICE-DELIVERY-REVIEW.md) runs picture and bibliography contracts together on actual pinned DOCX and PPTX files without installing Pandoc.

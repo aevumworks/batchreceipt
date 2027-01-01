@@ -1,0 +1,22 @@
+name: Mixed office delivery
+on:
+  push:
+    paths: ['examples/office_delivery_review.py','examples/office_picture_alt_receipt.py','examples/pandoc_bibliography_receipt.py','examples/office-delivery-demo/**','examples/test_office_delivery_review.py','.github/workflows/office-delivery-review.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_office_delivery_review examples.test_office_picture_alt_receipt examples.test_pandoc_bibliography_receipt

@@ -1,0 +1,70 @@
+{
+  "schema": "batchreceipt.office-delivery.v1",
+  "jobs": [
+    {
+      "id": "paper-native",
+      "file": "paper-native.docx",
+      "checks": {
+        "pictures": [
+          "Blue, red and green bars ascend"
+        ],
+        "bibliography": [
+          {
+            "label": "[1]",
+            "body": "Local fixture title 01"
+          },
+          {
+            "label": "[2]",
+            "body": "Local fixture title 02"
+          }
+        ]
+      }
+    },
+    {
+      "id": "paper-control",
+      "file": "paper-control.docx",
+      "checks": {
+        "pictures": [
+          "Blue, red and green bars ascend"
+        ],
+        "bibliography": [
+          {
+            "label": "[1]",
+            "body": "Local fixture title 01"
+          },
+          {
+            "label": "[2]",
+            "body": "Local fixture title 02"
+          }
+        ]
+      }
+    },
+    {
+      "id": "slides-native",
+      "file": "slides-native.pptx",
+      "checks": {
+        "pictures": [
+          "Blue, red and green bars ascend"
+        ]
+      }
+    },
+    {
+      "id": "slides-control",
+      "file": "slides-control.pptx",
+      "checks": {
+        "pictures": [
+          "Blue, red and green bars ascend"
+        ]
+      }
+    },
+    {
+      "id": "slides-missing",
+      "file": "slides-missing.pptx",
+      "checks": {
+        "pictures": [
+          "Blue, red and green bars ascend"
+        ]
+      }
+    }
+  ]
+}

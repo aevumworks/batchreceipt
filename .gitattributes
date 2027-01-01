@@ -30,3 +30,7 @@ LICENSE text eol=lf
 /examples/pandoc-bib-*-observed.json -text
 
 /examples/pandoc-alt-*-observed.json -text
+
+/examples/office-delivery-demo/plan.json -text
+/examples/office-delivery-demo/delivered/*.docx binary
+/examples/office-delivery-demo/delivered/*.pptx binary

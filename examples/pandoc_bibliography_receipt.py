@@ -20,13 +20,17 @@ def paragraphs(raw):
     return result
 
 
-def review(raw,plan):
+def expected_text(plan):
     if type(plan) is not list or not 1<=len(plan)<=10000:raise ValueError('bounded label/body roster')
     expected=[];body=[]
     for item in plan:
         if type(item) is not dict or set(item)!={'label','body'} or any(type(v) is not str or not v or '\t' in v or '\n' in v or '\r' in v or len(v)>32768 for v in item.values()):raise ValueError('explicit literal label/body required')
         if item['label']!=item['label'].strip():raise ValueError('label must not contain padding')
         expected.append(item['label']+'\t'+item['body']);body.append(item['label']+' \t'+item['body'])
+    return expected,body
+
+def review(raw,plan):
+    expected,body=expected_text(plan)
     actual=paragraphs(raw);missing=max(0,len(expected)-len(actual));extra=max(0,len(actual)-len(expected))
     wrong=[i for i,(a,b) in enumerate(zip(actual,expected)) if a!=b];redundant=[i for i,(a,b) in enumerate(zip(actual,body)) if a==b]
     return dict(accepted=actual==expected,expected_entries=len(expected),observed_entries=len(actual),missing=missing,extra=extra,
