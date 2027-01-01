@@ -1,0 +1,325 @@
+{
+  "pins": {
+    "importFromLinkwarden.ts": "f8bd55098848649504cdd56c7a78738bb0f805ba74104fa58b7ff443652aaff3",
+    "oldestFirst.ts": "383ac6123249f3d86bbdd668ac1666635c960a32b6e85db25e96baa18e37804c",
+    "shortenText.ts": "3296a8977b9af5599ac28b314cd43a26fb2c4a890f8505bed07879d0ae39171a",
+    "linkOrder.ts": "7e22d87124d446e0974ec6bd1a8dcd45ef6e624585c1af410463b3d7323c49c0"
+  },
+  "observations": [
+    {
+      "case": "distinct",
+      "approved": {
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/b",
+            "collection": "One",
+            "pinned": false
+          }
+        ]
+      },
+      "actual": {
+        "status": 200,
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/b",
+            "collection": "One",
+            "pinned": false
+          }
+        ]
+      },
+      "prediction": {
+        "collections": 1,
+        "links": 2,
+        "pinned_occurrences": 1,
+        "hierarchy_flattened": [],
+        "invalid_url_skipped": [],
+        "url_absent_unknown": [],
+        "url_text_changed": [],
+        "pin_gain": [],
+        "pin_loss": [],
+        "unresolved_pinned_occurrence": [],
+        "preserves_covered_fields": true,
+        "scope": "source prediction for pinned importer, not database migration or archive-file preservation"
+      },
+      "cli_exit": 0
+    },
+    {
+      "case": "duplicate_url",
+      "approved": {
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          },
+          {
+            "name": "Two",
+            "parentId": 1
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/a",
+            "collection": "Two",
+            "pinned": false
+          }
+        ]
+      },
+      "actual": {
+        "status": 200,
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          },
+          {
+            "name": "Two",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/a",
+            "collection": "Two",
+            "pinned": true
+          }
+        ]
+      },
+      "prediction": {
+        "collections": 2,
+        "links": 2,
+        "pinned_occurrences": 1,
+        "hierarchy_flattened": [
+          2
+        ],
+        "invalid_url_skipped": [],
+        "url_absent_unknown": [],
+        "url_text_changed": [],
+        "pin_gain": [
+          11
+        ],
+        "pin_loss": [],
+        "unresolved_pinned_occurrence": [],
+        "preserves_covered_fields": false,
+        "scope": "source prediction for pinned importer, not database migration or archive-file preservation"
+      },
+      "cli_exit": 1
+    },
+    {
+      "case": "whitespace",
+      "approved": {
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": " https://example.invalid/a ",
+            "collection": "One",
+            "pinned": true
+          }
+        ]
+      },
+      "actual": {
+        "status": 200,
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": false
+          }
+        ]
+      },
+      "prediction": {
+        "collections": 1,
+        "links": 1,
+        "pinned_occurrences": 1,
+        "hierarchy_flattened": [],
+        "invalid_url_skipped": [],
+        "url_absent_unknown": [],
+        "url_text_changed": [
+          10
+        ],
+        "pin_gain": [],
+        "pin_loss": [
+          10
+        ],
+        "unresolved_pinned_occurrence": [],
+        "preserves_covered_fields": false,
+        "scope": "source prediction for pinned importer, not database migration or archive-file preservation"
+      },
+      "cli_exit": 1
+    },
+    {
+      "case": "both_pinned",
+      "approved": {
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          }
+        ]
+      },
+      "actual": {
+        "status": 200,
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/a",
+            "collection": "One",
+            "pinned": true
+          }
+        ]
+      },
+      "prediction": {
+        "collections": 1,
+        "links": 2,
+        "pinned_occurrences": 2,
+        "hierarchy_flattened": [],
+        "invalid_url_skipped": [],
+        "url_absent_unknown": [],
+        "url_text_changed": [],
+        "pin_gain": [],
+        "pin_loss": [],
+        "unresolved_pinned_occurrence": [],
+        "preserves_covered_fields": true,
+        "scope": "source prediction for pinned importer, not database migration or archive-file preservation"
+      },
+      "cli_exit": 0
+    },
+    {
+      "case": "invalid_url",
+      "approved": {
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "A",
+            "url": "not-a-url",
+            "collection": "One",
+            "pinned": false
+          },
+          {
+            "name": "B",
+            "url": "https://example.invalid/b",
+            "collection": "One",
+            "pinned": false
+          }
+        ]
+      },
+      "actual": {
+        "status": 200,
+        "collections": [
+          {
+            "name": "One",
+            "parentId": null
+          }
+        ],
+        "links": [
+          {
+            "name": "B",
+            "url": "https://example.invalid/b",
+            "collection": "One",
+            "pinned": false
+          }
+        ]
+      },
+      "prediction": {
+        "collections": 1,
+        "links": 2,
+        "pinned_occurrences": 0,
+        "hierarchy_flattened": [],
+        "invalid_url_skipped": [
+          10
+        ],
+        "url_absent_unknown": [],
+        "url_text_changed": [],
+        "pin_gain": [],
+        "pin_loss": [],
+        "unresolved_pinned_occurrence": [],
+        "preserves_covered_fields": false,
+        "scope": "source prediction for pinned importer, not database migration or archive-file preservation"
+      },
+      "cli_exit": 1
+    }
+  ]
+}

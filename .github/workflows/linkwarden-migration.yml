@@ -1,0 +1,30 @@
+name: Pinned Linkwarden migration preflight
+on:
+  push:
+    paths: ['.github/workflows/linkwarden-migration.yml','examples/*linkwarden*.mjs','examples/linkwarden-migration-observed.json','examples/LINKWARDEN-MIGRATION-PREFLIGHT.md']
+  pull_request:
+    paths: ['.github/workflows/linkwarden-migration.yml','examples/*linkwarden*.mjs','examples/linkwarden-migration-observed.json','examples/LINKWARDEN-MIGRATION-PREFLIGHT.md']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - run: node --test examples/test_linkwarden_preflight.mjs
+      - run: |
+          d="$RUNNER_TEMP/linkwarden-source"
+          mkdir "$d"
+          base="https://raw.githubusercontent.com/linkwarden/linkwarden/3299696aadd67a1c17f7a1ae07690e3d75bfe540"
+          curl -fsSL --max-time 30 "$base/apps/web/lib/api/controllers/migration/importFromLinkwarden.ts" -o "$d/importFromLinkwarden.ts"
+          curl -fsSL --max-time 30 "$base/apps/web/lib/api/oldestFirst.ts" -o "$d/oldestFirst.ts"
+          curl -fsSL --max-time 30 "$base/packages/lib/shortenText.ts" -o "$d/shortenText.ts"
+          curl -fsSL --max-time 30 "$base/packages/lib/linkOrder.ts" -o "$d/linkOrder.ts"
+          node --experimental-vm-modules examples/linkwarden-import-replay.mjs "$d" > actual.json
+          cmp actual.json examples/linkwarden-migration-observed.json
