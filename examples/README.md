@@ -440,3 +440,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [Mixed Office delivery review](OFFICE-DELIVERY-REVIEW.md) runs picture and bibliography contracts together on actual pinned DOCX and PPTX files without installing Pandoc.
 
 [Offline Office kit](OFFICE-DELIVERY-REVIEW.md#one-file-offline-application) builds a single reproducible Python zipapp with the real mixed Office example bundled.
+
+[Word compatibility declaration receipt](DOCX-COMPAT-MODE-RECEIPT.md): explicit mode, absent settings and fallback materialization.

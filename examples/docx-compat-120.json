@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "case": "default",
+      "first": [
+        "14"
+      ],
+      "resaved": [
+        "14"
+      ]
+    },
+    {
+      "case": "explicit14",
+      "first": [
+        "14"
+      ],
+      "resaved": [
+        "14"
+      ]
+    },
+    {
+      "case": "explicit15",
+      "first": [
+        "15"
+      ],
+      "resaved": [
+        "15"
+      ]
+    },
+    {
+      "case": "no-settings",
+      "first": [],
+      "resaved": []
+    },
+    {
+      "case": "fallback-touched",
+      "first": [
+        "14"
+      ],
+      "resaved": [
+        "14"
+      ]
+    }
+  ],
+  "docx": "1.2.0"
+}
