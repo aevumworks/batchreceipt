@@ -1,0 +1,437 @@
+{
+  "pandoc": "pandoc 3.9",
+  "rows": [
+    {
+      "alt": "Rising bars",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [
+        "media-locator"
+      ],
+      "kind": "pptx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [
+          0
+        ],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [],
+      "kind": "pptx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 1,
+        "observed_pictures": 0
+      },
+      "title": ""
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [
+        "media-locator"
+      ],
+      "kind": "pptx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [
+          0
+        ],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "Rising bars",
+      "description_kinds": [],
+      "kind": "pptx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 1,
+        "observed_pictures": 0
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [
+        "media-locator"
+      ],
+      "kind": "pptx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [
+          0
+        ],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [],
+      "kind": "pptx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 1,
+        "observed_pictures": 0
+      },
+      "title": ""
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [
+        "media-locator"
+      ],
+      "kind": "pptx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [
+          0
+        ],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "三根柱子依次增高",
+      "description_kinds": [],
+      "kind": "pptx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 1,
+        "observed_pictures": 0
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "",
+      "description_kinds": [
+        "media-locator"
+      ],
+      "kind": "pptx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [
+          0
+        ],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": ""
+    },
+    {
+      "alt": "",
+      "description_kinds": [],
+      "kind": "pptx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 1,
+        "observed_pictures": 0
+      },
+      "title": ""
+    },
+    {
+      "alt": "",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "",
+      "description_kinds": [
+        "media-locator"
+      ],
+      "kind": "pptx",
+      "placement": "figure",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [
+          0
+        ],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "",
+      "description_kinds": [
+        "exact"
+      ],
+      "kind": "docx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": true,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 0,
+        "observed_pictures": 1
+      },
+      "title": "Chart title"
+    },
+    {
+      "alt": "",
+      "description_kinds": [],
+      "kind": "pptx",
+      "placement": "inline",
+      "receipt": {
+        "absent_description_positions": [],
+        "accepted": false,
+        "different_description_positions": [],
+        "expected_pictures": 1,
+        "extra_pictures": 0,
+        "missing_pictures": 1,
+        "observed_pictures": 0
+      },
+      "title": "Chart title"
+    }
+  ]
+}

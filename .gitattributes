@@ -28,3 +28,5 @@ batchreceipt.py text eol=lf
 LICENSE text eol=lf
 
 /examples/pandoc-bib-*-observed.json -text
+
+/examples/pandoc-alt-*-observed.json -text

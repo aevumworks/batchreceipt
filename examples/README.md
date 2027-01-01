@@ -432,3 +432,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - **RSS subscription migration:** [OPML subscription receipt](OPML-SUBSCRIPTION-RECEIPT.md) compares folder memberships and selected refresh/mute declarations, with native parser evidence.
 
 - [DOCX bibliography separator receipt](PANDOC-BIBLIOGRAPHY-RECEIPT.md): check literal label/body tab alignment against approved source.
+
+[Picture description delivery](PANDOC-PICTURE-ALT-RECEIPT.md) distinguishes exact picture alternative descriptions from media locators and omitted pictures in actual DOCX/PPTX conversions.
