@@ -1,0 +1,369 @@
+{
+  "cases": [
+    {
+      "case": "single",
+      "exit": 0,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 96,
+          "rgba_sha256": "d20d426b6bf60e45b548003c9c24f509389e2542019cca380fd5e476703b3242",
+          "width": 96
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            96,
+            96
+          ],
+          "expected_dimensions": [
+            96,
+            96
+          ],
+          "matches": true,
+          "max_abs_channel_error": 25,
+          "mean_abs_channel_error": "5083/9216"
+        },
+        "matched": true,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "first_video",
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 96,
+          "index": 1,
+          "width": 96
+        }
+      ]
+    },
+    {
+      "case": "single",
+      "exit": 0,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 96,
+          "rgba_sha256": "d20d426b6bf60e45b548003c9c24f509389e2542019cca380fd5e476703b3242",
+          "width": 96
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            96,
+            96
+          ],
+          "expected_dimensions": [
+            96,
+            96
+          ],
+          "matches": true,
+          "max_abs_channel_error": 0,
+          "mean_abs_channel_error": "0"
+        },
+        "matched": true,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "unique_attachment_copy",
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 96,
+          "index": 1,
+          "width": 96
+        }
+      ]
+    },
+    {
+      "case": "single",
+      "exit": 1,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 96,
+          "rgba_sha256": "d20d426b6bf60e45b548003c9c24f509389e2542019cca380fd5e476703b3242",
+          "width": 96
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            96,
+            96
+          ],
+          "expected_dimensions": [
+            96,
+            96
+          ],
+          "matches": false,
+          "max_abs_channel_error": 250,
+          "mean_abs_channel_error": "1043825/12288"
+        },
+        "matched": false,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "same_size_wrong_image",
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 96,
+          "index": 1,
+          "width": 96
+        }
+      ]
+    },
+    {
+      "case": "mixed",
+      "exit": 1,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 96,
+          "rgba_sha256": "d20d426b6bf60e45b548003c9c24f509389e2542019cca380fd5e476703b3242",
+          "width": 96
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            16,
+            16
+          ],
+          "expected_dimensions": [
+            96,
+            96
+          ],
+          "matches": false,
+          "max_abs_channel_error": null,
+          "mean_abs_channel_error": null
+        },
+        "matched": false,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "first_video",
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "disposition": {
+            "attached_pic": 0,
+            "timed_thumbnails": 0
+          },
+          "height": 16,
+          "index": 1,
+          "width": 16
+        },
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 96,
+          "index": 2,
+          "width": 96
+        }
+      ]
+    },
+    {
+      "case": "mixed",
+      "exit": 0,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 96,
+          "rgba_sha256": "d20d426b6bf60e45b548003c9c24f509389e2542019cca380fd5e476703b3242",
+          "width": 96
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            96,
+            96
+          ],
+          "expected_dimensions": [
+            96,
+            96
+          ],
+          "matches": true,
+          "max_abs_channel_error": 0,
+          "mean_abs_channel_error": "0"
+        },
+        "matched": true,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "unique_attachment_copy",
+      "streams": [
+        {
+          "codec_name": "mpeg4",
+          "disposition": {
+            "attached_pic": 0,
+            "timed_thumbnails": 0
+          },
+          "height": 16,
+          "index": 1,
+          "width": 16
+        },
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 96,
+          "index": 2,
+          "width": 96
+        }
+      ]
+    },
+    {
+      "case": "small",
+      "exit": 0,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 16,
+          "rgba_sha256": "3603fe02d9b63389c028a2f64185b268b6e7bee8252862ff1764adaa9ee1ccef",
+          "width": 16
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            16,
+            16
+          ],
+          "expected_dimensions": [
+            16,
+            16
+          ],
+          "matches": true,
+          "max_abs_channel_error": 0,
+          "mean_abs_channel_error": "0"
+        },
+        "matched": true,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "first_video",
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 16,
+          "index": 1,
+          "width": 16
+        }
+      ]
+    },
+    {
+      "case": "small",
+      "exit": 0,
+      "receipt": {
+        "embedded": {
+          "count": 1,
+          "height": 16,
+          "rgba_sha256": "3603fe02d9b63389c028a2f64185b268b6e7bee8252862ff1764adaa9ee1ccef",
+          "width": 16
+        },
+        "embedded_matches": true,
+        "extracted": {
+          "actual_dimensions": [
+            16,
+            16
+          ],
+          "expected_dimensions": [
+            16,
+            16
+          ],
+          "matches": true,
+          "max_abs_channel_error": 0,
+          "mean_abs_channel_error": "0"
+        },
+        "matched": true,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "unique_attachment_copy",
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 16,
+          "index": 1,
+          "width": 16
+        }
+      ]
+    },
+    {
+      "case": "two",
+      "exit": 1,
+      "receipt": {
+        "embedded": {
+          "count": 2
+        },
+        "embedded_matches": false,
+        "extracted": {
+          "actual_dimensions": [
+            16,
+            16
+          ],
+          "expected_dimensions": [
+            96,
+            96
+          ],
+          "matches": false,
+          "max_abs_channel_error": null,
+          "mean_abs_channel_error": null
+        },
+        "matched": false,
+        "max_channel_error": 50,
+        "max_mean_error": "3"
+      },
+      "route": "first_video",
+      "streams": [
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 16,
+          "index": 1,
+          "width": 16
+        },
+        {
+          "codec_name": "mjpeg",
+          "disposition": {
+            "attached_pic": 1,
+            "timed_thumbnails": 0
+          },
+          "height": 96,
+          "index": 2,
+          "width": 96
+        }
+      ]
+    }
+  ],
+  "ffmpeg": "ffmpeg version 7.1.6-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "wrong_pin_exit": 2
+}

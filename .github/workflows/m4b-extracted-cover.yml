@@ -1,0 +1,24 @@
+name: Extracted audiobook cover identity
+on:
+  push:
+    paths: ['.github/workflows/m4b-extracted-cover.yml','examples/m4b_extracted_cover*.py','examples/test_m4b_extracted_cover_receipt.py','examples/m4b-extracted-cover-observed.json','examples/M4B-EXTRACTED-COVER-RECEIPT.md']
+  pull_request:
+    paths: ['.github/workflows/m4b-extracted-cover.yml','examples/m4b_extracted_cover*.py','examples/test_m4b_extracted_cover_receipt.py','examples/m4b-extracted-cover-observed.json','examples/M4B-EXTRACTED-COVER-RECEIPT.md']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python -S -B -m unittest examples.test_m4b_extracted_cover_receipt
+      - run: |
+          python -B -m examples.m4b_extracted_cover_replay > actual.json
+          python -c "import json; a=json.load(open('actual.json')); b=json.load(open('examples/m4b-extracted-cover-observed.json')); assert a['wrong_pin_exit']==b['wrong_pin_exit']==2; assert [(r['case'],r['route'],r['exit'],r['receipt']['embedded_matches'],r['receipt']['extracted']['matches']) for r in a['cases']]==[(r['case'],r['route'],r['exit'],r['receipt']['embedded_matches'],r['receipt']['extracted']['matches']) for r in b['cases']]"

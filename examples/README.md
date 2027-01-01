@@ -23,6 +23,8 @@ another workflow engine.
 
 [Complete M4B delivery contract](M4B-DELIVERY-RECEIPT.md) combines audio, chapters and cover under one independently pinned approval.
 
+[Extracted audiobook cover receipt](M4B-EXTRACTED-COVER-RECEIPT.md) checks a correct embedded cover separately from the file selected by downstream extraction.
+
 [M4B cover receipt](M4B-COVER-RECEIPT.md) compares the independently approved PNG with the attached cover’s decoded dimensions and RGBA; eight native deliveries demonstrate why correct audio is not sufficient.
 
 ## Check an explicit PNG description clear
