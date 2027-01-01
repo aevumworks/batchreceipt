@@ -1,0 +1,65 @@
+{
+  "rows": [
+    {
+      "case": 0,
+      "converted_matches": true,
+      "paragraphs_match": true,
+      "rename_matches": false,
+      "renamed_opens": false,
+      "source_unchanged": true,
+      "table_count_matches": true,
+      "template_opens": false
+    },
+    {
+      "case": 1,
+      "converted_matches": true,
+      "paragraphs_match": true,
+      "rename_matches": false,
+      "renamed_opens": false,
+      "source_unchanged": true,
+      "table_count_matches": true,
+      "template_opens": false
+    },
+    {
+      "case": 2,
+      "converted_matches": true,
+      "paragraphs_match": true,
+      "rename_matches": false,
+      "renamed_opens": false,
+      "source_unchanged": true,
+      "table_count_matches": true,
+      "template_opens": false
+    },
+    {
+      "case": 3,
+      "converted_matches": true,
+      "paragraphs_match": true,
+      "rename_matches": false,
+      "renamed_opens": false,
+      "source_unchanged": true,
+      "table_count_matches": true,
+      "template_opens": false
+    },
+    {
+      "case": 4,
+      "converted_matches": true,
+      "paragraphs_match": true,
+      "rename_matches": false,
+      "renamed_opens": false,
+      "source_unchanged": true,
+      "table_count_matches": true,
+      "template_opens": false
+    },
+    {
+      "case": 5,
+      "converted_matches": true,
+      "paragraphs_match": true,
+      "rename_matches": false,
+      "renamed_opens": false,
+      "source_unchanged": true,
+      "table_count_matches": true,
+      "template_opens": false
+    }
+  ],
+  "version": "1.1.2"
+}

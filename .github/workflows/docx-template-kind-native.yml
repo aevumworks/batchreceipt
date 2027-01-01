@@ -1,0 +1,29 @@
+name: Native Word template package conversion
+on:
+  push:
+    paths: ['examples/docx_template_kind*.py','examples/test_docx_template_kind.py','examples/docx-template-kind-*-observed.json','examples/DOCX-TEMPLATE-KIND.md','.github/workflows/docx-template-kind-native.yml']
+  pull_request:
+    paths: ['examples/docx_template_kind*.py','examples/test_docx_template_kind.py','examples/docx-template-kind-*-observed.json','examples/DOCX-TEMPLATE-KIND.md','.github/workflows/docx-template-kind-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - {version: '1.1.2', tag: '112'}
+          - {version: '1.2.0', tag: '120'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_docx_template_kind
+      - run: python -m pip install python-docx==${{ matrix.version }}
+      - run: |
+          python -B -m examples.docx_template_kind_native > actual.json
+          cmp actual.json examples/docx-template-kind-${{ matrix.tag }}-observed.json

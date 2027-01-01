@@ -95,3 +95,5 @@ These development trials are separate from the beta.2 release. Workbook QA requi
 3. Inspect the receipt and select any rerun candidates yourself. Verify recovery against the original independently approved contract; never treat selection as permission or combine old and new stages implicitly.
 
 [Complete worked examples](examples/README.md) · [Full command and evidence reference](REFERENCE.md) · [License](LICENSE)
+
+- [Ordinary DOTX template package conversion](examples/DOCX-TEMPLATE-KIND.md): one explicit content-type change, independently verified against every other package member.
