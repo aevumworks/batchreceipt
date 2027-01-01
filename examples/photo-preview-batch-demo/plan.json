@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "pairs": [
+    {
+      "id": 1,
+      "source": "source.jpg",
+      "source_sha256": "e5bde5ce4068b13cbec2cafc39f38187c12cd5f8b6a76ffbd1d7b107d6730026",
+      "preview": "preview.webp"
+    },
+    {
+      "id": 2,
+      "source": "source.jpg",
+      "source_sha256": "e5bde5ce4068b13cbec2cafc39f38187c12cd5f8b6a76ffbd1d7b107d6730026",
+      "preview": "wrong.jpg"
+    },
+    {
+      "id": 3,
+      "source": "source.jpg",
+      "source_sha256": "e5bde5ce4068b13cbec2cafc39f38187c12cd5f8b6a76ffbd1d7b107d6730026",
+      "preview": "black.png"
+    },
+    {
+      "id": 4,
+      "source": "source.jpg",
+      "source_sha256": "e5bde5ce4068b13cbec2cafc39f38187c12cd5f8b6a76ffbd1d7b107d6730026",
+      "preview": "missing.jpg"
+    }
+  ]
+}

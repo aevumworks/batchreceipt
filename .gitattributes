@@ -49,3 +49,6 @@ LICENSE text eol=lf
 
 /examples/image-share-format-offline.html -text
 /examples/image-share-format-browser-observed.json -text
+
+/examples/photo-preview-batch-demo/* binary
+/examples/photo-preview-batch-demo/*.json -text

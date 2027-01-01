@@ -22,7 +22,7 @@ def read(path):
 def signal(raw):
     if Image is None:raise ValueError("Pillow unavailable")
     with Image.open(io.BytesIO(raw)) as image:
-        if image.mode not in ("L","RGB","RGBA") or image.width*image.height>MAX_PIXELS or image.n_frames!=1:
+        if image.mode not in ("L","RGB","RGBA") or image.width*image.height>MAX_PIXELS or getattr(image,"n_frames",1)!=1:
             raise ValueError("bounded single opaque L/RGB/RGBA only")
         if image.mode in ("L","RGB") and "transparency" in image.info:
             raise ValueError("declared transparency unsupported")

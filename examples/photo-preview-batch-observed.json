@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "known_mismatch": false,
+    "outcome": "pass",
+    "preview_header": "pass",
+    "signal": "pass",
+    "source_header": "pass",
+    "source_pin_match": true
+  },
+  {
+    "id": 2,
+    "known_mismatch": true,
+    "outcome": "review",
+    "preview_header": "review",
+    "signal": "pass",
+    "source_header": "pass",
+    "source_pin_match": true
+  },
+  {
+    "id": 3,
+    "known_mismatch": true,
+    "outcome": "review",
+    "preview_header": "pass",
+    "signal": "review",
+    "source_header": "pass",
+    "source_pin_match": true
+  },
+  {
+    "id": 4,
+    "known_mismatch": false,
+    "outcome": "unavailable",
+    "preview_header": "unavailable",
+    "signal": "unavailable",
+    "source_header": "pass",
+    "source_pin_match": true
+  },
+  {
+    "id": 5,
+    "known_mismatch": false,
+    "outcome": "unavailable",
+    "preview_header": "pass",
+    "signal": "not_assessed",
+    "source_header": "pass",
+    "source_pin_match": true
+  },
+  {
+    "id": 6,
+    "known_mismatch": true,
+    "outcome": "unavailable",
+    "preview_header": "review",
+    "signal": "unavailable",
+    "source_header": "pass",
+    "source_pin_match": true
+  },
+  {
+    "id": 7,
+    "known_mismatch": false,
+    "outcome": "unavailable",
+    "preview_header": "pass",
+    "signal": "unavailable",
+    "source_header": "unavailable",
+    "source_pin_match": false
+  }
+]

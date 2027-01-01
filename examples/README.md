@@ -15,6 +15,8 @@ another workflow engine.
 
 ## Check photo archive metadata
 
+[Photo preview batch receipt](PHOTO-PREVIEW-BATCH-RECEIPT.md) checks explicitly paired original/preview snapshots for wrong filename format and a collapsed-black preview.
+
 [Image share format receipt](IMAGE-SHARE-FORMAT-RECEIPT.md) checks actual local image format versus filename extension, including mislabeled WebP mobile previews.
 
 [Photo capture-time receipt](PHOTO-CAPTURE-TIME-RECEIPT.md) checks the original timestamp, offset and fractional precision separately from pixel equality.
