@@ -27,6 +27,7 @@ another workflow engine.
 [PNG XMP receipt](PNG-XMP-RECEIPT.md) checks literal tag multiplicity and localized captions independently of decoded pixels.
 
 [Episode name preflight](EPISODE-NAME-PREFLIGHT.md) reviews explicit media path rosters before import, including ambiguous punctuation and candidate collisions.
+[Episode bundle preflight](EPISODE-BUNDLE-PREFLIGHT.md) reviews a local library directory and preserves subtitle/audio names in the proposed bundle.
 
 ## Check audiobook chapter delivery
 
