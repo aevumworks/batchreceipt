@@ -46,3 +46,6 @@ LICENSE text eol=lf
 /examples/pdf-dingbat-demo/plan.json -text
 
 /examples/image-share-format-demo/* binary
+
+/examples/image-share-format-offline.html -text
+/examples/image-share-format-browser-observed.json -text

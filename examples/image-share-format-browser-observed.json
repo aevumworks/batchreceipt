@@ -1,0 +1,26 @@
+{
+  "cases": [
+    {
+      "case": "sample",
+      "matched_cli": true,
+      "outcome": "review"
+    },
+    {
+      "byte_identical": true,
+      "case": "download",
+      "filename": "preview.webp",
+      "sha256": "0d38bc03daf0ccbedc1071cf0380282182684f261d0fdf820b38faec1bfd5394"
+    },
+    {
+      "case": "truncated_and_unknown",
+      "decode_refused": true,
+      "matched_cli": true,
+      "outcome": "unavailable"
+    }
+  ],
+  "http_requests": 0,
+  "viewport": [
+    390,
+    844
+  ]
+}

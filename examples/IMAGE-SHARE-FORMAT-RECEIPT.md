@@ -27,3 +27,9 @@ python -S -B -m examples.image_share_format_receipt --signature-only examples/im
 ```
 
 Expected exit 1, ordered results review/pass/pass. Omit --signature-only with Pillow installed to also decode each actual image.
+
+## Offline browser review and corrected-name copy
+
+Download the [single HTML file](image-share-format-offline.html) and open it locally in Chrome. Choose up to 32 local files (16 MiB each), or try the built-in invented sample. The header receipt matches the command-line signature-only mode; no claim of complete integrity. For a known mismatch, select **Save matching-suffix copy**. The browser first attempts local decoding and checks the decoded dimensions, then downloads the same original bytes under the corresponding extension. It never re-encodes or modifies the source. An unavailable decode makes no copy. This optional user-triggered download is not a claim about every frame or decoder's behavior; only tested on local Chromium, not native Android/iOS.
+
+The [browser capture](image-share-format-browser-observed.json) verifies sample and malformed/unknown inputs, exact signature receipt parity, successful byte-identical WebP copy with the corrected name, refusal to copy a truncated PNG, and zero HTTP(S) requests at a 390 × 844 viewport. No Node, Python or server is needed to use the HTML. Rebuild with `python -S -B examples/build_image_share_format_html.py`.

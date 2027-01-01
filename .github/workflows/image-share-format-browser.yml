@@ -1,0 +1,26 @@
+name: Browser-only image share format review
+on:
+  push:
+    paths: ['examples/*image_share_format*.py','examples/image-share-format-offline.html','examples/image-share-format-demo/**','examples/image-share-format-browser-observed.json','examples/IMAGE-SHARE-FORMAT-RECEIPT.md','.github/workflows/image-share-format-browser.yml']
+  pull_request:
+    paths: ['examples/*image_share_format*.py','examples/image-share-format-offline.html','examples/image-share-format-demo/**','examples/image-share-format-browser-observed.json','examples/IMAGE-SHARE-FORMAT-RECEIPT.md','.github/workflows/image-share-format-browser.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_build_image_share_format_html
+      - run: python -m pip install playwright==1.62.0
+      - run: |
+          export SHARE_CHROME_PATH="$(command -v google-chrome)"
+          test -n "$SHARE_CHROME_PATH"
+          python -B -m examples.image_share_format_browser_native > actual.json
+          cmp actual.json examples/image-share-format-browser-observed.json
