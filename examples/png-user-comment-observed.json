@@ -1,0 +1,62 @@
+[
+  {
+    "comment_only": true,
+    "fields": {
+      "exif_user_comment": "Screenshot",
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": null
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "comment_only": true,
+    "fields": {
+      "exif_user_comment": null,
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": "Screenshot"
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "comment_only": true,
+    "fields": {
+      "exif_user_comment": "Screenshot",
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": "Screenshot"
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "comment_only": false,
+    "fields": {
+      "exif_user_comment": "Screenshot",
+      "image_description": "Screenshot",
+      "xmp_description": "Screenshot",
+      "xmp_user_comment": "Screenshot"
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "comment_only": false,
+    "fields": {
+      "exif_user_comment": "Screenshot",
+      "image_description": "Other",
+      "xmp_description": null,
+      "xmp_user_comment": null
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "comment_only": false,
+    "fields": {
+      "exif_user_comment": null,
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": null
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  }
+]

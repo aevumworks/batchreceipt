@@ -442,3 +442,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [Offline Office kit](OFFICE-DELIVERY-REVIEW.md#one-file-offline-application) builds a single reproducible Python zipapp with the real mixed Office example bundled.
 
 [Word compatibility declaration receipt](DOCX-COMPAT-MODE-RECEIPT.md): explicit mode, absent settings and fallback materialization.
+
+[PNG UserComment receipt](PNG-USER-COMMENT-RECEIPT.md): distinguish comments from descriptions on screenshot metadata.
