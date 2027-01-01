@@ -1,7 +1,7 @@
 name: Mixed office delivery
 on:
   push:
-    paths: ['examples/office_delivery_review.py','examples/office_picture_alt_receipt.py','examples/pandoc_bibliography_receipt.py','examples/office-delivery-demo/**','examples/test_office_delivery_review.py','.github/workflows/office-delivery-review.yml']
+    paths: ['examples/office_delivery_review.py','examples/office_picture_alt_receipt.py','examples/pandoc_bibliography_receipt.py','examples/office-delivery-demo/**','examples/test_office_delivery_review.py','scripts/build_office_kit.py','examples/test_office_kit.py','.github/workflows/office-delivery-review.yml']
   pull_request:
 permissions:
   contents: read
@@ -19,4 +19,4 @@ jobs:
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
           python-version: '3.12'
-      - run: python -S -B -m unittest examples.test_office_delivery_review examples.test_office_picture_alt_receipt examples.test_pandoc_bibliography_receipt
+      - run: python -S -B -m unittest examples.test_office_delivery_review examples.test_office_picture_alt_receipt examples.test_pandoc_bibliography_receipt examples.test_office_kit

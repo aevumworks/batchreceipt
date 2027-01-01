@@ -436,3 +436,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [Picture description delivery](PANDOC-PICTURE-ALT-RECEIPT.md) distinguishes exact picture alternative descriptions from media locators and omitted pictures in actual DOCX/PPTX conversions.
 
 [Mixed Office delivery review](OFFICE-DELIVERY-REVIEW.md) runs picture and bibliography contracts together on actual pinned DOCX and PPTX files without installing Pandoc.
+
+[Offline Office kit](OFFICE-DELIVERY-REVIEW.md#one-file-offline-application) builds a single reproducible Python zipapp with the real mixed Office example bundled.

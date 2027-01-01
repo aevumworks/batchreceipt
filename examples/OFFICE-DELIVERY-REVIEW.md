@@ -46,3 +46,24 @@ only the intended bibliography separator or description edits in the
 relevant XML member; ZIP bytes are pinned as delivered, not claimed
 reproducible across Pandoc runs. See [reference-list research](PANDOC-BIBLIOGRAPHY-RECEIPT.md)
 and [picture description research](PANDOC-PICTURE-ALT-RECEIPT.md).
+
+## One-file offline application
+
+Build an isolated, standalone Python zip application from the pinned
+source archive:
+
+```sh
+python -I -S scripts/build_office_kit.py --out office-kit.pyz
+python -I -S office-kit.pyz --demo
+```
+
+The build is 207,735 bytes, SHA-256
+`b6f927c163dba7427295a49edaa58d64eaec628539640cb886ef7d308bac6709`.
+It contains the runtime, license and exact synthetic fixtures, not a
+Python interpreter. Run on a machine with Python 3.10+; no installation
+or network is needed. The intentionally mixed demo exits 1. For real
+files, pass the same `--stage`, `--plan` and `--plan-sha256` options
+shown above to the zip application. Source and isolated portable
+invocations return the same receipt. The builder uses fixed ZIP metadata
+and canonical LF source bytes; it refuses to replace an existing app.
+This is a reproducible source build, not a package-registry release.
