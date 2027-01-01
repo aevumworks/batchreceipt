@@ -1,0 +1,191 @@
+[
+  {
+    "kind": "comma",
+    "season": 1,
+    "episode": 1,
+    "expression": 3,
+    "parsed": "01"
+  },
+  {
+    "kind": "space",
+    "season": 1,
+    "episode": 1,
+    "expression": 2,
+    "parsed": "01"
+  },
+  {
+    "kind": "canonical",
+    "season": 1,
+    "episode": 1,
+    "expression": 1,
+    "parsed": "01"
+  },
+  {
+    "kind": "comma",
+    "season": 1,
+    "episode": 2,
+    "expression": 3,
+    "parsed": "01"
+  },
+  {
+    "kind": "space",
+    "season": 1,
+    "episode": 2,
+    "expression": 2,
+    "parsed": "02"
+  },
+  {
+    "kind": "canonical",
+    "season": 1,
+    "episode": 2,
+    "expression": 1,
+    "parsed": "02"
+  },
+  {
+    "kind": "comma",
+    "season": 1,
+    "episode": 15,
+    "expression": 3,
+    "parsed": "01"
+  },
+  {
+    "kind": "space",
+    "season": 1,
+    "episode": 15,
+    "expression": 2,
+    "parsed": "15"
+  },
+  {
+    "kind": "canonical",
+    "season": 1,
+    "episode": 15,
+    "expression": 1,
+    "parsed": "15"
+  },
+  {
+    "kind": "comma",
+    "season": 5,
+    "episode": 1,
+    "expression": 3,
+    "parsed": "05"
+  },
+  {
+    "kind": "space",
+    "season": 5,
+    "episode": 1,
+    "expression": 2,
+    "parsed": "01"
+  },
+  {
+    "kind": "canonical",
+    "season": 5,
+    "episode": 1,
+    "expression": 1,
+    "parsed": "01"
+  },
+  {
+    "kind": "comma",
+    "season": 5,
+    "episode": 2,
+    "expression": 3,
+    "parsed": "05"
+  },
+  {
+    "kind": "space",
+    "season": 5,
+    "episode": 2,
+    "expression": 2,
+    "parsed": "02"
+  },
+  {
+    "kind": "canonical",
+    "season": 5,
+    "episode": 2,
+    "expression": 1,
+    "parsed": "02"
+  },
+  {
+    "kind": "comma",
+    "season": 5,
+    "episode": 15,
+    "expression": 3,
+    "parsed": "05"
+  },
+  {
+    "kind": "space",
+    "season": 5,
+    "episode": 15,
+    "expression": 2,
+    "parsed": "15"
+  },
+  {
+    "kind": "canonical",
+    "season": 5,
+    "episode": 15,
+    "expression": 1,
+    "parsed": "15"
+  },
+  {
+    "kind": "comma",
+    "season": 11,
+    "episode": 1,
+    "expression": 3,
+    "parsed": "11"
+  },
+  {
+    "kind": "space",
+    "season": 11,
+    "episode": 1,
+    "expression": 2,
+    "parsed": "01"
+  },
+  {
+    "kind": "canonical",
+    "season": 11,
+    "episode": 1,
+    "expression": 1,
+    "parsed": "01"
+  },
+  {
+    "kind": "comma",
+    "season": 11,
+    "episode": 2,
+    "expression": 3,
+    "parsed": "11"
+  },
+  {
+    "kind": "space",
+    "season": 11,
+    "episode": 2,
+    "expression": 2,
+    "parsed": "02"
+  },
+  {
+    "kind": "canonical",
+    "season": 11,
+    "episode": 2,
+    "expression": 1,
+    "parsed": "02"
+  },
+  {
+    "kind": "comma",
+    "season": 11,
+    "episode": 15,
+    "expression": 3,
+    "parsed": "11"
+  },
+  {
+    "kind": "space",
+    "season": 11,
+    "episode": 15,
+    "expression": 2,
+    "parsed": "15"
+  },
+  {
+    "kind": "canonical",
+    "season": 11,
+    "episode": 15,
+    "expression": 1,
+    "parsed": "15"
+  }
+]

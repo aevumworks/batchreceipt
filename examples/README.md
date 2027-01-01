@@ -26,6 +26,8 @@ another workflow engine.
 
 [PNG XMP receipt](PNG-XMP-RECEIPT.md) checks literal tag multiplicity and localized captions independently of decoded pixels.
 
+[Episode name preflight](EPISODE-NAME-PREFLIGHT.md) reviews explicit media path rosters before import, including ambiguous punctuation and candidate collisions.
+
 ## Check audiobook chapter delivery
 
 [M4B chapter receipt](M4B-CHAPTER-RECEIPT.md) uses exact rational timing and ordered titles; six native deliveries show that equal decoded audio does not prove correct navigation.
