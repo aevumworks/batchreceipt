@@ -67,3 +67,15 @@ instrumentation boundary, not a security sandbox.
 ```sh
 node --experimental-vm-modules examples/linkwarden-import-replay.mjs /path/to/pinned
 ```
+
+## Check explicitly saved order before migration
+
+[Linkwarden issue #1989](https://github.com/linkwarden/linkwarden/issues/1989) describes a collection ordering concern after backup restore. In the same pinned revision, the [export controller](https://github.com/linkwarden/linkwarden/blob/3299696aadd67a1c17f7a1ae07690e3d75bfe540/apps/web/lib/api/controllers/migration/exportData.ts) returns user fields and link records; the [import controller](https://github.com/linkwarden/linkwarden/blob/3299696aadd67a1c17f7a1ae07690e3d75bfe540/apps/web/lib/api/controllers/migration/importFromLinkwarden.ts) creates collections in backup order, does not replay the saved user collection-order array, and regenerates link ranks by oldest-first timestamp. [The single-collection custom sort](https://github.com/linkwarden/linkwarden/blob/3299696aadd67a1c17f7a1ae07690e3d75bfe540/apps/web/lib/api/controllers/links/getLinks.ts) reads the persisted rank then ID descending.
+
+```sh
+node examples/linkwarden_order_preflight.mjs backup.json
+```
+
+Exit 0 indicates no difference in covered explicit ordering; 1 means the saved collection-order roster needs review and/or a predicted manual link-sequence change; 2 means unavailable evidence. Reports occurrence IDs only, not bookmark names/URLs. Requires explicit unique IDs, finite saved link ranks, canonical UTC timestamps with milliseconds, valid nonempty URL strings, and a collection-order roster referencing the backup. This does not guarantee actual sidebar layout, database ordering, or migration completion. The separate earlier preflight checks other fields, including skipped links.
+
+24 actual pinned importer executions use 6 saved rank permutations × tied/distinct dates × empty/explicit collection-order roster. The independent predictions matched mock storage ranks for both collections in all cases: 20 manual link-sequence changes, 4 link-order matches, 12 explicitly saved collection rosters not replayed; 2 controls passed both checks. No real server, database, user backup, or third-party requests. Re-run the pinned source replay with `node --experimental-vm-modules examples/linkwarden-order-replay.mjs /path/to/pinned`; [captured evidence](linkwarden-order-observed.json).
