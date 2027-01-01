@@ -34,3 +34,5 @@ LICENSE text eol=lf
 /examples/office-delivery-demo/plan.json -text
 /examples/office-delivery-demo/delivered/*.docx binary
 /examples/office-delivery-demo/delivered/*.pptx binary
+
+/examples/pdf-vertex-plan-*.json -text

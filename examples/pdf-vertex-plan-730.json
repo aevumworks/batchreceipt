@@ -1,0 +1,565 @@
+{
+  "cases": [
+    {
+      "case": 0,
+      "kind": "Polygon",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 0,
+      "kind": "Polygon",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 1,
+      "kind": "Polygon",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 1,
+      "kind": "Polygon",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 2,
+      "kind": "Polygon",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 2,
+      "kind": "Polygon",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 3,
+      "kind": "Polygon",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 3,
+      "kind": "Polygon",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 4,
+      "kind": "Polygon",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 4,
+      "kind": "Polygon",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 5,
+      "kind": "Polygon",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 5,
+      "kind": "Polygon",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 0,
+      "kind": "PolyLine",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 0,
+      "kind": "PolyLine",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 1,
+      "kind": "PolyLine",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 1,
+      "kind": "PolyLine",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 2,
+      "kind": "PolyLine",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 2,
+      "kind": "PolyLine",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 3,
+      "kind": "PolyLine",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 3,
+      "kind": "PolyLine",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 4,
+      "kind": "PolyLine",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 4,
+      "kind": "PolyLine",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    },
+    {
+      "case": 5,
+      "kind": "PolyLine",
+      "mode": "default",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [
+          {
+            "annotation": 1,
+            "fields": [
+              "vertices"
+            ],
+            "page": 1
+          }
+        ],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": false,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 6,
+      "vertices_match": false
+    },
+    {
+      "case": 5,
+      "kind": "PolyLine",
+      "mode": "explicit",
+      "receipt": {
+        "actual_counts": [
+          1
+        ],
+        "differences": [],
+        "expected_counts": [
+          1
+        ],
+        "extra_pages": 0,
+        "matched": true,
+        "missing_pages": 0
+      },
+      "rect_matches": true,
+      "vertex_mismatches": 0,
+      "vertices_match": true
+    }
+  ],
+  "pypdf": "7.3.0"
+}

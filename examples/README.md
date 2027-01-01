@@ -234,6 +234,7 @@ python -m unittest discover -s examples -p test_save_receipt_powershell.py -v
 | Did a raw model-catalog export end before names were projected? | [Model catalog receipt](MODEL-CATALOG-RECEIPT.md) | Standard library |
 | Did an ordered merge retain the recipient-reported print geometry even if visual output matches? | [PDF print box receipt](PDF-PRINT-BOX-RECEIPT.md) | pypdf; Poppler/PDFium for the native replay |
 | Did ordered PDF pages survive a merge? | [PDF merge receipt](PDF-MERGE-RECEIPT.md) | PDFium, Pillow |
+| Did newly created PDF vertices retain the approved decimals? | [PDF vertex plan receipt](PDF-VERTEX-PLAN-RECEIPT.md) | pypdf |
 | Did the searchable text layer survive in visually matching PDF pages? | [Searchable PDF text replay](PDF-SEARCHABLE-TEXT-REPLAY.md) | PDFium; see replay dependencies |
 | Does the recipient reader expose the corrected tagged OCR text? | [Public ActualText reader replay](PDF-SEARCHABLE-TEXT-REPLAY.md#a-public-tagged-ocr-example-requires-recipient-specific-text-evidence) | Pinned PDF Association source, named native readers |
 | Did DOCX paragraph copying preserve actual hyperlink destinations? | [DOCX hyperlink binding](DOCX-HYPERLINK-RECEIPT.md) | Standard library; python-docx for native replay |
