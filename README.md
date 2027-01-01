@@ -10,6 +10,8 @@ A tool can exit 0 while silently omitting one output or overwriting a same-named
 
 [Choose a use case and a working example](examples/README.md) · [Full research evidence, commands and limitations](REFERENCE.md)
 
+**Media library check:** [download the independent portable episode and external-track preflight](examples/media-bundle/media-bundle.pyz) or read the [usage and limits](examples/EPISODE-BUNDLE-PREFLIGHT.md). It does not rename or upload media.
+
 ## Try the beta.2 preview (no installation)
 
 **Python 3.10+**, no runtime packages, account, model API, or repository

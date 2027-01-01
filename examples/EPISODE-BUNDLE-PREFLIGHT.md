@@ -47,3 +47,30 @@ deployed Jellyfin import.
 ```sh
 python -S -B -m unittest examples.test_episode_bundle_preflight examples.test_episode_name_preflight
 ```
+
+## Download and run without cloning the repository
+
+Download [the standalone 12 KiB Python application](media-bundle/media-bundle.pyz).
+It requires Python 3.10+ but no other installed packages, account, server,
+or media decoder. Its source modules plus the repository MIT license are
+included, and the deterministic archive is verified byte-for-byte in CI.
+
+SHA-256: `8f87b1359dae456ef647d40d3ae1799362b97f6651840b076dc60eae1ddcd2cd`.
+
+```sh
+python -I -S -B media-bundle.pyz demo
+python -I -S -B media-bundle.pyz scan "/path/to/library"
+python -I -S -B media-bundle.pyz scan "/path/to/library" --json
+```
+
+The demo shows an invented invalid pair and its coordinated candidate and
+does not scan the disk. Use scan for one trusted local media root. The
+default report shows up to 20 review rows, counts remaining rows, and labels
+all suggestions as candidates only. The JSON mode returns every row and
+unassessed entry. The exit codes retain the original scan contract. On
+Windows, use `py -3` if that is how Python is installed.
+
+The archive can be rebuilt without network access at an unused destination:
+```sh
+python -B -m examples.build_media_bundle_zipapp ./rebuild.pyz
+```

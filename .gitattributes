@@ -52,3 +52,10 @@ LICENSE text eol=lf
 
 /examples/photo-preview-batch-demo/* binary
 /examples/photo-preview-batch-demo/*.json -text
+
+# Deterministic portable media bundle archive and its source bytes.
+/LICENSE -text
+/examples/episode_name_preflight.py -text
+/examples/episode_bundle_preflight.py -text
+/examples/media_bundle_cli.py -text
+/examples/media-bundle/media-bundle.pyz binary

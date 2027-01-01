@@ -1,0 +1,26 @@
+name: Portable media bundle preflight
+on:
+  push:
+    paths: ['examples/media_bundle_cli.py','examples/build_media_bundle_zipapp.py','examples/episode_*preflight.py','examples/test_media_bundle_zipapp.py','examples/media-bundle/**','examples/EPISODE-BUNDLE-PREFLIGHT.md','.github/workflows/media-bundle-portable.yml','.gitattributes','LICENSE']
+  pull_request:
+    paths: ['examples/media_bundle_cli.py','examples/build_media_bundle_zipapp.py','examples/episode_*preflight.py','examples/test_media_bundle_zipapp.py','examples/media-bundle/**','examples/EPISODE-BUNDLE-PREFLIGHT.md','.github/workflows/media-bundle-portable.yml','.gitattributes','LICENSE']
+permissions:
+  contents: read
+jobs:
+  portable:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.10','3.12']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -S -B -m unittest examples.test_media_bundle_zipapp examples.test_episode_bundle_preflight examples.test_episode_name_preflight
+      - run: python -I -S -B examples/media-bundle/media-bundle.pyz demo
