@@ -4,7 +4,10 @@ import hashlib
 import io
 import json
 from pathlib import Path
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image=None
 
 MAX_BYTES=64*1024*1024
 MAX_PIXELS=16_000_000
@@ -15,6 +18,7 @@ def read(path):
     return raw
 
 def signal(raw):
+    if Image is None:raise ValueError("Pillow unavailable")
     with Image.open(io.BytesIO(raw)) as image:
         if image.mode not in ("L","RGB","RGBA") or image.width*image.height>MAX_PIXELS or image.n_frames!=1:
             raise ValueError("bounded single opaque L/RGB/RGBA only")
@@ -39,6 +43,7 @@ def review(source,preview,pin):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("source");p.add_argument("preview");p.add_argument("--require-source-sha256",required=True);a=p.parse_args()
+    if Image is None:p.exit(2,"Pillow required for preview evidence\n")
     try:r=review(read(a.source),read(a.preview),a.require_source_sha256)
     except (ValueError,OSError,ImportError,Image.DecompressionBombError):p.exit(2,"Preview signal evidence unavailable\n")
     print(json.dumps(r,sort_keys=True));return {"pass":0,"review":1,"not_assessed":2}[r["outcome"]]

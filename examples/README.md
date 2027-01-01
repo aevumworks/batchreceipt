@@ -35,6 +35,8 @@ another workflow engine.
 
 [Frame-edit receipt](FRAME-EDIT-RECEIPT.md) compares the entire decoded PNG against an independently approved rectangle edit of a pinned original frame; actual PNG exports expose lost edits after metadata reads.
 
+[Preview signal receipt](PREVIEW-SIGNAL-RECEIPT.md) screens approved opaque photos for entirely near-black thumbnails; native TIFF controls distinguish positive previews from black replacements.
+
 ## Check an explicit PNG description clear
 
 [PNG description state receipt](PNG-DESCRIPTION-RECEIPT.md) distinguishes empty, absent and retained captions while independently checking decoded RGB identity.

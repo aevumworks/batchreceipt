@@ -1,9 +1,13 @@
 import hashlib,io,unittest,subprocess,sys,tempfile
 from pathlib import Path
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image=None
 from examples.preview_signal_receipt import review
 def png(color,mode="RGB",size=(16,16)):
     b=io.BytesIO();Image.new(mode,size,color).save(b,format="PNG");return b.getvalue()
+@unittest.skipIf(Image is None,"optional Pillow integration")
 class PreviewSignalTests(unittest.TestCase):
     def test_solid_dark_and_transparency(self):
         source=png((55,1,0));pin=hashlib.sha256(source).hexdigest()
@@ -27,4 +31,8 @@ class PreviewSignalTests(unittest.TestCase):
                 self.assertEqual(src.read_bytes(),raw)
             self.assertEqual(subprocess.run(cmd[:-1]+["0"*64],capture_output=True).returncode,2)
             dst.unlink();self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+class DependencyFreeTests(unittest.TestCase):
+    def test_missing_pillow_returns_unavailable(self):
+        result=subprocess.run([sys.executable,"-S","-B","-m","examples.preview_signal_receipt","absent","absent","--require-source-sha256","0"*64],capture_output=True)
+        self.assertEqual(result.returncode,2)
 if __name__=="__main__":unittest.main()
