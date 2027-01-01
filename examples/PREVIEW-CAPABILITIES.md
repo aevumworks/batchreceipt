@@ -6,6 +6,8 @@ optional strict directory naming/direct producer timeout. Its release
 assets are unchanged. The development source adds stricter optional
 acceptance modes; do not assume these work in the old binary.
 
+[Portable build reproducibility across Git checkout settings](PORTABLE-CHECKOUT-REPRODUCIBILITY.md): eight actual standalone builds and 16 successful demos now include canonical checkout bytes.
+
 ## Actual portable CLI compatibility replay
 
 We downloaded the fixed release artifact independently and verified its

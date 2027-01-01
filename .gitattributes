@@ -21,3 +21,8 @@ examples/html-fragment-observed.json text eol=lf
 # Pinned capture-time demonstration files.
 examples/photo-time-demo/plan.json text eol=lf
 examples/photo-time-demo/*.png binary
+
+# Portable build embeds these exact bytes. Do not let checkout newline
+# conversion change the digest of a zipapp built from the same commit.
+batchreceipt.py text eol=lf
+LICENSE text eol=lf

@@ -1,0 +1,202 @@
+[
+  {
+    "autocrlf": "false",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "lf",
+    "policy": "unmarked",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  },
+  {
+    "autocrlf": "true",
+    "checkout_crlf": {
+      "LICENSE": 21,
+      "batchreceipt.py": 1889
+    },
+    "checkout_sha256": {
+      "LICENSE": "59c9586219dfd01d82c8a2edac73b848d5b23335856c439df9ff772080c83f10",
+      "batchreceipt.py": "f3d875fe3c3c1444049ea8dda7ab12a07929c08cd3769c2cef20b6e2fd05d8d6"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "lf",
+    "policy": "unmarked",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 100699,
+    "zipapp_sha256": "f66be7bc90daf6d3d2b094616de99af02afa934443f4763db0f404dc3be467ee"
+  },
+  {
+    "autocrlf": "input",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "lf",
+    "policy": "unmarked",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  },
+  {
+    "autocrlf": "false",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "crlf",
+    "policy": "unmarked",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  },
+  {
+    "autocrlf": "false",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "lf",
+    "policy": "pinned",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  },
+  {
+    "autocrlf": "true",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "lf",
+    "policy": "pinned",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  },
+  {
+    "autocrlf": "input",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "lf",
+    "policy": "pinned",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  },
+  {
+    "autocrlf": "false",
+    "checkout_crlf": {
+      "LICENSE": 0,
+      "batchreceipt.py": 0
+    },
+    "checkout_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "clean_working_directory": true,
+    "demo": {
+      "--demo": true,
+      "--demo-recovery": true
+    },
+    "eol": "crlf",
+    "policy": "pinned",
+    "source_sha256": {
+      "LICENSE": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522",
+      "batchreceipt.py": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    "version": "0.1.0b3.dev0",
+    "zipapp_bytes": 98789,
+    "zipapp_sha256": "783ec6f2d48ada307780e3bd91778ececae0712bf49a6d3de6c75c7c4adc566b"
+  }
+]

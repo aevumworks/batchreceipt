@@ -34,7 +34,7 @@ also provides an installable wheel, SHA-256 checksums and the
 [verified release CI run](https://github.com/aevumworks/batchreceipt/actions/runs/51785071456).
 This is a pre-release on GitHub, not a PyPI publication.
 
-[Which commands are in beta.2 versus development?](examples/PREVIEW-CAPABILITIES.md)
+[Which commands are in beta.2 versus development?](examples/PREVIEW-CAPABILITIES.md) · [Reproducible development zipapp builds](examples/PORTABLE-CHECKOUT-REPRODUCIBILITY.md)
 The fixed beta.2 zipapp does not support `--version`; use its published
 SHA-256. Newer acceptance flags and digest contracts require the source
 build. The linked compatibility table was tested on both real zipapps.
