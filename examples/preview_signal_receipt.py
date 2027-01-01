@@ -1,0 +1,45 @@
+"""Screen an explicitly approved opaque photo and delivered thumbnail for black collapse."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+from PIL import Image
+
+MAX_BYTES=64*1024*1024
+MAX_PIXELS=16_000_000
+
+def read(path):
+    with Path(path).open("rb") as f:raw=f.read(MAX_BYTES+1)
+    if len(raw)>MAX_BYTES:raise ValueError("file budget")
+    return raw
+
+def signal(raw):
+    with Image.open(io.BytesIO(raw)) as image:
+        if image.mode not in ("L","RGB","RGBA") or image.width*image.height>MAX_PIXELS or image.n_frames!=1:
+            raise ValueError("bounded single opaque L/RGB/RGBA only")
+        if image.mode=="RGBA" and image.getchannel("A").getextrema()!=(255,255):
+            raise ValueError("opaque images only")
+        rgb=image.convert("RGB")
+        # Max-channel histogram avoids cancellation across colored channels.
+        from PIL import ImageChops
+        r,g,b=rgb.split()
+        hist=ImageChops.lighter(ImageChops.lighter(r,g),b).histogram()
+        return {"dimensions":[image.width,image.height],"pixels":sum(hist),
+                "above_32":sum(hist[33:]),"max_channel":max(i for i,v in enumerate(hist) if v)}
+
+def review(source,preview,pin):
+    if hashlib.sha256(source).hexdigest()!=pin:raise ValueError("source pin")
+    a,b=signal(source),signal(preview)
+    # Explicit conservative policy: >=25% visible signal vs uniformly near-black output.
+    substantial=a["above_32"]*4>=a["pixels"]
+    near_black=b["max_channel"]<=2
+    outcome="review" if substantial and near_black else "not_assessed" if not substantial else "pass"
+    return {"outcome":outcome,"source":a,"preview":b,"source_sha256":pin,"preview_sha256":hashlib.sha256(preview).hexdigest()}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("source");p.add_argument("preview");p.add_argument("--require-source-sha256",required=True);a=p.parse_args()
+    try:r=review(read(a.source),read(a.preview),a.require_source_sha256)
+    except (ValueError,OSError,ImportError,Image.DecompressionBombError):p.exit(2,"Preview signal evidence unavailable\n")
+    print(json.dumps(r,sort_keys=True));return {"pass":0,"review":1,"not_assessed":2}[r["outcome"]]
+if __name__=="__main__":raise SystemExit(main())

@@ -1,0 +1,152 @@
+[
+  {
+    "black_control": "review",
+    "compression": "raw",
+    "gps": "none",
+    "native_raw_sha256": "cd8a7bc5566e77786ad2c8e8f6278e029d0eedbf3a2f95b0f8f82906e8fdf123",
+    "preview": "pass",
+    "preview_signal": {
+      "above_32": 247,
+      "dimensions": [
+        16,
+        16
+      ],
+      "max_channel": 214,
+      "pixels": 256
+    },
+    "source_signal": {
+      "above_32": 999,
+      "dimensions": [
+        32,
+        32
+      ],
+      "max_channel": 217,
+      "pixels": 1024
+    }
+  },
+  {
+    "black_control": "review",
+    "compression": "raw",
+    "gps": "empty",
+    "native_raw_sha256": "cd8a7bc5566e77786ad2c8e8f6278e029d0eedbf3a2f95b0f8f82906e8fdf123",
+    "preview": "pass",
+    "preview_signal": {
+      "above_32": 247,
+      "dimensions": [
+        16,
+        16
+      ],
+      "max_channel": 214,
+      "pixels": 256
+    },
+    "source_signal": {
+      "above_32": 999,
+      "dimensions": [
+        32,
+        32
+      ],
+      "max_channel": 217,
+      "pixels": 1024
+    }
+  },
+  {
+    "black_control": "review",
+    "compression": "raw",
+    "gps": "valid",
+    "native_raw_sha256": "cd8a7bc5566e77786ad2c8e8f6278e029d0eedbf3a2f95b0f8f82906e8fdf123",
+    "preview": "pass",
+    "preview_signal": {
+      "above_32": 247,
+      "dimensions": [
+        16,
+        16
+      ],
+      "max_channel": 214,
+      "pixels": 256
+    },
+    "source_signal": {
+      "above_32": 999,
+      "dimensions": [
+        32,
+        32
+      ],
+      "max_channel": 217,
+      "pixels": 1024
+    }
+  },
+  {
+    "black_control": "review",
+    "compression": "raw",
+    "gps": "version",
+    "native_raw_sha256": "cd8a7bc5566e77786ad2c8e8f6278e029d0eedbf3a2f95b0f8f82906e8fdf123",
+    "preview": "pass",
+    "preview_signal": {
+      "above_32": 247,
+      "dimensions": [
+        16,
+        16
+      ],
+      "max_channel": 214,
+      "pixels": 256
+    },
+    "source_signal": {
+      "above_32": 999,
+      "dimensions": [
+        32,
+        32
+      ],
+      "max_channel": 217,
+      "pixels": 1024
+    }
+  },
+  {
+    "black_control": "review",
+    "compression": "tiff_lzw",
+    "gps": "none",
+    "native_raw_sha256": "cd8a7bc5566e77786ad2c8e8f6278e029d0eedbf3a2f95b0f8f82906e8fdf123",
+    "preview": "pass",
+    "preview_signal": {
+      "above_32": 247,
+      "dimensions": [
+        16,
+        16
+      ],
+      "max_channel": 214,
+      "pixels": 256
+    },
+    "source_signal": {
+      "above_32": 999,
+      "dimensions": [
+        32,
+        32
+      ],
+      "max_channel": 217,
+      "pixels": 1024
+    }
+  },
+  {
+    "black_control": "review",
+    "compression": "tiff_adobe_deflate",
+    "gps": "none",
+    "native_raw_sha256": "cd8a7bc5566e77786ad2c8e8f6278e029d0eedbf3a2f95b0f8f82906e8fdf123",
+    "preview": "pass",
+    "preview_signal": {
+      "above_32": 247,
+      "dimensions": [
+        16,
+        16
+      ],
+      "max_channel": 214,
+      "pixels": 256
+    },
+    "source_signal": {
+      "above_32": 999,
+      "dimensions": [
+        32,
+        32
+      ],
+      "max_channel": 217,
+      "pixels": 1024
+    }
+  }
+]

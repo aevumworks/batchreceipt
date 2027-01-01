@@ -1,0 +1,29 @@
+name: Native preview signal controls
+on:
+  push:
+    paths: ['examples/preview_signal*.py','examples/test_preview_signal_receipt.py','examples/preview-signal-observed.json','examples/PREVIEW-SIGNAL-RECEIPT.md','.github/workflows/preview-signal-native.yml']
+  pull_request:
+    paths: ['examples/preview_signal*.py','examples/test_preview_signal_receipt.py','examples/preview-signal-observed.json','examples/PREVIEW-SIGNAL-RECEIPT.md','.github/workflows/preview-signal-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24.24.0'
+      - run: python -m pip install Pillow==13.0.0
+      - run: npm install --prefix "$RUNNER_TEMP/preview-sharp" sharp@0.35.6
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/preview-sharp/node_modules"
+          python -B -m examples.preview_signal_native > actual.json
+          cmp actual.json examples/preview-signal-observed.json
+          python -B -m unittest examples.test_preview_signal_receipt
