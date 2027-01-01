@@ -111,7 +111,7 @@ def validate_contract(data, *, strict_directory_names=False):
             raise ContractError(f"duplicate input id: {ident!r}")
         ids.add(ident)
         for art in item["artifacts"]:
-            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256", "expected_null_counts", "csv_record_ending", "jsonl_identity_key", "expected_jsonl_ids"}
+            if (not isinstance(art, dict) or set(art) - {"path", "kind", "identity_key", "columns", "expected_rows", "expected_sha256", "expected_null_counts", "csv_record_ending", "jsonl_identity_key", "expected_jsonl_ids", "csv_identity_column", "expected_csv_ids"}
                     or "path" not in art or art.get("kind", "file") not in
                     ("file", "nonempty", "json", "csv", "jsonl")):
                 raise ContractError(f"invalid artifact for {ident!r}")
@@ -128,12 +128,24 @@ def validate_contract(data, *, strict_directory_names=False):
                         or len(set(roster)) != len(roster)
                         or ("expected_rows" in art and art["expected_rows"] != len(roster))):
                     raise ContractError("JSONL identity requires jsonl_identity_key, distinct expected_jsonl_ids and consistent expected_rows")
+            if "csv_identity_column" in art or "expected_csv_ids" in art:
+                roster = art.get("expected_csv_ids")
+                column = art.get("csv_identity_column")
+                if (art.get("kind") != "csv"
+                        or not valid_record_identity(column)
+                        or not isinstance(roster, list)
+                        or any(not valid_record_identity(value) for value in roster)
+                        or len(set(roster)) != len(roster)
+                        or ("expected_rows" in art and art["expected_rows"] != len(roster))):
+                    raise ContractError("CSV identity requires csv_identity_column, distinct ordered expected_csv_ids and consistent expected_rows")
             if "columns" in art:
                 columns = art["columns"]
                 if (art.get("kind") != "csv" or not isinstance(columns, list)
                         or not columns or any(not isinstance(c, str) or not c.strip() for c in columns)
                         or len(set(columns)) != len(columns)):
                     raise ContractError("columns requires kind=csv and distinct nonblank header names")
+                if "csv_identity_column" in art and art["csv_identity_column"] not in columns:
+                    raise ContractError("CSV identity column must be in the declared columns")
             if "expected_rows" in art and (art.get("kind") not in ("csv", "jsonl")
                                            or type(art["expected_rows"]) is not int
                                            or art["expected_rows"] < 0):
@@ -218,12 +230,12 @@ def contract_from_csv(path, *, strict_directory_names=False):
         reader = csv.reader(stream, strict=True)
         header = next(reader, None)
         required = ["input_id", "path", "kind"]
-        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json", "expected_null_counts_json", "csv_record_ending", "jsonl_identity_key", "expected_jsonl_ids_json"}
+        optional = {"expected_sha256", "identity_key", "expected_rows", "columns_json", "expected_null_counts_json", "csv_record_ending", "jsonl_identity_key", "expected_jsonl_ids_json", "csv_identity_column", "expected_csv_ids_json"}
         if (header is None or header[:3] != required
                 or len(set(header)) != len(header)
                 or any(name not in optional for name in header[3:])):
             raise ContractError("expected CSV header input_id,path,kind followed by unique optional"
-                                " expected_sha256,identity_key,expected_rows,columns_json,expected_null_counts_json,csv_record_ending,jsonl_identity_key,expected_jsonl_ids_json columns")
+                                " expected_sha256,identity_key,expected_rows,columns_json,expected_null_counts_json,csv_record_ending,jsonl_identity_key,expected_jsonl_ids_json,csv_identity_column,expected_csv_ids_json columns")
         for row in reader:
             if len(row) != len(header):
                 raise ContractError(f"expected {len(header)} fields at CSV line {reader.line_num}")
@@ -239,7 +251,7 @@ def contract_from_csv(path, *, strict_directory_names=False):
                     if not value.isascii() or not value.isdecimal() or len(value) > 19:
                         raise ContractError("expected_rows CSV cell must contain 1–19 ASCII digits")
                     artifact[name] = int(value)
-                elif name in ("columns_json", "expected_null_counts_json", "expected_jsonl_ids_json"):
+                elif name in ("columns_json", "expected_null_counts_json", "expected_jsonl_ids_json", "expected_csv_ids_json"):
                     try:
                         artifact[name.removesuffix("_json")] = json.loads(value, object_pairs_hook=unique_object,
                                                                             parse_constant=bad_constant)
@@ -301,7 +313,7 @@ def retry_selection(inputs, receipt, contract_sha256):
     if not isinstance(rows, list) or len(rows) != len(inputs):
         raise ContractError("receipt does not cover the original input roster")
     selectable = {"ok", "not_in_inventory", "empty", "invalid_json", "wrong_identity",
-                  "invalid_csv", "wrong_header", "wrong_row_count", "wrong_null_count", "invalid_jsonl", "wrong_jsonl_ids", "wrong_digest"}
+                  "invalid_csv", "wrong_header", "wrong_row_count", "wrong_null_count", "wrong_csv_ids", "invalid_jsonl", "wrong_jsonl_ids", "wrong_digest"}
     selected, missing = [], []
     for item, row in zip(inputs, rows):
         if (not isinstance(row, dict) or row.get("id") != item["id"]
@@ -468,6 +480,14 @@ def inspect_csv_stream(stream, art):
             return "invalid_csv"
         if "columns" in art and header != art["columns"]:
             return "wrong_header"
+        roster = art.get("expected_csv_ids")
+        identity_index = None
+        if roster is not None:
+            column = art["csv_identity_column"]
+            if column not in header:
+                return "wrong_header"
+            identity_index = header.index(column)
+        wrong_identity = False
         # The header is already unique. Resolve selected columns in one
         # walk instead of repeating a full header search for each column.
         selected = ({name: index for index, name in enumerate(header) if name in null_counts}
@@ -479,6 +499,9 @@ def inspect_csv_stream(stream, art):
         for row in reader:
             if len(row) != len(header):
                 return "invalid_csv"
+            if roster is not None and (
+                    count >= len(roster) or row[identity_index] != roster[count]):
+                wrong_identity = True
             count += 1
             for name, index in selected.items():
                 if row[index] is None:
@@ -493,6 +516,8 @@ def inspect_csv_stream(stream, art):
         return "wrong_row_count"
     if null_counts is not None and observed_nulls != null_counts:
         return "wrong_null_count"
+    if roster is not None and (wrong_identity or count != len(roster)):
+        return "wrong_csv_ids"
     return "ok"
 
 

@@ -418,7 +418,8 @@ inside a CSV field, with normal CSV quoting for embedded quotes.
 `identity_key` is valid only for JSON artifacts, `expected_rows`
 for CSV/JSONL, and `columns_json` for CSV. JSONL roster checks use
 `jsonl_identity_key` and `expected_jsonl_ids_json` (a JSON string array).
-The nullable dialect option below
+For an ordered CSV identity roster, use `csv_identity_column` and
+`expected_csv_ids_json` (a JSON string array). The nullable dialect option below
 uses `expected_null_counts_json`, a JSON object of column names and counts, and optionally
 `csv_record_ending` (`crlf` or `lf`). The exact digest option is
 unchanged. Invalid rows or duplicate/unknown column names are refused
@@ -662,6 +663,47 @@ regression and exhaustive 729-sequence check:
 This checks identity only, not answer correctness, content, service
 status or automatic retry authorization. For explicit API result/error
 envelope checks, see [Batch ID reconciliation](examples/BATCH-ID-RECEIPT.md).
+
+### Verify the ordered CSV row roster
+
+This opt-in CSV contract checks the declared row order. This is useful
+for spreadsheet extracts, reports, or downstream position-based processing.
+For example, a successful join can replace row 002 with a second row 001,
+or reverse the order, while preserving every header and the row count:
+
+```json
+{"version":1,"inputs":[{"id":"export","artifacts":[
+  {"path":"results.csv","kind":"csv","columns":["id","value"],
+   "csv_identity_column":"id","expected_csv_ids":["001","002","003"],
+   "expected_rows":3}
+]}]}
+```
+
+Choose the identity column and ordered roster independently of the producer's
+output. IDs must be distinct nonblank literal strings; the column must be
+present, and must be included in `columns` if supplied. The ordered array
+may be empty to require a header-only CSV. An omitted, duplicated, changed,
+or out-of-order ID yields `wrong_csv_ids` (after existing structural,
+row-count and null-count checks). Leading zeroes, case, and Unicode spelling
+are exact; no numeric or Unicode normalization is performed. The verifier
+compares sequence positions while streaming, without storing the delivered
+row roster or exposing its values in the receipt. Quoted multiline records,
+the explicit nullable dialect, pinned hashes, exact-stage inspection and
+retry selection use the same check. A successful receipt describes the
+selected column, not the correctness of every other cell.
+
+In a real local SQLite export of three invented records, all three CSVs
+passed the count-only check. The approved ordered roster accepted only the
+correct export; a duplicated join and a descending sort both failed. The
+portable source zipapp returns only the two rejected input contracts from
+the existing retry selector (no retry execution). The 216-sequence oracle,
+literal Unicode/nullable/digest controls and compiler are covered by:
+
+```sh
+python -m unittest test_csv_roster -v
+```
+
+This is a development-source feature, not part of the published beta.2.
 
 ## Check the ordered pages of a merged PDF
 
