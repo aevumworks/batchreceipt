@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "approved_count": 2,
+      "bad_pin_rejected": true,
+      "case": "legacy-approved",
+      "matches": true,
+      "multiple_representation_count": 0,
+      "observed_count": 2,
+      "status": "match"
+    },
+    {
+      "approved_count": 2,
+      "bad_pin_rejected": true,
+      "case": "canonical-approved",
+      "matches": true,
+      "multiple_representation_count": 0,
+      "observed_count": 2,
+      "status": "match"
+    },
+    {
+      "approved_count": 2,
+      "bad_pin_rejected": true,
+      "case": "stale-legacy",
+      "matches": false,
+      "multiple_representation_count": 2,
+      "observed_count": 4,
+      "status": "declarations_differ"
+    },
+    {
+      "approved_count": 2,
+      "bad_pin_rejected": true,
+      "case": "wrong-title",
+      "matches": false,
+      "multiple_representation_count": 0,
+      "observed_count": 2,
+      "status": "declarations_differ"
+    },
+    {
+      "approved_count": 0,
+      "bad_pin_rejected": true,
+      "case": "cleared",
+      "matches": true,
+      "multiple_representation_count": 0,
+      "observed_count": 0,
+      "status": "match"
+    },
+    {
+      "approved_count": 0,
+      "bad_pin_rejected": true,
+      "case": "absent",
+      "matches": false,
+      "multiple_representation_count": 0,
+      "observed_count": 0,
+      "status": "metadata_absent"
+    },
+    {
+      "approved_count": 2,
+      "bad_pin_rejected": true,
+      "case": "same-count-wrong-value",
+      "matches": false,
+      "multiple_representation_count": 0,
+      "observed_count": 2,
+      "status": "declarations_differ"
+    },
+    {
+      "approved_count": 2,
+      "bad_pin_rejected": true,
+      "case": "wrong-representation",
+      "matches": false,
+      "multiple_representation_count": 0,
+      "observed_count": 2,
+      "status": "declarations_differ"
+    }
+  ],
+  "pypdf": "6.21.4"
+}
