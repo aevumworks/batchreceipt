@@ -3,11 +3,12 @@ import copy
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT=Path(__file__).resolve().parent
 
@@ -29,10 +30,11 @@ def replay():
         context.route("http://**/*",route);context.route("https://**/*",route)
         page=context.new_page();page.goto((ROOT/"linkwarden-backup-offline.html").as_uri())
         page.locator("#demo").click()
-        page.wait_for_function("document.getElementById('demo').disabled === false && document.getElementById('result').textContent.startsWith('{')")
+        expect(page.locator("#demo")).to_be_enabled()
+        expect(page.locator("#result")).to_have_text(re.compile(r"^\{"))
         observed=json.loads(page.locator("#result").text_content());assert observed==json.loads((ROOT/"linkwarden-backup-demo/receipt.json").read_text())
         rows.append({"case":"demo","status":observed["status"],"known_mismatch":observed["known_mismatch"],"matches_cli":True})
-        assert page.evaluate("document.documentElement.scrollWidth===window.innerWidth")
+        expect(page.locator("html")).to_have_js_property("scrollWidth",390)
         with tempfile.TemporaryDirectory() as d:
             for name,raw,wrong in cases:
                 pin="0"*64 if wrong else hashlib.sha256(raw).hexdigest()
@@ -40,7 +42,8 @@ def replay():
                 cli=subprocess.run(["node",str(ROOT/"linkwarden_backup_receipt.mjs"),str(source),"--require-sha256",pin],capture_output=True,text=True)
                 expected=json.loads(cli.stdout)
                 page.locator("#backup").set_input_files(str(source));page.locator("#pin").fill(pin);page.locator("#run").click()
-                page.wait_for_function("document.getElementById('run').disabled === false && document.getElementById('result').textContent.startsWith('{')")
+                expect(page.locator("#run")).to_be_enabled()
+                expect(page.locator("#result")).to_have_text(re.compile(r"^\{"))
                 actual=json.loads(page.locator("#result").text_content())
                 assert actual==expected,(name,actual,expected)
                 assert source.read_bytes()==raw
