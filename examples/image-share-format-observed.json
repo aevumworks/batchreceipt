@@ -1,0 +1,326 @@
+[
+  {
+    "declared": "JPEG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 16,
+    "status": "pass",
+    "writer": "pillow"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 16,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 16,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 16,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 16,
+    "status": "pass",
+    "writer": "pillow"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 16,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 16,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 16,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 16,
+    "status": "pass",
+    "writer": "pillow"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 16,
+    "status": "pass",
+    "writer": "sharp"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 16,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 16,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 16,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 16,
+    "status": "pass",
+    "writer": "sharp"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 16,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 16,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 16,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 16,
+    "status": "pass",
+    "writer": "sharp"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 37,
+    "status": "pass",
+    "writer": "pillow"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 37,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 37,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 37,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 37,
+    "status": "pass",
+    "writer": "pillow"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 37,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 37,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 37,
+    "status": "review",
+    "writer": "pillow"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 37,
+    "status": "pass",
+    "writer": "pillow"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 37,
+    "status": "pass",
+    "writer": "sharp"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 37,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "jpeg",
+    "independent_decoder": "JPEG",
+    "signature": "JPEG",
+    "size": 37,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 37,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 37,
+    "status": "pass",
+    "writer": "sharp"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "png",
+    "independent_decoder": "PNG",
+    "signature": "PNG",
+    "size": 37,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "JPEG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 37,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "PNG",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 37,
+    "status": "review",
+    "writer": "sharp"
+  },
+  {
+    "declared": "WEBP",
+    "encoded": "webp",
+    "independent_decoder": "WEBP",
+    "signature": "WEBP",
+    "size": 37,
+    "status": "pass",
+    "writer": "sharp"
+  }
+]

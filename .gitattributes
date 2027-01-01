@@ -44,3 +44,5 @@ LICENSE text eol=lf
 
 /examples/pdf-dingbat-demo/*.pdf binary
 /examples/pdf-dingbat-demo/plan.json -text
+
+/examples/image-share-format-demo/* binary

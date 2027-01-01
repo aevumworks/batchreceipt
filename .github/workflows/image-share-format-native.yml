@@ -1,0 +1,30 @@
+name: Native image share format delivery
+on:
+  push:
+    paths: ['examples/image_share_format*.py','examples/test_image_share_format_receipt.py','examples/image-share-format-observed.json','examples/IMAGE-SHARE-FORMAT-RECEIPT.md','examples/image-share-format-demo/**','.github/workflows/image-share-format-native.yml']
+  pull_request:
+    paths: ['examples/image_share_format*.py','examples/test_image_share_format_receipt.py','examples/image-share-format-observed.json','examples/IMAGE-SHARE-FORMAT-RECEIPT.md','examples/image-share-format-demo/**','.github/workflows/image-share-format-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24.24.0'
+      - run: python -S -B -m unittest examples.test_image_share_format_receipt examples.test_example_guide
+      - run: python -m pip install Pillow==13.0.0
+      - run: npm install --prefix "$RUNNER_TEMP/share-sharp" sharp@0.35.6
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/share-sharp/node_modules"
+          python -B -m unittest examples.test_image_share_format_receipt
+          python -B -m examples.image_share_format_native > actual.json
+          cmp actual.json examples/image-share-format-observed.json
