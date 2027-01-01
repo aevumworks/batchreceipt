@@ -425,3 +425,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [PPTX freeform vertices](PPTX-FREEFORM-RECEIPT.md) checks ordered slide-space coordinates against an independent plan.
 
 [Pandoc list-tree receipt](PANDOC-LIST-TREE-RECEIPT.md) verifies nested ordered starts and styles across a Markdown handoff.
+
+- **RSS subscription migration:** [OPML subscription receipt](OPML-SUBSCRIPTION-RECEIPT.md) compares folder memberships and selected refresh/mute declarations, with native parser evidence.
