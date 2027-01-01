@@ -1,0 +1,30 @@
+name: Native PDF dingbat advance
+on:
+  push:
+    paths: ['examples/pdf_dingbat_width*.py','examples/test_pdf_dingbat_width_receipt.py','examples/pdf-dingbat-width-*-observed.json','examples/PDF-SPACE-WIDTH-RECEIPT.md','examples/pdf-dingbat-demo/**','.github/workflows/pdf-dingbat-width-native.yml']
+  pull_request:
+    paths: ['examples/pdf_dingbat_width*.py','examples/test_pdf_dingbat_width_receipt.py','examples/pdf-dingbat-width-*-observed.json','examples/PDF-SPACE-WIDTH-RECEIPT.md','examples/pdf-dingbat-demo/**','.github/workflows/pdf-dingbat-width-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - {pypdf: '6.21.4', capture: '6214'}
+          - {pypdf: '7.4.2', capture: '742'}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_pdf_dingbat_width_receipt examples.test_example_guide
+      - run: python -m pip install pypdf==${{ matrix.pypdf }} reportlab==4.4.10
+      - run: |
+          python -B -m unittest examples.test_pdf_dingbat_width_receipt
+          python -B -m examples.pdf_dingbat_width_native > actual.json
+          cmp actual.json examples/pdf-dingbat-width-${{ matrix.capture }}-observed.json

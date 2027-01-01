@@ -1,0 +1,626 @@
+[
+  {
+    "code": 33,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 33,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 33,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 974,
+      "code": 33,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 33,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 33,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 33,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 974,
+      "code": 33,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 33,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 33,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 33,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 974,
+      "code": 33,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 33,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 33,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 33,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 974,
+      "code": 33,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 34,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 34,
+      "expected": 961,
+      "matched": false
+    }
+  },
+  {
+    "code": 34,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 961,
+      "code": 34,
+      "expected": 961,
+      "matched": true
+    }
+  },
+  {
+    "code": 34,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 34,
+      "expected": 961,
+      "matched": false
+    }
+  },
+  {
+    "code": 34,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 961,
+      "code": 34,
+      "expected": 961,
+      "matched": true
+    }
+  },
+  {
+    "code": 34,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 34,
+      "expected": 961,
+      "matched": false
+    }
+  },
+  {
+    "code": 34,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 961,
+      "code": 34,
+      "expected": 961,
+      "matched": true
+    }
+  },
+  {
+    "code": 34,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 34,
+      "expected": 961,
+      "matched": false
+    }
+  },
+  {
+    "code": 34,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 961,
+      "code": 34,
+      "expected": 961,
+      "matched": true
+    }
+  },
+  {
+    "code": 35,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 35,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 35,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 974,
+      "code": 35,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 35,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 35,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 35,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 974,
+      "code": 35,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 35,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 35,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 35,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 974,
+      "code": 35,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 35,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 35,
+      "expected": 974,
+      "matched": false
+    }
+  },
+  {
+    "code": 35,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 974,
+      "code": 35,
+      "expected": 974,
+      "matched": true
+    }
+  },
+  {
+    "code": 70,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 70,
+      "expected": 793,
+      "matched": false
+    }
+  },
+  {
+    "code": 70,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 793,
+      "code": 70,
+      "expected": 793,
+      "matched": true
+    }
+  },
+  {
+    "code": 70,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 70,
+      "expected": 793,
+      "matched": false
+    }
+  },
+  {
+    "code": 70,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 793,
+      "code": 70,
+      "expected": 793,
+      "matched": true
+    }
+  },
+  {
+    "code": 70,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 70,
+      "expected": 793,
+      "matched": false
+    }
+  },
+  {
+    "code": 70,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 793,
+      "code": 70,
+      "expected": 793,
+      "matched": true
+    }
+  },
+  {
+    "code": 70,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 70,
+      "expected": 793,
+      "matched": false
+    }
+  },
+  {
+    "code": 70,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 793,
+      "code": 70,
+      "expected": 793,
+      "matched": true
+    }
+  },
+  {
+    "code": 108,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 108,
+      "expected": 791,
+      "matched": false
+    }
+  },
+  {
+    "code": 108,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 791,
+      "code": 108,
+      "expected": 791,
+      "matched": true
+    }
+  },
+  {
+    "code": 108,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 108,
+      "expected": 791,
+      "matched": false
+    }
+  },
+  {
+    "code": 108,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 791,
+      "code": 108,
+      "expected": 791,
+      "matched": true
+    }
+  },
+  {
+    "code": 108,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 108,
+      "expected": 791,
+      "matched": false
+    }
+  },
+  {
+    "code": 108,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 791,
+      "code": 108,
+      "expected": 791,
+      "matched": true
+    }
+  },
+  {
+    "code": 108,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 108,
+      "expected": 791,
+      "matched": false
+    }
+  },
+  {
+    "code": 108,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 791,
+      "code": 108,
+      "expected": 791,
+      "matched": true
+    }
+  },
+  {
+    "code": 161,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 161,
+      "expected": 732,
+      "matched": false
+    }
+  },
+  {
+    "code": 161,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 732,
+      "code": 161,
+      "expected": 732,
+      "matched": true
+    }
+  },
+  {
+    "code": 161,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": false,
+    "size": 10,
+    "width": {
+      "actual": 1580,
+      "code": 161,
+      "expected": 732,
+      "matched": false
+    }
+  },
+  {
+    "code": 161,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 10,
+    "width": {
+      "actual": 732,
+      "code": 161,
+      "expected": 732,
+      "matched": true
+    }
+  },
+  {
+    "code": 161,
+    "declared": false,
+    "gap_em": 0.5,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 161,
+      "expected": 732,
+      "matched": false
+    }
+  },
+  {
+    "code": 161,
+    "declared": true,
+    "gap_em": 0.5,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 732,
+      "code": 161,
+      "expected": 732,
+      "matched": true
+    }
+  },
+  {
+    "code": 161,
+    "declared": false,
+    "gap_em": 0.8,
+    "separated": false,
+    "size": 16,
+    "width": {
+      "actual": 1580,
+      "code": 161,
+      "expected": 732,
+      "matched": false
+    }
+  },
+  {
+    "code": 161,
+    "declared": true,
+    "gap_em": 0.8,
+    "separated": true,
+    "size": 16,
+    "width": {
+      "actual": 732,
+      "code": 161,
+      "expected": 732,
+      "matched": true
+    }
+  }
+]
