@@ -34,6 +34,7 @@ jobs:
         run: >-
           python -m examples.required_test_receipt --directory examples
           --require test_identifier_pipeline_replay.IdentifierPipelineTests.test_each_leg_can_pass_while_other_fails
+          --require test_arrow_copy_close_receipt.ArrowCopyCloseTests.test_native_actual_delivery
           --require test_pptx_freeform_receipt.FreeformTests.test_native_exact_projection
           --require test_json_schema_receipt.SchemaReceiptTests.test_intersection_is_not_union_or_overwrite
           --require test_json_schema_receipt.SchemaReceiptTests.test_actual_batch_passes_structural_but_schema_rejects

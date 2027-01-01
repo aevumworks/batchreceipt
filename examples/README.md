@@ -9,6 +9,8 @@ another workflow engine.
 
 ## Check the complete delivery chain
 
+[Native Arrow copy-close replay](ARROW-COPY-CLOSE-RECEIPT.md) checks actual delivered bytes after a simulated local close failure, including stale files and partial batch delivery.
+
 [Artifact and transport acceptance](DELIVERY-CHAIN.md) combines BatchReceipt and PackReceipt against separately approved contracts; six actual CLI controls distinguish sender failure from changed transport.
 
 ## Check photo archive metadata

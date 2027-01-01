@@ -76,6 +76,7 @@ Expect exit 1 and `retry_candidates: ["b"]` even though the fictional producer e
 | --- | --- |
 | CSV exports with missing, duplicated or reordered row IDs | [Ordered CSV roster](REFERENCE.md#verify-the-ordered-csv-row-roster) · exact streaming check |
 | Batch model/API outputs, without making API calls | `python -S -B -m examples.try_batch_recovery` · [Guide](examples/BATCH-ID-RECEIPT.md) |
+| File copy reports success but a destination fails to commit | [PyArrow close-time receipt](examples/ARROW-COPY-CLOSE-RECEIPT.md) · native local test, existing digest contract |
 | Exact sender-to-receiver handoff | [Combined artifact and transport acceptance](examples/DELIVERY-CHAIN.md) |
 | Workbook delivery | `python -m pip install openpyxl==3.1.5`, then `python -B -m examples.try_xlsx_batch` · [Guide](examples/XLSX-BATCH-REVIEW.md) |
 | Exact CSV-to-XLSX conversion | [Literal row-major writer](examples/CSV-LITERAL-XLSX.md) |

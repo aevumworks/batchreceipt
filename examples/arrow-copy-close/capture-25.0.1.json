@@ -1,0 +1,631 @@
+{
+  "cases": [
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "file",
+      "stale": false,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "file",
+      "stale": true,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "file",
+      "stale": false,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "file",
+      "stale": true,
+      "threads": true
+    },
+    {
+      "actual": {},
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt"
+      ],
+      "shape": "file",
+      "stale": false,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "3f3f3f3f3f3f3f3f3f3f3f"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt"
+      ],
+      "shape": "file",
+      "stale": true,
+      "threads": false
+    },
+    {
+      "actual": {},
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt"
+      ],
+      "shape": "file",
+      "stale": false,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "3f3f3f3f3f3f3f3f3f3f3f"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt"
+      ],
+      "shape": "file",
+      "stale": true,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          false
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "directory",
+      "stale": false,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          false
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "directory",
+      "stale": true,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          false
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "directory",
+      "stale": false,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          false
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": false,
+      "receipt_exit": 0,
+      "retry_candidates": [],
+      "shape": "directory",
+      "stale": true,
+      "threads": true
+    },
+    {
+      "actual": {},
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt",
+        "1.txt",
+        "2.txt"
+      ],
+      "shape": "directory",
+      "stale": false,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "3f3f3f3f3f3f3f3f3f3f3f",
+        "1.txt": "3f3f3f3f3f3f3f3f3f3f3f",
+        "2.txt": "3f3f3f3f3f3f3f3f3f3f3f"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt",
+        "1.txt",
+        "2.txt"
+      ],
+      "shape": "directory",
+      "stale": true,
+      "threads": false
+    },
+    {
+      "actual": {},
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt",
+        "1.txt",
+        "2.txt"
+      ],
+      "shape": "directory",
+      "stale": false,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "3f3f3f3f3f3f3f3f3f3f3f",
+        "1.txt": "3f3f3f3f3f3f3f3f3f3f3f",
+        "2.txt": "3f3f3f3f3f3f3f3f3f3f3f"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          true
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          true
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": true,
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "0.txt",
+        "1.txt",
+        "2.txt"
+      ],
+      "shape": "directory",
+      "stale": true,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": "middle",
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "1.txt"
+      ],
+      "shape": "directory",
+      "stale": false,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "3f3f3f3f3f3f3f3f3f3f3f",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": "middle",
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "1.txt"
+      ],
+      "shape": "directory",
+      "stale": true,
+      "threads": false
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": "middle",
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "1.txt"
+      ],
+      "shape": "directory",
+      "stale": false,
+      "threads": true
+    },
+    {
+      "actual": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "3f3f3f3f3f3f3f3f3f3f3f",
+        "2.txt": "4343434343434343434343"
+      },
+      "error": null,
+      "events": [
+        [
+          "0.txt",
+          11,
+          false
+        ],
+        [
+          "1.txt",
+          11,
+          true
+        ],
+        [
+          "2.txt",
+          11,
+          false
+        ]
+      ],
+      "expected": {
+        "0.txt": "4141414141414141414141",
+        "1.txt": "4242424242424242424242",
+        "2.txt": "4343434343434343434343"
+      },
+      "fail": "middle",
+      "receipt_exit": 1,
+      "retry_candidates": [
+        "1.txt"
+      ],
+      "shape": "directory",
+      "stale": true,
+      "threads": true
+    }
+  ],
+  "pyarrow": "25.0.1"
+}
