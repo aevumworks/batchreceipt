@@ -1,0 +1,460 @@
+[
+  {
+    "actual_markers": [
+      "FIRST71",
+      "EXTRA72",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "FIRST71",
+      "EXTRA72",
+      "LAST73"
+    ],
+    "kind": "direct",
+    "matches_profile": true,
+    "order": "middle",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "extra"
+          ],
+          "idref": "extra",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "EXTRA72",
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "EXTRA72",
+      "FIRST71",
+      "LAST73"
+    ],
+    "kind": "direct",
+    "matches_profile": true,
+    "order": "first",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "extra"
+          ],
+          "idref": "extra",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "FIRST71",
+      "EXTRA72",
+      "LAST73"
+    ],
+    "kind": "bitmap",
+    "matches_profile": false,
+    "order": "middle",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "foreign",
+            "extra"
+          ],
+          "idref": "foreign",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "EXTRA72",
+      "FIRST71",
+      "LAST73"
+    ],
+    "kind": "bitmap",
+    "matches_profile": false,
+    "order": "first",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "foreign",
+            "extra"
+          ],
+          "idref": "foreign",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "FIRST71",
+      "EXTRA72",
+      "LAST73"
+    ],
+    "kind": "chain",
+    "matches_profile": false,
+    "order": "middle",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "chain",
+            "foreign",
+            "extra"
+          ],
+          "idref": "chain",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "EXTRA72",
+      "FIRST71",
+      "LAST73"
+    ],
+    "kind": "chain",
+    "matches_profile": false,
+    "order": "first",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "chain",
+            "foreign",
+            "extra"
+          ],
+          "idref": "chain",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "FIRST71",
+      "EXTRA72",
+      "LAST73"
+    ],
+    "kind": "text",
+    "matches_profile": false,
+    "order": "middle",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "text",
+            "extra"
+          ],
+          "idref": "text",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "EXTRA72",
+      "FIRST71",
+      "LAST73"
+    ],
+    "kind": "text",
+    "matches_profile": false,
+    "order": "first",
+    "plan": {
+      "matched": true,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "text",
+            "extra"
+          ],
+          "idref": "text",
+          "linear": "yes",
+          "selected": "OPS/extra.xhtml"
+        },
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "kind": "unavailable",
+    "matches_profile": false,
+    "order": "middle",
+    "plan": {
+      "matched": false,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "unavailable"
+          ],
+          "idref": "unavailable",
+          "linear": "yes",
+          "selected": null
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  },
+  {
+    "actual_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "exit": 0,
+    "expected_xhtml_markers": [
+      "FIRST71",
+      "LAST73"
+    ],
+    "kind": "unavailable",
+    "matches_profile": false,
+    "order": "first",
+    "plan": {
+      "matched": false,
+      "profile": "XHTML-only",
+      "spine": [
+        {
+          "chain": [
+            "unavailable"
+          ],
+          "idref": "unavailable",
+          "linear": "yes",
+          "selected": null
+        },
+        {
+          "chain": [
+            "first"
+          ],
+          "idref": "first",
+          "linear": "yes",
+          "selected": "OPS/first.xhtml"
+        },
+        {
+          "chain": [
+            "last"
+          ],
+          "idref": "last",
+          "linear": "yes",
+          "selected": "OPS/last.xhtml"
+        }
+      ]
+    }
+  }
+]

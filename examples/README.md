@@ -43,6 +43,8 @@ another workflow engine.
 [Plain paragraph boundary receipt](PANDOC-PARAGRAPH-RECEIPT.md) separates exact paragraph grouping from flattened text in three native Pandoc builds.
 
 [Static HTML fragment receipt](HTML-FRAGMENT-RECEIPT.md) checks actual internal link destinations and unique IDs; twelve captured Pandoc outputs are replayable without installing Pandoc.
+[EPUB spine fallback preflight](EPUB-SPINE-FALLBACK.md) resolves the declared XHTML-only chapter alternatives and reports missing selections; native conversions show why exit zero is not enough.
+
 [EPUB anchor nesting receipt](EPUB-ANCHOR-NESTING.md) checks all literal XHTML members for nested anchors; 48 native EPUB conversions capture the source-placement difference.
 
 ## Check bilingual PDF table cell text
