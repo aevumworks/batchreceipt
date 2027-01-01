@@ -1,0 +1,31 @@
+name: Native frame edit preservation
+on:
+  push:
+    paths: ['examples/frame_edit*.py','examples/test_frame_edit_receipt.py','examples/frame-edit-observed.json','examples/FRAME-EDIT-RECEIPT.md','.github/workflows/frame-edit-native.yml']
+  pull_request:
+    paths: ['examples/frame_edit*.py','examples/test_frame_edit_receipt.py','examples/frame-edit-observed.json','examples/FRAME-EDIT-RECEIPT.md','.github/workflows/frame-edit-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      matrix:
+        pillow: ['12.2.0','13.0.0']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          if ! command -v magick >/dev/null && ! command -v convert >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
+          python -m pip install Pillow==${{ matrix.pillow }}
+          python -B -m examples.frame_edit_native > actual.json
+          cmp actual.json examples/frame-edit-observed.json
+          python -B -m unittest examples.test_frame_edit_receipt examples.test_example_guide
