@@ -5,6 +5,8 @@ The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
+[Restic daily retention review](RESTIC-DAILY-REVIEW.md) checks independent backup day coverage against a real dry-run, without deleting snapshots.
+
 [Linkwarden migration preflight](LINKWARDEN-MIGRATION-PREFLIGHT.md) identifies bookmark pin occurrence changes, URL normalization and documented hierarchy loss before importing a backup.
 
 ## Check the complete delivery chain
