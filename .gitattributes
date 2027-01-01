@@ -39,3 +39,5 @@ LICENSE text eol=lf
 
 /examples/linkwarden-backup-demo/backup.json -text
 /examples/linkwarden-backup-demo/receipt.json -text
+/examples/linkwarden-backup-offline.html -text
+/examples/linkwarden-backup-browser-observed.json -text

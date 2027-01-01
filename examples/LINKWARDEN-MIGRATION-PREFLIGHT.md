@@ -5,6 +5,12 @@ distinguishes a bookmark data export from a full archive backup. Its
 preserved screenshots, PDFs and page snapshots are not included.
 The documented Linkwarden import also flattens collection hierarchy.
 
+## Offline browser version: no Node installation
+
+Download the [standalone HTML file](linkwarden-backup-offline.html) using GitHub's raw/download control, then open it locally in Chrome. Select a backup JSON and enter the separately recorded SHA-256, or select **Try invented sample**. No server is necessary. The page only processes local bytes and renders the receipt as text; it has no external assets or network connections and a restrictive content security policy. A browser without local-file Web Crypto support reports unavailable.
+
+The [browser replay](linkwarden-backup-browser-observed.json) covers the sample and seven uploads, including a known loss with incomplete evidence, wrong hash, malformed JSON and invalid UTF-8. Actual Chromium at a 390 × 844 viewport matched all CLI results with zero HTTP(S) requests. This is a local browser test, not a native Android/iOS compatibility claim. Rebuild with `python -S -B examples/build_linkwarden_backup_html.py`; the build imports the same exact pure receipt functions used by the CLI.
+
 ## One-command backup review
 
 Run both independent checks against exactly one approved byte snapshot:

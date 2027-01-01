@@ -30,6 +30,9 @@ function section(check,data){
 export function auditBackup(raw,approvedSha256){
  if(!Buffer.isBuffer(raw)||raw.length>LIMIT||typeof approvedSha256!=='string'||!/^[0-9a-f]{64}$/.test(approvedSha256)||digest(raw)!==approvedSha256)throw Error('approved byte pin required');
  const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
+ return auditBackupData(data,approvedSha256);
+}
+export function auditBackupData(data,approvedSha256){
  const identity=section(preflight,data),order=section(orderPreflight,data);
  const statuses=[identity.status,order.status],knownMismatch=statuses.includes('review');
  return {source_sha256:approvedSha256,identity,order,known_mismatch:knownMismatch,

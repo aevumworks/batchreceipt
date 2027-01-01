@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "case": "demo",
+      "known_mismatch": true,
+      "matches_cli": true,
+      "status": "review"
+    },
+    {
+      "case": "pass",
+      "known_mismatch": false,
+      "matches_cli": true,
+      "status": "pass"
+    },
+    {
+      "case": "review",
+      "known_mismatch": true,
+      "matches_cli": true,
+      "status": "review"
+    },
+    {
+      "case": "partial",
+      "known_mismatch": true,
+      "matches_cli": true,
+      "status": "unavailable"
+    },
+    {
+      "case": "incomplete",
+      "known_mismatch": false,
+      "matches_cli": true,
+      "status": "unavailable"
+    },
+    {
+      "case": "wrong_pin",
+      "known_mismatch": null,
+      "matches_cli": true,
+      "status": "unavailable"
+    },
+    {
+      "case": "malformed",
+      "known_mismatch": null,
+      "matches_cli": true,
+      "status": "unavailable"
+    },
+    {
+      "case": "invalid_utf8",
+      "known_mismatch": null,
+      "matches_cli": true,
+      "status": "unavailable"
+    }
+  ],
+  "network_requests": 0,
+  "viewport": [
+    390,
+    844
+  ]
+}
