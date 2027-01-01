@@ -10,9 +10,18 @@ EXIF="{http://ns.adobe.com/exif/1.0/}"
 FIELDS=("image_description","exif_user_comment","xmp_description","xmp_user_comment")
 
 def decode_comment(raw):
-    if not raw.startswith(b"ASCII\0\0\0") or len(raw)>4096 or b"\0" in raw[8:].rstrip(b"\0"):
-        raise ValueError("explicit ASCII UserComment only")
-    return raw[8:].rstrip(b"\0").decode("ascii")
+    if len(raw)>4096:raise ValueError("UserComment byte budget")
+    if raw.startswith(b"ASCII\0\0\0"):
+        value=raw[8:].rstrip(b"\0").decode("ascii")
+    elif raw.startswith(b"UNICODE\0"):
+        body=raw[8:]
+        if not body.startswith((b"\xff\xfe",b"\xfe\xff")) or len(body)%2:
+            raise ValueError("explicit UTF-16 BOM required")
+        value=body.decode("utf-16").rstrip("\0")
+    else:
+        raise ValueError("unsupported UserComment encoding")
+    if "\0" in value:raise ValueError("embedded NUL")
+    return value
 
 def inspect(raw):
     if len(raw)>MAX_BYTES:raise ValueError("file bound")

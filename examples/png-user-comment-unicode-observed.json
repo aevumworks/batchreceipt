@@ -1,0 +1,37 @@
+[
+  {
+    "case": "le",
+    "fields": {
+      "exif_user_comment": "\u622a\u56fe \ud83c\udf19 & caf\u00e9",
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": "\u622a\u56fe \ud83c\udf19 & caf\u00e9"
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "case": "be",
+    "fields": {
+      "exif_user_comment": "\u622a\u56fe \ud83c\udf19 & caf\u00e9",
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": "\u622a\u56fe \ud83c\udf19 & caf\u00e9"
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "case": "xmp",
+    "fields": {
+      "exif_user_comment": null,
+      "image_description": null,
+      "xmp_description": null,
+      "xmp_user_comment": "\u622a\u56fe \ud83c\udf19 & caf\u00e9"
+    },
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  },
+  {
+    "case": "no-bom",
+    "fields": null,
+    "pixel_sha256": "2122324b94e2ecc1e83aefaf1b497201bc57085ba68316eb484eede09c36e740"
+  }
+]

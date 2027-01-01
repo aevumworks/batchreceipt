@@ -1,15 +1,18 @@
 name: Native PNG UserComment declarations
 on:
   push:
-    paths: ['examples/png_user_comment*.py','examples/test_png_user_comment_receipt.py','examples/png-user-comment-observed.json','examples/PNG-USER-COMMENT-RECEIPT.md','.github/workflows/png-user-comment.yml']
+    paths: ['examples/png_user_comment*.py','examples/test_png_user_comment_receipt.py','examples/png-user-comment-observed.json','examples/PNG-USER-COMMENT-RECEIPT.md','examples/try_png_user_comment_demo.py','examples/png-comment-demo/**','examples/png-user-comment-unicode-observed.json','.github/workflows/png-user-comment.yml']
   pull_request:
-    paths: ['examples/png_user_comment*.py','examples/test_png_user_comment_receipt.py','examples/png-user-comment-observed.json','examples/PNG-USER-COMMENT-RECEIPT.md','.github/workflows/png-user-comment.yml']
+    paths: ['examples/png_user_comment*.py','examples/test_png_user_comment_receipt.py','examples/png-user-comment-observed.json','examples/PNG-USER-COMMENT-RECEIPT.md','examples/try_png_user_comment_demo.py','examples/png-comment-demo/**','examples/png-user-comment-unicode-observed.json','.github/workflows/png-user-comment.yml']
 permissions:
   contents: read
 jobs:
   native:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      matrix:
+        pillow: ['12.2.0','13.0.0']
     steps:
       - uses: actions/checkout@v4
         with:
@@ -18,5 +21,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -S -B -m unittest examples.test_png_user_comment_receipt examples.test_example_guide
-      - run: python -m pip install Pillow==13.0.0
+      - run: python -m pip install Pillow==${{ matrix.pillow }}
       - run: python -B -m examples.png_user_comment_native > actual.json && cmp actual.json examples/png-user-comment-observed.json
+      - run: python -B -m examples.png_user_comment_unicode_native > unicode.json && cmp unicode.json examples/png-user-comment-unicode-observed.json
