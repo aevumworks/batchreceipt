@@ -1,0 +1,400 @@
+{
+  "books": [
+    {
+      "checks": {
+        "anchors": {
+          "anchors": 5,
+          "documents": [
+            {
+              "anchors": 2,
+              "member": "EPUB/nav.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "EPUB/text/title_page.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 3,
+              "member": "EPUB/text/ch001.xhtml",
+              "nested_anchors": 0
+            }
+          ],
+          "matched": true,
+          "nested_anchors": 0,
+          "scope": "literal .xhtml members only"
+        },
+        "spine": {
+          "matched": true,
+          "profile": "XHTML-only",
+          "spine": [
+            {
+              "chain": [
+                "title_page_xhtml"
+              ],
+              "idref": "title_page_xhtml",
+              "linear": "yes",
+              "selected": "EPUB/text/title_page.xhtml"
+            },
+            {
+              "chain": [
+                "ch001_xhtml"
+              ],
+              "idref": "ch001_xhtml",
+              "linear": "yes",
+              "selected": "EPUB/text/ch001.xhtml"
+            }
+          ]
+        }
+      },
+      "file": "clean.epub",
+      "findings": [],
+      "has_sha256": true,
+      "status": "pass"
+    },
+    {
+      "checks": {
+        "anchors": {
+          "anchors": 5,
+          "documents": [
+            {
+              "anchors": 2,
+              "member": "EPUB/nav.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "EPUB/text/title_page.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 3,
+              "member": "EPUB/text/ch001.xhtml",
+              "nested_anchors": 1
+            }
+          ],
+          "matched": false,
+          "nested_anchors": 1,
+          "scope": "literal .xhtml members only"
+        },
+        "spine": {
+          "matched": true,
+          "profile": "XHTML-only",
+          "spine": [
+            {
+              "chain": [
+                "title_page_xhtml"
+              ],
+              "idref": "title_page_xhtml",
+              "linear": "yes",
+              "selected": "EPUB/text/title_page.xhtml"
+            },
+            {
+              "chain": [
+                "ch001_xhtml"
+              ],
+              "idref": "ch001_xhtml",
+              "linear": "yes",
+              "selected": "EPUB/text/ch001.xhtml"
+            }
+          ]
+        }
+      },
+      "file": "nested.epub",
+      "findings": [
+        "nested_anchors"
+      ],
+      "has_sha256": true,
+      "status": "review"
+    },
+    {
+      "checks": {
+        "anchors": {
+          "anchors": 2,
+          "documents": [
+            {
+              "anchors": 0,
+              "member": "OPS/first.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/extra.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/last.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 2,
+              "member": "OPS/nav.xhtml",
+              "nested_anchors": 0
+            }
+          ],
+          "matched": true,
+          "nested_anchors": 0,
+          "scope": "literal .xhtml members only"
+        },
+        "spine": {
+          "matched": true,
+          "profile": "XHTML-only",
+          "spine": [
+            {
+              "chain": [
+                "first"
+              ],
+              "idref": "first",
+              "linear": "yes",
+              "selected": "OPS/first.xhtml"
+            },
+            {
+              "chain": [
+                "extra"
+              ],
+              "idref": "extra",
+              "linear": "yes",
+              "selected": "OPS/extra.xhtml"
+            },
+            {
+              "chain": [
+                "last"
+              ],
+              "idref": "last",
+              "linear": "yes",
+              "selected": "OPS/last.xhtml"
+            }
+          ]
+        }
+      },
+      "file": "direct.epub",
+      "findings": [],
+      "has_sha256": true,
+      "status": "pass"
+    },
+    {
+      "checks": {},
+      "file": "missing.epub",
+      "findings": [
+        "file_unavailable"
+      ],
+      "has_sha256": false,
+      "status": "unavailable"
+    },
+    {
+      "checks": {
+        "anchors": {
+          "anchors": 2,
+          "documents": [
+            {
+              "anchors": 0,
+              "member": "OPS/first.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/extra.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/last.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 2,
+              "member": "OPS/nav.xhtml",
+              "nested_anchors": 0
+            }
+          ],
+          "matched": true,
+          "nested_anchors": 0,
+          "scope": "literal .xhtml members only"
+        },
+        "spine": {
+          "matched": true,
+          "profile": "XHTML-only",
+          "spine": [
+            {
+              "chain": [
+                "first"
+              ],
+              "idref": "first",
+              "linear": "yes",
+              "selected": "OPS/first.xhtml"
+            },
+            {
+              "chain": [
+                "foreign",
+                "extra"
+              ],
+              "idref": "foreign",
+              "linear": "yes",
+              "selected": "OPS/extra.xhtml"
+            },
+            {
+              "chain": [
+                "last"
+              ],
+              "idref": "last",
+              "linear": "yes",
+              "selected": "OPS/last.xhtml"
+            }
+          ]
+        }
+      },
+      "file": "bitmap.epub",
+      "findings": [
+        "fallback_required"
+      ],
+      "has_sha256": true,
+      "status": "review"
+    },
+    {
+      "checks": {
+        "anchors": {
+          "anchors": 2,
+          "documents": [
+            {
+              "anchors": 0,
+              "member": "OPS/first.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/extra.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/last.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 2,
+              "member": "OPS/nav.xhtml",
+              "nested_anchors": 0
+            }
+          ],
+          "matched": true,
+          "nested_anchors": 0,
+          "scope": "literal .xhtml members only"
+        },
+        "spine": {
+          "matched": true,
+          "profile": "XHTML-only",
+          "spine": [
+            {
+              "chain": [
+                "first"
+              ],
+              "idref": "first",
+              "linear": "yes",
+              "selected": "OPS/first.xhtml"
+            },
+            {
+              "chain": [
+                "chain",
+                "foreign",
+                "extra"
+              ],
+              "idref": "chain",
+              "linear": "yes",
+              "selected": "OPS/extra.xhtml"
+            },
+            {
+              "chain": [
+                "last"
+              ],
+              "idref": "last",
+              "linear": "yes",
+              "selected": "OPS/last.xhtml"
+            }
+          ]
+        }
+      },
+      "file": "chain.epub",
+      "findings": [
+        "fallback_required"
+      ],
+      "has_sha256": true,
+      "status": "review"
+    },
+    {
+      "checks": {
+        "anchors": {
+          "anchors": 2,
+          "documents": [
+            {
+              "anchors": 0,
+              "member": "OPS/first.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/extra.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 0,
+              "member": "OPS/last.xhtml",
+              "nested_anchors": 0
+            },
+            {
+              "anchors": 2,
+              "member": "OPS/nav.xhtml",
+              "nested_anchors": 0
+            }
+          ],
+          "matched": true,
+          "nested_anchors": 0,
+          "scope": "literal .xhtml members only"
+        },
+        "spine": {
+          "matched": false,
+          "profile": "XHTML-only",
+          "spine": [
+            {
+              "chain": [
+                "first"
+              ],
+              "idref": "first",
+              "linear": "yes",
+              "selected": "OPS/first.xhtml"
+            },
+            {
+              "chain": [
+                "unavailable"
+              ],
+              "idref": "unavailable",
+              "linear": "yes",
+              "selected": null
+            },
+            {
+              "chain": [
+                "last"
+              ],
+              "idref": "last",
+              "linear": "yes",
+              "selected": "OPS/last.xhtml"
+            }
+          ]
+        }
+      },
+      "file": "unavailable.epub",
+      "findings": [
+        "unresolved_xhtml_spine"
+      ],
+      "has_sha256": true,
+      "status": "review"
+    }
+  ],
+  "counts": {
+    "pass": 2,
+    "review": 4,
+    "unavailable": 1
+  },
+  "scope": "XHTML-only spine alternatives and literal nested anchors"
+}
