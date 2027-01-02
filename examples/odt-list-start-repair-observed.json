@@ -1,0 +1,122 @@
+[
+  {
+    "pandoc": "pandoc 3.1.11.1",
+    "case": 0,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.1.11.1",
+    "case": 1,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.1.11.1",
+    "case": 2,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.1.11.1",
+    "case": 3,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.1.11.1",
+    "case": 4,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.1.11.1",
+    "case": 5,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.15",
+    "case": 0,
+    "changed_lists": 0,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.15",
+    "case": 1,
+    "changed_lists": 1,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.15",
+    "case": 2,
+    "changed_lists": 1,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.15",
+    "case": 3,
+    "changed_lists": 1,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.15",
+    "case": 4,
+    "changed_lists": 2,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  },
+  {
+    "pandoc": "pandoc 3.15",
+    "case": 5,
+    "changed_lists": 2,
+    "schema_content_valid": true,
+    "other_members_equal": true,
+    "unrelated_content_bytes_equal": true,
+    "list_receipt_match": true,
+    "source_unchanged": true
+  }
+]
