@@ -31,3 +31,16 @@ replaced. This is not a crash-durability or untrusted-PDF sandbox guarantee;
 operate on trusted, modest documents and do not infer visual accuracy.
 
 Demo plan SHA-256: `14a2b5c0995be5ff4c61335d92811627f6a9d131c05dc356346b6c153e504881`.
+
+## Checkout identity regression
+
+Initial Windows CI detected a changed source PDF hash. A real clean Git
+checkout with `core.autocrlf=true` reproduced the exact Windows-observed
+SHA-256; it also changed both pinned JSON files. The repository now treats
+PDFs as binary and both demo JSON files as byte-sensitive. A repeat
+checkout of all three tracked PDFs and two pinned JSON files under
+`true`, `false`, and `input` preserved all 15 file/mode pairs.
+
+Run `python examples/pdf_checkout_pin.py` at the root of a trusted clean
+repository clone. It compares Git index blobs with temporary checkout
+bytes; it does not change the repository's Git configuration.

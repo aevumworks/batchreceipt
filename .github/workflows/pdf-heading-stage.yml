@@ -1,7 +1,7 @@
 name: Native PDF heading staged delivery
 on:
   push:
-    paths: ['examples/pdf_heading_stage*.py','examples/test_pdf_heading_stage.py','examples/pdf-heading-demo/**','examples/pdf-heading-stage-*.json','.github/workflows/pdf-heading-stage.yml']
+    paths: ['.gitattributes','examples/pdf_checkout_pin.py','examples/pdf_heading_stage*.py','examples/test_pdf_heading_stage.py','examples/pdf-heading-demo/**','examples/pdf-heading-stage-*.json','.github/workflows/pdf-heading-stage.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
         with:
           python-version: '3.12'
+      - run: python examples/pdf_checkout_pin.py
       - run: python -m pip install pypdf==${{ matrix.version }}
       - run: python -m examples.pdf_heading_stage_native examples/pdf-heading-demo/source.pdf examples/pdf-heading-demo/approved.json > fresh.json && diff -u examples/pdf-heading-stage-${{ matrix.tag }}-observed.json fresh.json
       - run: python -m unittest examples.test_pdf_heading_stage examples.test_pdf_heading_receipt
