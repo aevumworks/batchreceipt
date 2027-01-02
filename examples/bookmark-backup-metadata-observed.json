@@ -1,0 +1,280 @@
+{
+  "lists": [
+    {
+      "id": "list-0",
+      "name": "Research 0",
+      "description": null,
+      "icon": "📚",
+      "type": "manual",
+      "query": null,
+      "parentId": null
+    },
+    {
+      "id": "list-1",
+      "name": "Research 1",
+      "description": null,
+      "icon": "📚",
+      "type": "manual",
+      "query": null,
+      "parentId": null
+    }
+  ],
+  "bookmarks": [
+    {
+      "createdAt": 1700000000,
+      "title": "Approved link-0",
+      "tags": [
+        "tag-0"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/0"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000000,
+      "title": "Approved text-0",
+      "tags": [
+        "tag-0"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-0"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000001,
+      "title": "Approved link-1",
+      "tags": [
+        "tag-1"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/1"
+      },
+      "note": "Note link-1",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000001,
+      "title": "Approved text-1",
+      "tags": [
+        "tag-1"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-1"
+      },
+      "note": "Note text-1",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000002,
+      "title": "Approved link-2",
+      "tags": [
+        "tag-2"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/2"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000002,
+      "title": "Approved text-2",
+      "tags": [
+        "tag-2"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-2"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000003,
+      "title": "Approved link-3",
+      "tags": [
+        "tag-3"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/3"
+      },
+      "note": "Note link-3",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000003,
+      "title": "Approved text-3",
+      "tags": [
+        "tag-3"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-3"
+      },
+      "note": "Note text-3",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000004,
+      "title": "Approved link-4",
+      "tags": [
+        "tag-4"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/4"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000004,
+      "title": "Approved text-4",
+      "tags": [
+        "tag-4"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-4"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000005,
+      "title": "Approved link-5",
+      "tags": [
+        "tag-5"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/5"
+      },
+      "note": "Note link-5",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000005,
+      "title": "Approved text-5",
+      "tags": [
+        "tag-5"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-5"
+      },
+      "note": "Note text-5",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000006,
+      "title": "Approved link-6",
+      "tags": [
+        "tag-6"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/6"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000006,
+      "title": "Approved text-6",
+      "tags": [
+        "tag-6"
+      ],
+      "lists": [
+        "list-0"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-6"
+      },
+      "note": null,
+      "archived": false
+    },
+    {
+      "createdAt": 1700000007,
+      "title": "Approved link-7",
+      "tags": [
+        "tag-7"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "link",
+        "url": "https://example.invalid/7"
+      },
+      "note": "Note link-7",
+      "archived": true
+    },
+    {
+      "createdAt": 1700000007,
+      "title": "Approved text-7",
+      "tags": [
+        "tag-7"
+      ],
+      "lists": [
+        "list-1"
+      ],
+      "content": {
+        "type": "text",
+        "text": "Note text-7"
+      },
+      "note": "Note text-7",
+      "archived": true
+    }
+  ]
+}

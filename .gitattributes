@@ -76,3 +76,5 @@ LICENSE text eol=lf
 examples/mux-track-roles-observed.json -text
 
 examples/mux-role-stage-observed.json -text
+
+/examples/bookmark-backup-metadata-observed.json -text
