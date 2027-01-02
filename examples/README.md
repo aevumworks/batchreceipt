@@ -10,6 +10,7 @@ delivery. They are narrow tools, not a universal file validator or
 another workflow engine.
 
 [Restic daily retention review](RESTIC-DAILY-REVIEW.md) checks independent backup day coverage against a real dry-run, without deleting snapshots.
+[Restore file receipt](RESTORE-FILE-RECEIPT.md) verifies approved bytes, timestamps and hard-link relationships after a backup restore.
 
 [Linkwarden migration preflight](LINKWARDEN-MIGRATION-PREFLIGHT.md) identifies bookmark pin occurrence changes, URL normalization and documented hierarchy loss before importing a backup.
 
