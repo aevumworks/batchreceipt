@@ -468,3 +468,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [Word compatibility declaration receipt](DOCX-COMPAT-MODE-RECEIPT.md): explicit mode, absent settings and fallback materialization.
 
 [PNG UserComment receipt](PNG-USER-COMMENT-RECEIPT.md): distinguish comments from descriptions on screenshot metadata.
+
+- [Selected DOCX delivery gate](DOCX-SELECTED-DELIVERY.md): verify hyperlink, bookmark, control and revision declarations together.
