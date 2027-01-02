@@ -17,10 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -S -B -m unittest examples.test_name_transform_preflight examples.test_example_guide
+      - run: python -S -B -m unittest examples.test_name_transform_preflight examples.test_name_transform_archive examples.test_example_guide
       - run: |
           curl -fsSL --retry 2 --max-time 30 https://downloads.rclone.org/v1.76.1/rclone-v1.76.1-linux-amd64.zip -o rclone.zip
           echo '76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31  rclone.zip' | sha256sum -c -
           unzip -q rclone.zip
           python -S -B -m examples.name_transform_native ./rclone-v1.76.1-linux-amd64/rclone > actual.json
           cmp actual.json examples/name-transform-observed.json
+          python -S -B -m examples.name_transform_archive_native

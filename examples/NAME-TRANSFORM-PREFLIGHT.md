@@ -43,3 +43,45 @@ The actual delivered JSON is captured from a native copy control.
 python -S -B -m unittest examples.test_name_transform_preflight
 python -S -B -m examples.name_transform_native /absolute/path/to/rclone
 ```
+
+## Preserve both files instead of picking a winner
+
+The separate archive adapter is an explicitly selected disambiguation
+policy, not an automatic retry of a failing copy. At each original
+parent directory it reserves all normalized sibling names, gives
+every colliding sibling a stable suffix derived from its original
+UTF-8 path, and allocates separate directories before allocating their
+children. Existing base names are reserved even if they resemble
+generated suffixes. Full original-to-target mapping accompanies every
+file and implied directory in the ZIP.
+
+For the three-file NFC collision example, the previously missing file
+and its sibling both survive under distinct normalized names. Try the
+actual preserved archive without installing packages:
+
+```sh
+python -S -B -m examples.name_transform_archive examples/name-transform-demo/collision.json --require-plan-sha256 8479f4899a7721b5fada8ea19947310b15060a074016910fe671c1047f03eb5e preview
+python -S -B -m examples.name_transform_archive examples/name-transform-demo/collision.json --require-plan-sha256 8479f4899a7721b5fada8ea19947310b15060a074016910fe671c1047f03eb5e review examples/name-transform-demo/collision-preserved.zip
+```
+
+Export from a chosen local POSIX source root using an independently
+approved file roster:
+
+```sh
+python -S -B -m examples.name_transform_archive examples/name-transform-demo/collision.json --require-plan-sha256 8479f4899a7721b5fada8ea19947310b15060a074016910fe671c1047f03eb5e export /chosen/source/root --out preserved.zip
+```
+
+The export reads only explicit listed regular files, verifies their
+approved byte digests and refuses symlink traversal within the chosen
+root. It stages a new verified ZIP and links it to an exclusive path;
+it never updates a destination tree or changes source files. This is
+bounded to 16 MiB source payload; no empty-directory, metadata, file
+permissions or full macOS/Windows portability guarantee. Preview and
+ZIP review are dependency-free and do not touch the source tree.
+
+Across the same seven local source fixtures, all seventeen original
+file payloads are retained and independently checked in new ZIPs.
+The original three problematic copies lost three file identities;
+the archive also preserves the separate parents in the directory-merge
+case. This is one deterministic naming policy, not a claim that
+renaming without explicit mapping is always acceptable.
