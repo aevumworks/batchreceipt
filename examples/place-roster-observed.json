@@ -1,0 +1,224 @@
+{
+  "actual_app_run": false,
+  "files_unchanged": true,
+  "records": [
+    {
+      "city_only": {
+        "complete_groups": 2,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "complete_tuple": {
+        "complete_groups": 2,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "fixture": "distinct_names",
+      "order": "normal"
+    },
+    {
+      "city_only": {
+        "complete_groups": 2,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "complete_tuple": {
+        "complete_groups": 2,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "fixture": "distinct_names",
+      "order": "reversed"
+    },
+    {
+      "city_only": {
+        "complete_groups": 2,
+        "matched": false,
+        "missing_places": [
+          [
+            "Example A",
+            "South",
+            "Springfield"
+          ]
+        ],
+        "multiple_representatives": [],
+        "observed_complete_groups": 1,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "complete_tuple": {
+        "complete_groups": 2,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "fixture": "same_country_states",
+      "order": "normal"
+    },
+    {
+      "city_only": {
+        "complete_groups": 2,
+        "matched": false,
+        "missing_places": [
+          [
+            "Example A",
+            "North",
+            "Springfield"
+          ]
+        ],
+        "multiple_representatives": [],
+        "observed_complete_groups": 1,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "complete_tuple": {
+        "complete_groups": 2,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": []
+      },
+      "fixture": "same_country_states",
+      "order": "reversed"
+    },
+    {
+      "city_only": {
+        "complete_groups": 6,
+        "matched": false,
+        "missing_places": [
+          [
+            "Example A",
+            "South",
+            "Springfield"
+          ],
+          [
+            "Example A",
+            "South",
+            "星城"
+          ],
+          [
+            "Example B",
+            "North",
+            "Springfield"
+          ],
+          [
+            "Example B",
+            "West",
+            "星城"
+          ]
+        ],
+        "multiple_representatives": [],
+        "observed_complete_groups": 2,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": [
+          "a7",
+          "a8"
+        ]
+      },
+      "complete_tuple": {
+        "complete_groups": 6,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 6,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": [
+          "a7",
+          "a8"
+        ]
+      },
+      "fixture": "all",
+      "order": "normal"
+    },
+    {
+      "city_only": {
+        "complete_groups": 6,
+        "matched": false,
+        "missing_places": [
+          [
+            "Example A",
+            "North",
+            "Springfield"
+          ],
+          [
+            "Example A",
+            "North",
+            "星城"
+          ],
+          [
+            "Example A",
+            "South",
+            "Springfield"
+          ],
+          [
+            "Example A",
+            "South",
+            "星城"
+          ],
+          [
+            "Example B",
+            "North",
+            "Springfield"
+          ]
+        ],
+        "multiple_representatives": [],
+        "observed_complete_groups": 1,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [
+          "a7"
+        ],
+        "unresolved_source_ids": [
+          "a7",
+          "a8"
+        ]
+      },
+      "complete_tuple": {
+        "complete_groups": 6,
+        "matched": true,
+        "missing_places": [],
+        "multiple_representatives": [],
+        "observed_complete_groups": 6,
+        "scope": "exact complete text tuples in selected roster; unresolved locations separately listed",
+        "unexpected_asset_ids": [],
+        "unresolved_source_ids": [
+          "a7",
+          "a8"
+        ]
+      },
+      "fixture": "all",
+      "order": "reversed"
+    }
+  ],
+  "source_sha256": "db73c9010d88e005c801d7d3296cecac6cf9113a3ebcef06bc9dcb2363647a4c"
+}

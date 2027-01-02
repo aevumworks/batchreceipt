@@ -1,0 +1,56 @@
+[
+  {
+    "id": "a1",
+    "country": "Example A",
+    "state": "North",
+    "city": "Springfield"
+  },
+  {
+    "id": "a2",
+    "country": "Example A",
+    "state": "North",
+    "city": "Springfield"
+  },
+  {
+    "id": "a3",
+    "country": "Example A",
+    "state": "South",
+    "city": "Springfield"
+  },
+  {
+    "id": "a4",
+    "country": "Example B",
+    "state": "North",
+    "city": "Springfield"
+  },
+  {
+    "id": "a5",
+    "country": "Example A",
+    "state": "North",
+    "city": "星城"
+  },
+  {
+    "id": "a6",
+    "country": "Example A",
+    "state": "South",
+    "city": "星城"
+  },
+  {
+    "id": "a7",
+    "country": "Example A",
+    "state": null,
+    "city": "Springfield"
+  },
+  {
+    "id": "a8",
+    "country": "Example B",
+    "state": "West",
+    "city": null
+  },
+  {
+    "id": "a9",
+    "country": "Example B",
+    "state": "West",
+    "city": "星城"
+  }
+]

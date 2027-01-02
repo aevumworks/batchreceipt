@@ -86,6 +86,7 @@ Expect exit 1 and `retry_candidates: ["b"]` even though the fictional producer e
 | Word bookmark navigation | `python -S -B -m examples.try_docx_bookmark_batch` · [Guide](examples/DOCX-BOOKMARK-RECEIPT.md) |
 | Word review comment attachment | [Read-only receipt and native replay](examples/DOCX-COMMENT-RECEIPT.md) · detects orphaned comments despite identical body text |
 | Large TIFF writer output | `python -S -B -m examples.try_tiff_container` · [Guide](examples/TIFF-CONTAINER-RECEIPT.md) |
+| Photo place thumbnails sharing city names | [Complete place representative roster](examples/PLACE-ROSTER-RECEIPT.md) · local SQLite experiment, separate unresolved locations |
 | Muxed subtitles or ordered PDF pages | [Media](REFERENCE.md#check-a-muxed-subtitle-track) · [PDF](REFERENCE.md#check-the-ordered-pages-of-a-merged-pdf) |
 
 These development trials are separate from the beta.2 release. Workbook QA requires the stated reader; the other listed command trials do not require Office, an account or a model API. Check each guide for its precise scope.
