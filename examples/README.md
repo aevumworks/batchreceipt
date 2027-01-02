@@ -1,5 +1,7 @@
 # Choose the delivery check that matches your problem
 
+[ODT list start receipt](ODT-LIST-START-RECEIPT.md) compares approved starts against actual independent decimal list declarations and identifies an invalid attribute placement.
+
 BatchReceipt checks an existing batch command's declared outputs.
 The optional examples below check specific output meanings after
 delivery. They are narrow tools, not a universal file validator or
