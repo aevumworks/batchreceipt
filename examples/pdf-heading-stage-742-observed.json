@@ -1,0 +1,40 @@
+{
+  "observations": [
+    {
+      "accepted": true,
+      "case": "compact",
+      "sha256": "9c65bc1402f725741c26266c636477e1e3dcf14326295671263a8075484bdf04"
+    },
+    {
+      "accepted": false,
+      "case": "plain",
+      "error": "page 1 did not match approved lines"
+    },
+    {
+      "accepted": false,
+      "case": "layout",
+      "error": "page 3 did not match approved lines"
+    },
+    {
+      "accepted": false,
+      "case": "wrong-roster",
+      "error": "incomplete or reordered page roster"
+    },
+    {
+      "accepted": false,
+      "case": "wrong-lines",
+      "error": "page 1 did not match approved lines"
+    },
+    {
+      "accepted": false,
+      "case": "wrong-source",
+      "error": "invalid source or plan"
+    },
+    {
+      "accepted": false,
+      "case": "existing-output",
+      "preserved": true
+    }
+  ],
+  "version": "7.4.2"
+}

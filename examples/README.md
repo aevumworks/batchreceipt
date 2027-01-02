@@ -1,5 +1,6 @@
 # Choose the delivery check that matches your problem
 
+[PDF heading stage](PDF-HEADING-STAGE.md) extracts all explicitly approved pages into a new verified JSON file without overwriting existing output.
 [PDF heading line receipt](PDF-HEADING-RECEIPT.md) checks approved line boundaries even when plain extraction returns merged words.
 [ODT list start repair](ODT-LIST-START-REPAIR.md) moves only an independently approved misplaced start to its first item, verifies the new file, and preserves the source.
 
