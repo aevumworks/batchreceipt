@@ -1,0 +1,70 @@
+{
+  "files": [
+    {
+      "mode": "crlf-to-lf",
+      "path": "scripts/build_office_kit.py",
+      "sha256": "be7219651baca73981843810738ad277eb5dd02718971e60d9b0afb3931ab6c0"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "batchreceipt.py",
+      "sha256": "e23e2cabaefc4f5b5f95ddb669195bf9d27287d75e66d0017ab005fdc6fe4ad3"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "LICENSE",
+      "sha256": "2d795d4bfcf4a88f1707e1a8854d32220af7c4a0802c5ebd29b3ebaa07f13522"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "examples/office_delivery_review.py",
+      "sha256": "d3182c99585707225d987a818db4947f72851868b54e5b3909ede4df959ce9c9"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "examples/office_picture_alt_receipt.py",
+      "sha256": "9b05e7b18d5753886ff28245e80e433addbb6c7f3e5103828020b2b53d289991"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "examples/pandoc_bibliography_receipt.py",
+      "sha256": "ee3ce254bfa7bb22a770f7b5916635ef960bc30b443f156322eaa080ab88fc36"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "examples/docx_batch_review_core.py",
+      "sha256": "173b482de095bdf03e5dfb1a3dae1633c60f1e33534f2d902e9da057fd12ff92"
+    },
+    {
+      "mode": "crlf-to-lf",
+      "path": "examples/pptx_slide_sequence_receipt.py",
+      "sha256": "ed236fb54cb20f51647a2487ec3a0146456ace9b760c900eff73a48540eeff9f"
+    },
+    {
+      "mode": "exact",
+      "path": "examples/office-delivery-demo/plan.json",
+      "sha256": "a1f17cc36291d8fc3b1b2d354488aae71f040b5f695d8e6d10bded66d3f1d836"
+    },
+    {
+      "mode": "exact",
+      "path": "examples/office-delivery-demo/delivered/paper-native.docx",
+      "sha256": "5f000f372b8104449bd73a4d6133b509d09dd13d938f154a0cecea659769f917"
+    },
+    {
+      "mode": "exact",
+      "path": "examples/office-delivery-demo/delivered/paper-control.docx",
+      "sha256": "96063d96f5fb7b997d8f33c36361b13f1236d8a1ee95beca7e0f09d1bf1b4489"
+    },
+    {
+      "mode": "exact",
+      "path": "examples/office-delivery-demo/delivered/slides-native.pptx",
+      "sha256": "d5b10821cd933132877491c4e5ee1b0f0ddef3a108f1421c60c0ca7d520a482b"
+    },
+    {
+      "mode": "exact",
+      "path": "examples/office-delivery-demo/delivered/slides-control.pptx",
+      "sha256": "1a2c03c4e4d06d9ff7831824546e381a9ad4a8d97b0e9cef6f13f5489e061003"
+    }
+  ],
+  "schema": "batchreceipt.office-kit-inputs.v1"
+}

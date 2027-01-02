@@ -59,3 +59,6 @@ LICENSE text eol=lf
 /examples/episode_bundle_preflight.py -text
 /examples/media_bundle_cli.py -text
 /examples/media-bundle/media-bundle.pyz binary
+
+# Independent fixed Office kit input manifest; exact pin.
+/examples/office-kit-inputs.json -text
