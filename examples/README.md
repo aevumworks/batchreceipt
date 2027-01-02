@@ -26,6 +26,8 @@ another workflow engine.
 
 [Explicit photo/XMP pair receipt](PHOTO-XMP-PAIR-RECEIPT.md) catches sidecar swaps across folders with identical basenames, using actual no-install JPEG examples.
 
+[Complete place representative roster](PLACE-ROSTER-RECEIPT.md) checks same-city thumbnail collisions against complete country/state/city tuples in a selected photo roster, with separate unresolved locations.
+
 [PNG XMP receipt](PNG-XMP-RECEIPT.md) checks literal tag multiplicity and localized captions independently of decoded pixels.
 
 [Episode name preflight](EPISODE-NAME-PREFLIGHT.md) reviews explicit media path rosters before import, including ambiguous punctuation and candidate collisions.
