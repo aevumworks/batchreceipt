@@ -480,3 +480,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [Selected DOCX delivery gate](DOCX-SELECTED-DELIVERY.md): verify hyperlink, bookmark, control and revision declarations together.
 
 - [Fixed Office kit input preflight](OFFICE-KIT-INPUT-PREFLIGHT.md): identify changed declared inputs before building.
+
+- [HDR PNG cICP/cLLI acceptance](PNG-HDR-RECEIPT.md): exact static light-level fields and decoded RGB16 pixels across native file round trips.
