@@ -24,3 +24,28 @@ Use only trusted local DOCX input. Do not use for arbitrary table geometry.
 
 Run `python -B examples/docx_merge_paragraph_native.py` with python-docx
 1.1.2 or 1.2.0. Compare the corresponding recorded JSON.
+
+## Stage and independently review an approved source file
+
+Compute and retain the SHA-256 of the **approved original** DOCX independently
+before editing. Use the zero-based top-level body table ordinal.
+
+    python examples/docx_merge_paragraph_delivery.py produce original.docx merged.docx --table-index 0 --source-sha256 APPROVED_SHA
+    python -S examples/docx_merge_paragraph_delivery.py verify original.docx merged.docx --table-index 0 --source-sha256 APPROVED_SHA
+
+Production requires python-docx; verification needs only the standard library.
+The verifier reads actual ZIP/XML independently of the adapter and compares
+the ordered expanded-name paragraph subtrees and exact merged grid span.
+The private staged file must pass before publishing with an exclusive
+same-filesystem hard link; existing destination files remain unchanged.
+No claim of relationship, rendering, other-table or package-wide equivalence.
+Only bounded trusted UTF-8 Word packages with a complete one-row table and
+direct paragraphs are supported; filesystems without hard links fail closed.
+
+On python-docx 1.1.2 and 1.2.0, 24 actual source/candidate pairs test four
+paragraph types at all three cell positions; 18 native merges fail the
+independent receipt, while all 24 staged merges pass. Each also refuses a
+wrong source pin, wrong table index, corrupted grid span, changed paragraph
+order and existing destination. See `docx-merge-delivery-112.json` and
+`docx-merge-delivery-120.json`; replay with
+`python examples/docx_merge_delivery_native.py`.

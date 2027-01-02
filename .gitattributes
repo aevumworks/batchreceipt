@@ -87,3 +87,6 @@ examples/mux-role-stage-observed.json -text
 
 /examples/docx-merge-paragraph-112.json -text
 /examples/docx-merge-paragraph-120.json -text
+
+/examples/docx-merge-delivery-112.json -text
+/examples/docx-merge-delivery-120.json -text

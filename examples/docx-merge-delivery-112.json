@@ -1,0 +1,113 @@
+{
+  "version": "1.1.2",
+  "cases": [
+    {
+      "kind": "hyperlink",
+      "position": 0,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "hyperlink",
+      "position": 1,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "hyperlink",
+      "position": 2,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "bookmark",
+      "position": 0,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "bookmark",
+      "position": 1,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "bookmark",
+      "position": 2,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "styled_empty",
+      "position": 0,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "styled_empty",
+      "position": 1,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "styled_empty",
+      "position": 2,
+      "native_accepted": false,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "ordinary",
+      "position": 0,
+      "native_accepted": true,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "ordinary",
+      "position": 1,
+      "native_accepted": true,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    },
+    {
+      "kind": "ordinary",
+      "position": 2,
+      "native_accepted": true,
+      "staged_accepted": true,
+      "overwrite_refused": true,
+      "wrong_pin_and_index_refused": true,
+      "wrong_span_and_order_refused": true
+    }
+  ]
+}
