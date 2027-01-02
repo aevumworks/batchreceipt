@@ -84,3 +84,6 @@ examples/mux-role-stage-observed.json -text
 /examples/sqlite-backup-kit.zip binary
 /examples/sqlite_backup_receipt.py text eol=lf
 /examples/sqlite_backup_demo.py text eol=lf
+
+/examples/docx-merge-paragraph-112.json -text
+/examples/docx-merge-paragraph-120.json -text

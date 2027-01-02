@@ -1,5 +1,7 @@
 # Choose the delivery check that matches your problem
 
+[DOCX same-row merge retention](DOCX-MERGE-PARAGRAPH-RECEIPT.md) demonstrates a staged adapter that retains meaningful inline paragraph XML.
+
 [Immich media delivery receipt](IMMICH-MEDIA-DELIVERY.md) checks actual media and sidecar bytes plus the supplied catalog association, with legacy-path warnings.
 [Immich sidecar catalog receipt](IMMICH-SIDECAR-RECEIPT.md) distinguishes existing linked paths from the preferred on-disk file using real filesystem checks and simulated catalog records.
 [PDF heading stage](PDF-HEADING-STAGE.md) extracts all explicitly approved pages into a new verified JSON file without overwriting existing output.

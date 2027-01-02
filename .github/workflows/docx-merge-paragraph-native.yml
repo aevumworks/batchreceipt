@@ -1,0 +1,29 @@
+name: Native DOCX merge paragraph retention
+on:
+  push:
+    paths: ['examples/docx_merge_paragraph_native.py','examples/docx-merge-paragraph-*.json','.github/workflows/docx-merge-paragraph-native.yml']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        include:
+          - version: '1.1.2'
+            label: '112'
+          - version: '1.2.0'
+            label: '120'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install python-docx==${{ matrix.version }}
+      - run: |
+          python -B examples/docx_merge_paragraph_native.py > actual.json
+          cmp actual.json examples/docx-merge-paragraph-${{ matrix.label }}.json
