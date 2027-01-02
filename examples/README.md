@@ -11,6 +11,7 @@ another workflow engine.
 
 [Restic daily retention review](RESTIC-DAILY-REVIEW.md) checks independent backup day coverage against a real dry-run, without deleting snapshots.
 [Restore file receipt](RESTORE-FILE-RECEIPT.md) verifies approved bytes, timestamps and hard-link relationships after a backup restore.
+[Restore reconciliation](RESTORE-RECONCILE.md) constructs a verified new tree from independently approved local and staged snapshot files without modifying either source.
 
 [Linkwarden migration preflight](LINKWARDEN-MIGRATION-PREFLIGHT.md) identifies bookmark pin occurrence changes, URL normalization and documented hierarchy loss before importing a backup.
 

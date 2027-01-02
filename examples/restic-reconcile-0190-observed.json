@@ -1,0 +1,51 @@
+{
+  "restic": "0.19.0",
+  "results": [
+    {
+      "existing_destination_refused": true,
+      "independent_groups": true,
+      "receipt": {
+        "files": [
+          {
+            "path": "a.txt",
+            "reasons": []
+          },
+          {
+            "path": "b.txt",
+            "reasons": []
+          },
+          {
+            "path": "c.txt",
+            "reasons": []
+          }
+        ],
+        "matched": true
+      },
+      "scenario": "different",
+      "source_unchanged": true
+    },
+    {
+      "existing_destination_refused": true,
+      "independent_groups": true,
+      "receipt": {
+        "files": [
+          {
+            "path": "a.txt",
+            "reasons": []
+          },
+          {
+            "path": "b.txt",
+            "reasons": []
+          },
+          {
+            "path": "c.txt",
+            "reasons": []
+          }
+        ],
+        "matched": true
+      },
+      "scenario": "same",
+      "source_unchanged": true
+    }
+  ]
+}

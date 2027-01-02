@@ -1,0 +1,36 @@
+name: Native staged restore reconciliation
+on:
+  push:
+    paths: ['examples/restore_reconcile*.py','examples/test_restore_reconcile.py','examples/restic-reconcile-*-observed.json','examples/RESTORE-RECONCILE.md','.github/workflows/restore-reconcile-native.yml']
+  pull_request:
+    paths: ['examples/restore_reconcile*.py','examples/test_restore_reconcile.py','examples/restic-reconcile-*-observed.json','examples/RESTORE-RECONCILE.md','.github/workflows/restore-reconcile-native.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    strategy:
+      matrix:
+        include:
+          - version: '0.19.0'
+            sha: 13176fe6d89d4357947a2cd107218ab2873a5f9d8e1ac2d4cd1c8e07e6839c21
+            capture: restic-reconcile-0190-observed.json
+          - version: '0.20.0'
+            sha: 0ccd9fa7885074a24603b051e01bf9bd8b5e45d6a1791e9d9887e9e9372107f7
+            capture: restic-reconcile-0200-observed.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_restore_reconcile examples.test_restore_file_receipt examples.test_example_guide
+      - run: |
+          curl -fsSL https://github.com/restic/restic/releases/download/v${{ matrix.version }}/restic_${{ matrix.version }}_linux_amd64.bz2 -o /tmp/restic.bz2
+          echo '${{ matrix.sha }}  /tmp/restic.bz2' | sha256sum -c -
+          bunzip2 -c /tmp/restic.bz2 > /tmp/restic
+          chmod +x /tmp/restic
+          python -B -m examples.restore_reconcile_native /tmp/restic > actual.json
+          cmp actual.json examples/${{ matrix.capture }}
