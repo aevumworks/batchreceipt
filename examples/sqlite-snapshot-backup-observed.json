@@ -1,0 +1,1805 @@
+{
+  "sqlite": "3.55.0",
+  "cases": [
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 138,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 137,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 138,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 137,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 138,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 137,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 138,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 1,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 137,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 70,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 69,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 70,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 69,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 70,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 69,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 70,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 2,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 69,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 36,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 35,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 36,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 35,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 36,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 35,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 36,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 512,
+      "step": 4,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 35,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 75,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 74,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 75,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 74,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 75,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 74,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 75,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 1,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 74,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 38,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 37,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 38,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 37,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 38,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 37,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 38,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 2,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 37,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 20,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 19,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 20,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 19,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 20,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 19,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 20,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 1024,
+      "step": 4,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 19,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 25,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 24,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 25,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 24,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 25,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 24,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 25,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 1,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 24,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 13,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 12,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 13,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 12,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 13,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 12,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 13,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 2,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 12,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "update",
+      "pinned": false,
+      "callbacks": 7,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "update",
+      "pinned": true,
+      "callbacks": 6,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 1
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "delete",
+      "pinned": false,
+      "callbacks": 7,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 63,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 63,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "delete",
+      "pinned": true,
+      "callbacks": 6,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 63,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "insert",
+      "pinned": false,
+      "callbacks": 7,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 1,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 65,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "insert",
+      "pinned": true,
+      "callbacks": 6,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 65,
+        "actual_rows": 64,
+        "missing": 1,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "swap",
+      "pinned": false,
+      "callbacks": 7,
+      "before_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      },
+      "after_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      }
+    },
+    {
+      "page_size": 4096,
+      "step": 4,
+      "operation": "swap",
+      "pinned": true,
+      "callbacks": 6,
+      "before_receipt": {
+        "accepted": true,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 0
+      },
+      "after_receipt": {
+        "accepted": false,
+        "integrity_ok": true,
+        "expected_rows": 64,
+        "actual_rows": 64,
+        "missing": 0,
+        "extra": 0,
+        "changed": 2
+      }
+    }
+  ]
+}

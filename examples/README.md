@@ -500,3 +500,4 @@ For literal stored formula declarations, including future-function prefixes, see
 [Role-preserving staged remux](MUX-ROLE-STAGE.md) publishes a new local Matroska file only after decoded-role and requested-order acceptance.
 
 - [SQLite WAL backup replay](SQLITE-WAL-BACKUP.md): 24 native local copies demonstrate that integrity and row count cannot establish the expected committed contents.
+- [SQLite snapshot backup experiment](SQLITE-SNAPSHOT-BACKUP.md): 72 native incremental backups distinguish approved read snapshots from later commits.
