@@ -492,3 +492,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [PPTX embedded video receipt](PPTX-VIDEO-RECEIPT.md) verifies actual clip, poster and declared volume bindings rather than only media inventory.
 
 [Name-transform preflight](NAME-TRANSFORM-PREFLIGHT.md) detects file and directory identity collapses before a copy, with actual local rclone controls.
+
+[Matroska track role receipt](MUX-TRACK-ROLES.md) compares language, title, default and forced flags bound to decoded content, independent of track order.
