@@ -90,3 +90,7 @@ examples/mux-role-stage-observed.json -text
 
 /examples/docx-merge-delivery-112.json -text
 /examples/docx-merge-delivery-120.json -text
+
+/examples/docx-merge-delivery-kit.zip binary
+/examples/docx_merge_paragraph_delivery.py text eol=lf
+/examples/docx_merge_paragraph_native.py text eol=lf

@@ -1,7 +1,7 @@
 name: Native DOCX merge paragraph retention
 on:
   push:
-    paths: ['examples/docx_merge_paragraph_native.py','examples/docx-merge-paragraph-*.json','examples/docx_merge_paragraph_delivery.py','examples/docx_merge_delivery_native.py','examples/docx-merge-delivery-*.json','examples/test_docx_merge_paragraph_delivery.py','.github/workflows/docx-merge-paragraph-native.yml']
+    paths: ['examples/docx_merge_paragraph_native.py','examples/docx-merge-paragraph-*.json','examples/docx_merge_paragraph_delivery.py','examples/docx_merge_delivery_native.py','examples/docx-merge-delivery-*.json','examples/test_docx_merge_paragraph_delivery.py','examples/test_docx_merge_delivery_kit.py','examples/docx-merge-delivery-kit.zip','examples/build_docx_merge_kit.py','.github/workflows/docx-merge-paragraph-native.yml']
   pull_request:
 permissions:
   contents: read
@@ -30,3 +30,4 @@ jobs:
           python -S -B -m unittest discover -s examples -p test_docx_merge_paragraph_delivery.py
           python -B examples/docx_merge_delivery_native.py > delivery.json
           cmp delivery.json examples/docx-merge-delivery-${{ matrix.label }}.json
+          python -S -B -m unittest discover -s examples -p test_docx_merge_delivery_kit.py

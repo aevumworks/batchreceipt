@@ -49,3 +49,16 @@ wrong source pin, wrong table index, corrupted grid span, changed paragraph
 order and existing destination. See `docx-merge-delivery-112.json` and
 `docx-merge-delivery-120.json`; replay with
 `python examples/docx_merge_delivery_native.py`.
+
+### No-install native document trial
+
+[Download the fixed delivery kit](docx-merge-delivery-kit.zip) (9,791 bytes,
+SHA-256 `065098adf2a4f9493e17ed31ae5e43c733e14e320ad6b978cd1ec1bf1100e7b1`).
+Extract and follow README.md. The invented minimal package was read and
+saved by native python-docx. Its correct merge, raw lossy merge, reordered
+paragraphs and wrong grid span are all actual DOCX files. Only the first
+passes. The included verifier uses only Python 3.10+. The builder normalizes
+ZIP metadata without changing member XML; rebuilding on local python-docx
+1.1.2 and 1.2.0 produced identical kit bytes. Compression library differences
+could change archive bytes across platforms. The optional producer
+regenerates a correct candidate, preserving existing outputs.
