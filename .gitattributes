@@ -74,3 +74,5 @@ LICENSE text eol=lf
 /examples/immich-media-delivery-demo/* binary
 
 examples/mux-track-roles-observed.json -text
+
+examples/mux-role-stage-observed.json -text

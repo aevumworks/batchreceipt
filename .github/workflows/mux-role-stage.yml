@@ -1,0 +1,21 @@
+name: Native staged Matroska role delivery
+on:
+  push:
+    paths: ['examples/mux_role_stage*.py','examples/test_mux_role_stage.py','examples/mux-role-stage-observed.json','examples/MUX-ROLE-STAGE.md','examples/mux_track_roles*.py','.github/workflows/mux-role-stage.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python -S -B -m examples.mux_role_stage_native > fresh.json
+      - run: cmp fresh.json examples/mux-role-stage-observed.json
+      - run: python -S -B -m unittest examples.test_mux_role_stage examples.test_mux_track_roles_receipt examples.test_example_guide
