@@ -1,0 +1,26 @@
+name: Native XMP face roster
+on:
+  push:
+    paths: ['examples/xmp_face_roster*.py','examples/test_xmp_face_roster.py','examples/xmp-face-roster-observed.json','examples/XMP-FACE-ROSTER-RECEIPT.md','.github/workflows/xmp-face-roster.yml']
+  pull_request:
+    paths: ['examples/xmp_face_roster*.py','examples/test_xmp_face_roster.py','examples/xmp-face-roster-observed.json','examples/XMP-FACE-ROSTER-RECEIPT.md','.github/workflows/xmp-face-roster.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest examples.test_xmp_face_roster examples.test_example_guide
+      - run: |
+          curl -fsSL https://codeload.github.com/exiftool/exiftool/tar.gz/refs/tags/13.69 -o /tmp/exif.tar.gz
+          echo 'f22f980406a36d4bcdc3ff851d62678d784d2d5406ff12a12c1f675aae926b33  /tmp/exif.tar.gz' | sha256sum -c -
+          tar -xf /tmp/exif.tar.gz -C /tmp
+          python -B -m examples.xmp_face_roster_native /tmp/exiftool-13.69/exiftool > actual.json
+          cmp actual.json examples/xmp-face-roster-observed.json

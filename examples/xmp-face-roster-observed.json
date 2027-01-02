@@ -1,0 +1,202 @@
+{
+  "exiftool": "13.69",
+  "rows": [
+    {
+      "case": 0,
+      "expected": {
+        "state": "absent",
+        "names": []
+      },
+      "receipt": {
+        "state": "absent",
+        "names": []
+      },
+      "flat": {},
+      "structured": {},
+      "source_sha256": "90a785e88990d6d832b775c653990d9c158e663e333f8a7e848cd51e1497b102"
+    },
+    {
+      "case": 1,
+      "expected": {
+        "state": "present",
+        "names": []
+      },
+      "receipt": {
+        "state": "present",
+        "names": []
+      },
+      "flat": {},
+      "structured": {
+        "RegionInfo": {
+          "AppliedToDimensions": {
+            "H": 100,
+            "Unit": "pixel",
+            "W": 100
+          },
+          "RegionList": ""
+        }
+      },
+      "source_sha256": "956ad7513eed11a530b83b185caac4aaa19f322c77b8526b98df3ec7f6a730f0"
+    },
+    {
+      "case": 2,
+      "expected": {
+        "state": "present",
+        "names": [
+          "A"
+        ]
+      },
+      "receipt": {
+        "state": "present",
+        "names": [
+          "A"
+        ]
+      },
+      "flat": {
+        "RegionName": "A",
+        "RegionType": "Face"
+      },
+      "structured": {
+        "RegionInfo": {
+          "AppliedToDimensions": {
+            "H": 100,
+            "Unit": "pixel",
+            "W": 100
+          },
+          "RegionList": [
+            {
+              "Area": {
+                "H": 0.2,
+                "Unit": "normalized",
+                "W": 0.2,
+                "X": 0.5,
+                "Y": 0.5
+              },
+              "Name": "A",
+              "Type": "Face"
+            }
+          ]
+        }
+      },
+      "source_sha256": "9fce80a43541caca73c4da51d9448b795ee740675630307760cfe81deedea167"
+    },
+    {
+      "case": 3,
+      "expected": {
+        "state": "present",
+        "names": [
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "receipt": {
+        "state": "present",
+        "names": [
+          "A",
+          "A",
+          "B"
+        ]
+      },
+      "flat": {
+        "RegionName": [
+          "B",
+          "A",
+          "A"
+        ],
+        "RegionType": [
+          "Face",
+          "Face",
+          "Face"
+        ]
+      },
+      "structured": {
+        "RegionInfo": {
+          "AppliedToDimensions": {
+            "H": 100,
+            "Unit": "pixel",
+            "W": 100
+          },
+          "RegionList": [
+            {
+              "Area": {
+                "H": 0.2,
+                "Unit": "normalized",
+                "W": 0.2,
+                "X": 0.5,
+                "Y": 0.5
+              },
+              "Name": "B",
+              "Type": "Face"
+            },
+            {
+              "Area": {
+                "H": 0.2,
+                "Unit": "normalized",
+                "W": 0.2,
+                "X": 0.5,
+                "Y": 0.5
+              },
+              "Name": "A",
+              "Type": "Face"
+            },
+            {
+              "Area": {
+                "H": 0.2,
+                "Unit": "normalized",
+                "W": 0.2,
+                "X": 0.5,
+                "Y": 0.5
+              },
+              "Name": "A",
+              "Type": "Face"
+            }
+          ]
+        }
+      },
+      "source_sha256": "d5ab04274c7bee22b35a66235b0464e5130eb45ce14967b5e3b70d021979c409"
+    },
+    {
+      "case": 4,
+      "expected": {
+        "state": "present",
+        "names": [
+          "\u6e2f\u53e3"
+        ]
+      },
+      "receipt": {
+        "state": "present",
+        "names": [
+          "\u6e2f\u53e3"
+        ]
+      },
+      "flat": {
+        "RegionName": "\u6e2f\u53e3",
+        "RegionType": "Face"
+      },
+      "structured": {
+        "RegionInfo": {
+          "AppliedToDimensions": {
+            "H": 100,
+            "Unit": "pixel",
+            "W": 100
+          },
+          "RegionList": [
+            {
+              "Area": {
+                "H": 0.2,
+                "Unit": "normalized",
+                "W": 0.2,
+                "X": 0.5,
+                "Y": 0.5
+              },
+              "Name": "\u6e2f\u53e3",
+              "Type": "Face"
+            }
+          ]
+        }
+      },
+      "source_sha256": "02fc0d7f844569a612535ce81ea023d06cec2de213121e74461a77d1bace8bf1"
+    }
+  ]
+}
