@@ -1,0 +1,261 @@
+{
+  "rows": [
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 12,
+      "transform": false
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 12,
+      "transform": true
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 12,
+      "transform": false
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 12,
+      "transform": true
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 12,
+      "transform": false
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 12,
+      "transform": true
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 12,
+      "transform": false
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 12,
+      "transform": true
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 18,
+      "transform": false
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 18,
+      "transform": true
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 18,
+      "transform": false
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 18,
+      "transform": true
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 18,
+      "transform": false
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 18,
+      "transform": true
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 18,
+      "transform": false
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 18,
+      "transform": true
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 24,
+      "transform": false
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 24,
+      "transform": true
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 24,
+      "transform": false
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 24,
+      "transform": true
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 24,
+      "transform": false
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 24,
+      "transform": true
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 24,
+      "transform": false
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 24,
+      "transform": true
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 30,
+      "transform": false
+    },
+    {
+      "gap": 8,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADINGbody text",
+      "size": 30,
+      "transform": true
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 30,
+      "transform": false
+    },
+    {
+      "gap": 12,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 30,
+      "transform": true
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 30,
+      "transform": false
+    },
+    {
+      "gap": 16,
+      "layout": "HEADING\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 30,
+      "transform": true
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 30,
+      "transform": false
+    },
+    {
+      "gap": 24,
+      "layout": "HEADING\n\nbody text",
+      "layout_compact": "HEADING\nbody text",
+      "plain": "HEADING\nbody text",
+      "size": 30,
+      "transform": true
+    }
+  ],
+  "version": "7.4.2"
+}

@@ -1,0 +1,23 @@
+name: Native PDF heading line qualification
+on:
+  push:
+    paths: ['examples/pdf_heading*.py','examples/test_pdf_heading_receipt.py','examples/pdf-heading-*.json','.github/workflows/pdf-heading-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - {version: '6.21.4', tag: '6214'}
+          - {version: '7.4.2', tag: '742'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pypdf==${{ matrix.version }}
+      - run: python examples/pdf_heading_native.py > fresh.json && diff -u examples/pdf-heading-${{ matrix.tag }}-observed.json fresh.json
+      - run: python -m unittest examples.test_pdf_heading_receipt

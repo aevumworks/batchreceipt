@@ -1,5 +1,6 @@
 # Choose the delivery check that matches your problem
 
+[PDF heading line receipt](PDF-HEADING-RECEIPT.md) checks approved line boundaries even when plain extraction returns merged words.
 [ODT list start repair](ODT-LIST-START-REPAIR.md) moves only an independently approved misplaced start to its first item, verifies the new file, and preserves the source.
 
 [ODT list start receipt](ODT-LIST-START-RECEIPT.md) compares approved starts against actual independent decimal list declarations and identifies an invalid attribute placement.
