@@ -27,3 +27,27 @@ This test only uses invented databases in temporary directories. It is
 not an instruction to copy a live application database. Backup consistency
 for concurrent writers, external files, application-level recovery and
 the point-in-time policy require separate verification.
+
+## Accept a standalone records artifact
+
+For a producer with an independently approved roster of
+`{"records":[[1,"expected payload"],[2,"another payload"]]}`, the
+following command verifies a **standalone, quiescent** database artifact
+with the ordinary table profile `records(id INTEGER PRIMARY KEY, payload TEXT)`.
+Compute the roster digest from an independently approved original, not
+from the delivered database.
+
+```sh
+python -I -S examples/sqlite_backup_receipt.py approved.json delivered.sqlite --roster-sha256 APPROVED_DIGEST
+```
+
+The receipt reports missing, extra and changed IDs without displaying
+payload text. It refuses adjacent WAL/SHM/journal files, invalid evidence,
+out-of-profile tables, files over 32 MiB and rosters over 100,000 rows.
+It reviews a private copy and rechecks the original bytes. Exit 0 exact
+roster and integrity match; 1 mismatch; 2 invalid or unavailable evidence.
+This does not certify every application table, live backup consistency,
+external assets or application restore. Do not use on a live database.
+
+[Receipt observations](sqlite-wal-backup-receipts-observed.json) contain
+all 48 checks: 24 stale copies refused and 24 online backups accepted.

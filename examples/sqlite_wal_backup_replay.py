@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import tempfile
+from sqlite_backup_receipt import review
 
 
 def inspect(path):
@@ -54,7 +55,9 @@ def run():
                         assert current==expected
                         a,b=inspect(raw),inspect(backup)
                         expected=[list(r) for r in expected]
-                        results.append(dict(page=page,operation=operation,count=count,
+                        roster=dict(expected)
+                        ra,rb=review(raw,roster),review(backup,roster)
+                        results.append(dict(raw_receipt=ra["accepted"],backup_receipt=rb["accepted"],page=page,operation=operation,count=count,
                                             raw_integrity=a["integrity"],backup_integrity=b["integrity"],
                                             raw_count_match=len(a["rows"])==len(expected),
                                             raw_rows_match=a["rows"]==expected,

@@ -10,3 +10,6 @@ class WalBackupReplay(unittest.TestCase):
         self.assertTrue(all(r["backup_rows_match"] for r in rows))
         self.assertFalse(any(r["raw_rows_match"] for r in rows))
         self.assertEqual(sum(r["raw_count_match"] for r in rows),12)
+
+        self.assertFalse(any(r["raw_receipt"] for r in rows))
+        self.assertTrue(all(r["backup_receipt"] for r in rows))
