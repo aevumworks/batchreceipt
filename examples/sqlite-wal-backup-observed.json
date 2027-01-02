@@ -1,0 +1,245 @@
+{
+  "sqlite": "3.55.0",
+  "cases": [
+    {
+      "page": 1024,
+      "operation": "insert",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "insert",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "update",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "update",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "delete",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "delete",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "replace",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 1024,
+      "operation": "replace",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "insert",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "insert",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "update",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "update",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "delete",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "delete",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "replace",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 4096,
+      "operation": "replace",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "insert",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "insert",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "update",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "update",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "delete",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "delete",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": false,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "replace",
+      "count": 4,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    },
+    {
+      "page": 8192,
+      "operation": "replace",
+      "count": 32,
+      "raw_integrity": true,
+      "backup_integrity": true,
+      "raw_count_match": true,
+      "raw_rows_match": false,
+      "backup_rows_match": true
+    }
+  ]
+}

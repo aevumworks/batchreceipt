@@ -498,3 +498,5 @@ For literal stored formula declarations, including future-function prefixes, see
 [Matroska track role receipt](MUX-TRACK-ROLES.md) compares language, title, default and forced flags bound to decoded content, independent of track order.
 
 [Role-preserving staged remux](MUX-ROLE-STAGE.md) publishes a new local Matroska file only after decoded-role and requested-order acceptance.
+
+- [SQLite WAL backup replay](SQLITE-WAL-BACKUP.md): 24 native local copies demonstrate that integrity and row count cannot establish the expected committed contents.
