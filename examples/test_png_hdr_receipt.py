@@ -1,6 +1,6 @@
 import hashlib,struct,zlib,tempfile,unittest
 from pathlib import Path
-from .png_hdr_receipt import inspect,review,SIGNATURE
+from examples.png_hdr_receipt import inspect,review,SIGNATURE
 def chunk(t,d):
     return struct.pack(">I",len(d))+t+d+struct.pack(">I",zlib.crc32(t+d)&0xffffffff)
 def png(vals,mode=0):

@@ -1,0 +1,24 @@
+name: Native PNG HDR declaration recovery
+on:
+  push:
+    paths: ['examples/png_hdr*.py','examples/test_png_hdr*.py','examples/png-hdr-restore-observed.json','examples/png-hdr-demo/**','examples/PNG-HDR-RESTORE.md','.github/workflows/png-hdr-restore-native.yml']
+  pull_request:
+    paths: ['examples/png_hdr*.py','examples/test_png_hdr*.py','examples/png-hdr-restore-observed.json','examples/png-hdr-demo/**','examples/PNG-HDR-RESTORE.md','.github/workflows/png-hdr-restore-native.yml']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -S -B -m unittest discover -s examples -p 'test_png_hdr*.py'
+      - run: python -m pip install OpenImageIO==3.2.3.0
+      - run: |
+          python -B -m examples.png_hdr_restore_native > actual.json
+          cmp actual.json examples/png-hdr-restore-observed.json

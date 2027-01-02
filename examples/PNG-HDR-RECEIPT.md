@@ -34,3 +34,5 @@ Three tests and a pinned native capture:
 `python -S -B -m unittest examples.test_png_hdr_receipt`,
 `python -B -m examples.png_hdr_native` with OpenImageIO 3.2.3.0.
 The examples are invented, not source media downloads.
+
+For verified unchanged PNGs with a missing declaration, see [Explicit cLLI recovery](PNG-HDR-RESTORE.md).

@@ -482,3 +482,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [Fixed Office kit input preflight](OFFICE-KIT-INPUT-PREFLIGHT.md): identify changed declared inputs before building.
 
 - [HDR PNG cICP/cLLI acceptance](PNG-HDR-RECEIPT.md): exact static light-level fields and decoded RGB16 pixels across native file round trips.
+
+- [Restore explicitly approved PNG cLLI metadata](PNG-HDR-RESTORE.md): new-output-only byte-preserving recovery after exact sample and color checks.
