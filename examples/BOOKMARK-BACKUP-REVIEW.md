@@ -48,3 +48,10 @@ unchanged.
 ```sh
 python -S -B -m unittest examples.test_bookmark_backup_receipt
 ```
+
+[Download the offline bookmark-backup kit](bookmark-backup-kit.zip). Extract
+it to an empty directory, then follow README.md for three independently
+reproducible verdicts: metadata alone is insufficient, all originals match,
+and two same-size original files are assigned to the wrong paths. A known
+SHA-256 pins the approved synthetic plan. No server or dependency install
+required.

@@ -91,3 +91,24 @@ class BookmarkBackup(unittest.TestCase):
             self.assertEqual(subprocess.run(cmd[:-3]+["0"*64,"--evidence-zip",str(objects)],capture_output=True).returncode,2)
             write_zip(meta,{"karakeep-backup-demo.json":b'{"lists":[],"lists":[],"bookmarks":[]}'})
             self.assertEqual(subprocess.run(cmd,capture_output=True).returncode,2)
+
+    def test_portable_kit(self):
+        archive=SCRIPT.with_name("bookmark-backup-kit.zip")
+        self.assertEqual(hashlib.sha256(archive.read_bytes()).hexdigest(),
+                         "e40db9a69483910e69a55c90a59cf6123c494fa61e5865b86da3203f35e44af4")
+        with tempfile.TemporaryDirectory() as directory, zipfile.ZipFile(archive) as z:
+            d=Path(directory)
+            self.assertEqual(set(z.namelist()),{"approved.json","metadata.zip","originals.zip",
+                                               "swapped.zip","bookmark_backup_receipt.py","README.md","LICENSE"})
+            self.assertEqual(z.read(SCRIPT.name),SCRIPT.read_bytes())
+            self.assertEqual(z.read("approved.json"),canonical(material()[0]))
+            z.extractall(d)
+            before={p.name:p.read_bytes() for p in d.iterdir()}
+            pin=hashlib.sha256(before["approved.json"]).hexdigest()
+            cmd=[sys.executable,"-I","-S",str(d/SCRIPT.name),str(d/"approved.json"),
+                 str(d/"metadata.zip"),"--plan-sha256",pin]
+            for member,expected in ((None,1),("originals.zip",0),("swapped.zip",1)):
+                args=cmd+([] if member is None else ["--evidence-zip",str(d/member)])
+                r=subprocess.run(args,cwd=d,capture_output=True)
+                self.assertEqual(r.returncode,expected,r.stderr)
+            self.assertEqual({p.name:p.read_bytes() for p in d.iterdir()},before)

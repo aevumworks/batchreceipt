@@ -19,6 +19,8 @@ another workflow engine.
 
 [Linkwarden migration preflight](LINKWARDEN-MIGRATION-PREFLIGHT.md) identifies bookmark pin occurrence changes, URL normalization and documented hierarchy loss before importing a backup.
 
+[Bookmark backup metadata and original evidence](BOOKMARK-BACKUP-REVIEW.md) checks approved list membership, exact metadata occurrences and separately retained original bytes.
+
 ## Check the complete delivery chain
 
 [Native Arrow copy-close replay](ARROW-COPY-CLOSE-RECEIPT.md) checks actual delivered bytes after a simulated local close failure, including stale files and partial batch delivery.
