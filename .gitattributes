@@ -66,3 +66,7 @@ LICENSE text eol=lf
 # PDF xref offsets and pinned text-delivery fixtures depend on exact bytes.
 *.pdf binary
 /examples/pdf-heading-demo/*.json -text
+
+/examples/immich-sidecar-demo/*.json -text
+/examples/immich-sidecar-demo/*.jpg binary
+/examples/immich-sidecar-demo/*.mp4 binary

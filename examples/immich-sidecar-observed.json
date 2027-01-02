@@ -1,0 +1,255 @@
+{
+  "version": "v4.0.1",
+  "methodSourcePins": [
+    "a61caf6a7b498a23631499a0519867d9d44e211adf08470a3f99eb295d0ef8b7",
+    "9e059f10c8d83aaa86cacb544b921f0871d9a7b5ed68e3ee133d127eccec58da",
+    "33a7c278be202c95440e41ec79c77025c02adda59baa93aacfbb117bffeb3413"
+  ],
+  "observed": [
+    {
+      "extension": "jpg",
+      "case": "fresh-none",
+      "expected": null,
+      "selected": null,
+      "approved": null,
+      "approvedMatches": true,
+      "status": "skipped",
+      "writes": 0,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": null
+    },
+    {
+      "extension": "jpg",
+      "case": "fresh-full",
+      "expected": "full",
+      "selected": "full",
+      "approved": "full",
+      "approvedMatches": true,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": "cffb8970931c5731a670900b277c577692439e69fec7dea2b0082ba9998769d3"
+    },
+    {
+      "extension": "jpg",
+      "case": "fresh-stem",
+      "expected": "stem",
+      "selected": "stem",
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": "e1ebce4a338b8600a1ebd6b6bd0b25b8f3a51a98d8efe7f185c65d90a8909a6f"
+    },
+    {
+      "extension": "jpg",
+      "case": "fresh-both",
+      "expected": "full",
+      "selected": "full",
+      "approved": "full",
+      "approvedMatches": true,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": "cffb8970931c5731a670900b277c577692439e69fec7dea2b0082ba9998769d3"
+    },
+    {
+      "extension": "jpg",
+      "case": "linked-stem-both",
+      "expected": "stem",
+      "selected": "stem",
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "skipped",
+      "writes": 0,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": "e1ebce4a338b8600a1ebd6b6bd0b25b8f3a51a98d8efe7f185c65d90a8909a6f"
+    },
+    {
+      "extension": "jpg",
+      "case": "linked-stem-removed",
+      "expected": "full",
+      "selected": "full",
+      "approved": "full",
+      "approvedMatches": true,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": "cffb8970931c5731a670900b277c577692439e69fec7dea2b0082ba9998769d3"
+    },
+    {
+      "extension": "jpg",
+      "case": "linked-other-readable",
+      "expected": "other",
+      "selected": "other",
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "skipped",
+      "writes": 0,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": "2042357978e6a6e333905f7c7742ca4f90757f36e4483620b568a333d3e18701"
+    },
+    {
+      "extension": "jpg",
+      "case": "linked-full-removed",
+      "expected": null,
+      "selected": null,
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+      "sidecarSha": null
+    },
+    {
+      "extension": "mp4",
+      "case": "fresh-none",
+      "expected": null,
+      "selected": null,
+      "approved": null,
+      "approvedMatches": true,
+      "status": "skipped",
+      "writes": 0,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": null
+    },
+    {
+      "extension": "mp4",
+      "case": "fresh-full",
+      "expected": "full",
+      "selected": "full",
+      "approved": "full",
+      "approvedMatches": true,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": "9141ffc8510c18355a67d9ce769b55be5547a1ff8b22e13909cd2e0a1c36e5a4"
+    },
+    {
+      "extension": "mp4",
+      "case": "fresh-stem",
+      "expected": "stem",
+      "selected": "stem",
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": "4ec52fcd4c6f1ab446fc29758402b33c9b0fa1c7fdfb48aab0b8db9b78c3469b"
+    },
+    {
+      "extension": "mp4",
+      "case": "fresh-both",
+      "expected": "full",
+      "selected": "full",
+      "approved": "full",
+      "approvedMatches": true,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": "9141ffc8510c18355a67d9ce769b55be5547a1ff8b22e13909cd2e0a1c36e5a4"
+    },
+    {
+      "extension": "mp4",
+      "case": "linked-stem-both",
+      "expected": "stem",
+      "selected": "stem",
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "skipped",
+      "writes": 0,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": "4ec52fcd4c6f1ab446fc29758402b33c9b0fa1c7fdfb48aab0b8db9b78c3469b"
+    },
+    {
+      "extension": "mp4",
+      "case": "linked-stem-removed",
+      "expected": "full",
+      "selected": "full",
+      "approved": "full",
+      "approvedMatches": true,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": "9141ffc8510c18355a67d9ce769b55be5547a1ff8b22e13909cd2e0a1c36e5a4"
+    },
+    {
+      "extension": "mp4",
+      "case": "linked-other-readable",
+      "expected": "other",
+      "selected": "other",
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "skipped",
+      "writes": 0,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": "9bc9de33799a292112115ef90c2dff6c786f765d854c212c3f05144e362d82f6"
+    },
+    {
+      "extension": "mp4",
+      "case": "linked-full-removed",
+      "expected": null,
+      "selected": null,
+      "approved": "full",
+      "approvedMatches": false,
+      "status": "success",
+      "writes": 1,
+      "originalSha": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+      "sidecarSha": null
+    }
+  ],
+  "sequence": [
+    {
+      "stage": "initial-stem",
+      "chosen": [
+        "moon.xmp",
+        "moon.xmp"
+      ],
+      "shared": true,
+      "checks": [
+        "success",
+        "success"
+      ],
+      "writes": 2,
+      "actualHashes": [
+        "2e51d5dad15d47e19323e83520792c1655a7121b88369c4a877d481e8b5eba43",
+        "2e51d5dad15d47e19323e83520792c1655a7121b88369c4a877d481e8b5eba43"
+      ]
+    },
+    {
+      "stage": "full-added",
+      "chosen": [
+        "moon.xmp",
+        "moon.xmp"
+      ],
+      "shared": true,
+      "checks": [
+        "skipped",
+        "skipped"
+      ],
+      "writes": 0,
+      "actualHashes": [
+        "2e51d5dad15d47e19323e83520792c1655a7121b88369c4a877d481e8b5eba43",
+        "2e51d5dad15d47e19323e83520792c1655a7121b88369c4a877d481e8b5eba43"
+      ]
+    },
+    {
+      "stage": "stem-removed",
+      "chosen": [
+        "moon.jpg.xmp",
+        "moon.mp4.xmp"
+      ],
+      "shared": false,
+      "checks": [
+        "success",
+        "success"
+      ],
+      "writes": 2,
+      "actualHashes": [
+        "0130093c7ce520f71daa33c31c9ea5d6888cc85629e7afcbfb16664e81104c62",
+        "e8006f2a7b794fa33d537e6e425c11ffa9ebec84305e608b7593a6698ccafbb0"
+      ]
+    }
+  ]
+}
