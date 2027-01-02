@@ -1,0 +1,251 @@
+{
+  "sqlite": "3.55.0",
+  "cases": [
+    {
+      "readonly_directory": {
+        "readable": false,
+        "message": "attempt to write a readonly database",
+        "sidecars": []
+      },
+      "page_size": 512,
+      "rows": 3,
+      "normalized": false,
+      "header": [
+        2,
+        2
+      ],
+      "mode": "wal",
+      "before": [],
+      "during": [
+        "-wal",
+        "-shm"
+      ],
+      "after": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "readonly_directory": {
+        "readable": true,
+        "sidecars": []
+      },
+      "page_size": 512,
+      "rows": 3,
+      "normalized": true,
+      "header": [
+        1,
+        1
+      ],
+      "mode": "delete",
+      "before": [],
+      "during": [],
+      "after": []
+    },
+    {
+      "readonly_directory": {
+        "readable": false,
+        "message": "attempt to write a readonly database",
+        "sidecars": []
+      },
+      "page_size": 512,
+      "rows": 64,
+      "normalized": false,
+      "header": [
+        2,
+        2
+      ],
+      "mode": "wal",
+      "before": [],
+      "during": [
+        "-wal",
+        "-shm"
+      ],
+      "after": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "readonly_directory": {
+        "readable": true,
+        "sidecars": []
+      },
+      "page_size": 512,
+      "rows": 64,
+      "normalized": true,
+      "header": [
+        1,
+        1
+      ],
+      "mode": "delete",
+      "before": [],
+      "during": [],
+      "after": []
+    },
+    {
+      "readonly_directory": {
+        "readable": false,
+        "message": "attempt to write a readonly database",
+        "sidecars": []
+      },
+      "page_size": 1024,
+      "rows": 3,
+      "normalized": false,
+      "header": [
+        2,
+        2
+      ],
+      "mode": "wal",
+      "before": [],
+      "during": [
+        "-wal",
+        "-shm"
+      ],
+      "after": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "readonly_directory": {
+        "readable": true,
+        "sidecars": []
+      },
+      "page_size": 1024,
+      "rows": 3,
+      "normalized": true,
+      "header": [
+        1,
+        1
+      ],
+      "mode": "delete",
+      "before": [],
+      "during": [],
+      "after": []
+    },
+    {
+      "readonly_directory": {
+        "readable": false,
+        "message": "attempt to write a readonly database",
+        "sidecars": []
+      },
+      "page_size": 1024,
+      "rows": 64,
+      "normalized": false,
+      "header": [
+        2,
+        2
+      ],
+      "mode": "wal",
+      "before": [],
+      "during": [
+        "-wal",
+        "-shm"
+      ],
+      "after": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "readonly_directory": {
+        "readable": true,
+        "sidecars": []
+      },
+      "page_size": 1024,
+      "rows": 64,
+      "normalized": true,
+      "header": [
+        1,
+        1
+      ],
+      "mode": "delete",
+      "before": [],
+      "during": [],
+      "after": []
+    },
+    {
+      "readonly_directory": {
+        "readable": false,
+        "message": "attempt to write a readonly database",
+        "sidecars": []
+      },
+      "page_size": 4096,
+      "rows": 3,
+      "normalized": false,
+      "header": [
+        2,
+        2
+      ],
+      "mode": "wal",
+      "before": [],
+      "during": [
+        "-wal",
+        "-shm"
+      ],
+      "after": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "readonly_directory": {
+        "readable": true,
+        "sidecars": []
+      },
+      "page_size": 4096,
+      "rows": 3,
+      "normalized": true,
+      "header": [
+        1,
+        1
+      ],
+      "mode": "delete",
+      "before": [],
+      "during": [],
+      "after": []
+    },
+    {
+      "readonly_directory": {
+        "readable": false,
+        "message": "attempt to write a readonly database",
+        "sidecars": []
+      },
+      "page_size": 4096,
+      "rows": 64,
+      "normalized": false,
+      "header": [
+        2,
+        2
+      ],
+      "mode": "wal",
+      "before": [],
+      "during": [
+        "-wal",
+        "-shm"
+      ],
+      "after": [
+        "-wal",
+        "-shm"
+      ]
+    },
+    {
+      "readonly_directory": {
+        "readable": true,
+        "sidecars": []
+      },
+      "page_size": 4096,
+      "rows": 64,
+      "normalized": true,
+      "header": [
+        1,
+        1
+      ],
+      "mode": "delete",
+      "before": [],
+      "during": [],
+      "after": []
+    }
+  ]
+}

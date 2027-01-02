@@ -10,11 +10,18 @@ import tempfile
 import time
 from sqlite_backup_receipt import MAX_DB,MAX_ROSTER,MAX_ROWS,read,review,roster
 
+def require_destination_absent(output):
+    # The caller must own a quiescent destination directory.
+    for suffix in ("","-wal","-shm","-journal"):
+        path=Path(str(output)+suffix)
+        if path.exists() or path.is_symlink():
+            raise ValueError("output or adjacent sidecar already exists")
+
 def stage(source,approval,approval_sha,output,*,after_pin=None):
     source=Path(source);output=Path(output)
     if not source.is_file() or source.is_symlink() or source.resolve()==output.resolve():
         raise ValueError("separate regular source required")
-    if output.exists() or output.is_symlink():raise ValueError("output already exists")
+    require_destination_absent(output)
     manifest=read(Path(approval),MAX_ROSTER)
     if hashlib.sha256(manifest).hexdigest()!=approval_sha:raise ValueError("roster pin")
     expected=roster(manifest)
@@ -48,10 +55,16 @@ def stage(source,approval,approval_sha,output,*,after_pin=None):
             src_page_size=src.execute("PRAGMA page_size").fetchone()[0]
             with closing(sqlite3.connect(candidate,timeout=.1)) as dst:
                 src.backup(dst,pages=8,progress=progress,sleep=.01)
+        # A native backup can retain the source WAL header, even without
+        # sidecars. Normalize only the private copy for standalone delivery.
+        with closing(sqlite3.connect(candidate,timeout=.1)) as private:
+            if private.execute("PRAGMA journal_mode=DELETE").fetchone()!=("delete",):
+                raise ValueError("candidate journal mode")
         receipt=review(candidate,expected)
         if not receipt["accepted"]:raise ValueError("candidate differs")
         if read(Path(approval),MAX_ROSTER)!=manifest:raise ValueError("approval changed")
         # Same-filesystem exclusive publication, never replace an existing file.
+        require_destination_absent(output)
         os.link(candidate,output)
     return receipt
 
