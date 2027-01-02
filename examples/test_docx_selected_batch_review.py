@@ -49,7 +49,6 @@ class SelectedBatchTests(unittest.TestCase):
 
 class CoreAdmissionTests(unittest.TestCase):
     def test_invalid_returned_source_receipt_stops_review(self):
-        from examples import docx_batch_review_core as core
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);approved=root/"approved";stage=root/"stage";approved.mkdir();stage.mkdir()
             source=b"fictional source";a=approved/"A.docx";a.write_bytes(source)
@@ -60,8 +59,7 @@ class CoreAdmissionTests(unittest.TestCase):
             def unavailable(a,b,pin):
                 calls.append((a,b));return {"matched":False,"unavailable":True}
             with self.assertRaises(ValueError):
-                core.observe(approved,stage,plan,hashlib.sha256(plan.read_bytes()).hexdigest(),
-                             schema=SCHEMA,scope="fixture",compare=unavailable)
+                observe(approved,stage,plan,hashlib.sha256(plan.read_bytes()).hexdigest(),compare_fn=unavailable)
             self.assertEqual(calls,[(source,source)])
 
 

@@ -10,8 +10,24 @@ SCHEMA="batchreceipt.docx-selected-delivery-batch.v1"
 SCOPE="selected_docx_semantic_delivery_batch"
 
 
-def observe(approved,stage,plan_file,pin):
-    return core.observe(approved,stage,plan_file,pin,schema=SCHEMA,scope=SCOPE,compare=compare)
+def observe(approved,stage,plan_file,pin,*,compare_fn=compare):
+    def admission_checked(source,candidate,source_pin):
+        result=compare_fn(source,candidate,source_pin)
+        # Core invokes an identical-source self-comparison during admission.
+        # Fail there before candidate reads, without changing the fixed core
+        # embedded in previously published Office experience packages.
+        if source==candidate and (result.get("unavailable") or not result["matched"]):
+            raise ValueError("approved source semantics unavailable")
+        return result
+    report,code=core.observe(approved,stage,plan_file,pin,schema=SCHEMA,scope=SCOPE,compare=admission_checked)
+    # The inherited core treats returned false as "different". Preserve
+    # gate evidence but promote unavailable to the more specific state.
+    for row in report["jobs"]:
+        if row.get("receipt",{}).get("unavailable"):
+            row["status"]="unavailable"
+    if any(row["status"]=="unavailable" for row in report["jobs"]):
+        report["matches"]=None;code=2
+    return report,code
 
 
 def main():
