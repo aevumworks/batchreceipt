@@ -40,3 +40,30 @@ Grouped videos, external links and missing/ambiguous timing are
 unavailable. No source or received file changes. The included video
 assets were generated with FFmpeg color sources, no external footage
 or audio. No claim about the audible effect of volume in an actual player.
+
+## Set only the approved explicit volume declarations
+
+A source-pinned companion changes existing numeric volume attributes in
+a new output package. For the actual example, the desired plan requests
+0, 100000, 25000 and 80000 across the four named placements:
+
+{"changed_slides": 2, "changed_videos": 3, "output_sha256": "ac98bf7dbd79a1da0f080289d360cfef50770c22e99b755b499772dd827e12db", "source_sha256": "778c840ffd41a0ec24a9039b8ee7ee57a2fc01fd3666164e56112e4ba04e4cf7"}
+{"approved_sha256": "6684853abc02efff7314dc8c80ae42e512eaf0e353aa8a6dcc5a351233a0ae85", "changed_slide_ordinals": [], "matched": true, "received_sha256": "ac98bf7dbd79a1da0f080289d360cfef50770c22e99b755b499772dd827e12db", "slides": 2, "videos": 4}
+
+The adapter refuses media, poster, slide or shape changes, malformed or
+ambiguous bindings, signatures under the standard XML-signature part path,
+and nonexisting volume declarations. It patches just existing decimal
+attribute tokens rather than serializing XML, so all other slide bytes
+and ZIP member payloads are preserved. ZIP container bytes need not be
+identical. A no-op returns the original bytes. The output is staged and
+checked, then linked to an exclusive new path (no overwrite; unsupported
+filesystems refuse). It does not guarantee physical sound or playback.
+
+Four selective assignments on each of two actual releases produce eight
+successful final-package receipts, each reapplicable without another
+byte change. For 0.6.22, use Python 3.11 and Pillow 9.5.0; the older
+release requires that Pillow range and Python 3.12's source build failed
+in CI. The 1.0.2 case uses Python 3.12 and Pillow 13.0.0. Both runtime
+identities were verified in the corrected local replay.
+
+{"cases": [{"changed_members": ["ppt/slides/slide1.xml"], "changed_slides": 1, "changed_videos": 1}, {"changed_members": ["ppt/slides/slide2.xml"], "changed_slides": 1, "changed_videos": 2}, {"changed_members": ["ppt/slides/slide1.xml", "ppt/slides/slide2.xml"], "changed_slides": 2, "changed_videos": 3}, {"changed_members": [], "changed_slides": 0, "changed_videos": 0}], "pillow": "13.0.0", "pptx": "1.0.2"}

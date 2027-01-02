@@ -12,14 +12,22 @@ jobs:
     timeout-minutes: 5
     strategy:
       matrix:
-        pptx: ['0.6.22','1.0.2']
+        include:
+          - pptx: '0.6.22'
+            python: '3.11'
+            pillow: '9.5.0'
+          - pptx: '1.0.2'
+            python: '3.12'
+            pillow: '13.0.0'
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - run: python -S -B -m unittest examples.test_pptx_video_receipt examples.test_example_guide
-      - run: python -m pip install python-pptx==${{ matrix.pptx }}
+          python-version: ${{ matrix.python }}
+      - run: python -S -B -m unittest examples.test_pptx_video_receipt examples.test_pptx_video_volume examples.test_example_guide
+      - run: python -m pip install python-pptx==${{ matrix.pptx }} Pillow==${{ matrix.pillow }} lxml==6.1.1 XlsxWriter==3.3.5
+      - run: python -c "import pptx, PIL; assert pptx.__version__ == '${{ matrix.pptx }}'; assert PIL.__version__ == '${{ matrix.pillow }}'; print(pptx.__version__, PIL.__version__)"
       - run: python -B -m examples.pptx_video_replay
+      - run: python -B -m examples.pptx_video_volume_replay
