@@ -1,0 +1,75 @@
+{
+  "cases": [
+    {
+      "case": "unique",
+      "collisions": 0,
+      "delivered_files": 2,
+      "mode": "nfc",
+      "preflight": true,
+      "review": true,
+      "source_files": 2,
+      "status": 0
+    },
+    {
+      "case": "collision",
+      "collisions": 1,
+      "delivered_files": 2,
+      "mode": "nfc",
+      "preflight": false,
+      "review": false,
+      "source_files": 3,
+      "status": 0
+    },
+    {
+      "case": "unique",
+      "collisions": 0,
+      "delivered_files": 2,
+      "mode": "nfd",
+      "preflight": true,
+      "review": true,
+      "source_files": 2,
+      "status": 0
+    },
+    {
+      "case": "collision",
+      "collisions": 1,
+      "delivered_files": 2,
+      "mode": "nfd",
+      "preflight": false,
+      "review": false,
+      "source_files": 3,
+      "status": 0
+    },
+    {
+      "case": "unique",
+      "collisions": 0,
+      "delivered_files": 2,
+      "mode": "ascii-lowercase",
+      "preflight": true,
+      "review": true,
+      "source_files": 2,
+      "status": 0
+    },
+    {
+      "case": "collision",
+      "collisions": 1,
+      "delivered_files": 2,
+      "mode": "ascii-lowercase",
+      "preflight": false,
+      "review": false,
+      "source_files": 3,
+      "status": 0
+    },
+    {
+      "case": "directory_merge",
+      "collisions": 1,
+      "delivered_files": 2,
+      "mode": "ascii-lowercase",
+      "preflight": false,
+      "review": false,
+      "source_files": 2,
+      "status": 0
+    }
+  ],
+  "version": "rclone v1.76.1"
+}

@@ -486,3 +486,5 @@ For literal stored formula declarations, including future-function prefixes, see
 - [Restore explicitly approved PNG cLLI metadata](PNG-HDR-RESTORE.md): new-output-only byte-preserving recovery after exact sample and color checks.
 
 [PPTX embedded video receipt](PPTX-VIDEO-RECEIPT.md) verifies actual clip, poster and declared volume bindings rather than only media inventory.
+
+[Name-transform preflight](NAME-TRANSFORM-PREFLIGHT.md) detects file and directory identity collapses before a copy, with actual local rclone controls.
