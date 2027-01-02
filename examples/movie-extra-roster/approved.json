@@ -1,0 +1,20 @@
+[
+  {
+    "expected_extras": [
+      "a-extra1",
+      "a-extra2",
+      "a-extra3"
+    ],
+    "movie": "a"
+  },
+  {
+    "expected_extras": [
+      "b-extra"
+    ],
+    "movie": "b"
+  },
+  {
+    "expected_extras": [],
+    "movie": "empty"
+  }
+]

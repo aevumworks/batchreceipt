@@ -1,0 +1,88 @@
+{
+  "actual_server_run": false,
+  "files_unchanged": true,
+  "records": [
+    {
+      "approved_extras": 4,
+      "approved_movies": 3,
+      "differences": [],
+      "fixture": "all_parts",
+      "matched": true,
+      "missing_movies": [],
+      "unexpected_movies": []
+    },
+    {
+      "approved_extras": 4,
+      "approved_movies": 3,
+      "differences": [
+        {
+          "missing": [
+            "a-extra2"
+          ],
+          "movie": "a",
+          "unexpected": []
+        },
+        {
+          "missing": [
+            "b-extra"
+          ],
+          "movie": "b",
+          "unexpected": []
+        }
+      ],
+      "fixture": "primary_and_alternates",
+      "matched": false,
+      "missing_movies": [],
+      "unexpected_movies": []
+    },
+    {
+      "approved_extras": 4,
+      "approved_movies": 3,
+      "differences": [
+        {
+          "missing": [
+            "a-extra3"
+          ],
+          "movie": "a",
+          "unexpected": [
+            "b-extra"
+          ]
+        },
+        {
+          "missing": [
+            "b-extra"
+          ],
+          "movie": "b",
+          "unexpected": [
+            "a-extra3"
+          ]
+        }
+      ],
+      "fixture": "cross_movie",
+      "matched": false,
+      "missing_movies": [],
+      "unexpected_movies": []
+    },
+    {
+      "approved_extras": 4,
+      "approved_movies": 3,
+      "differences": [],
+      "fixture": "missing_empty_movie",
+      "matched": false,
+      "missing_movies": [
+        "empty"
+      ],
+      "unexpected_movies": []
+    },
+    {
+      "approved_extras": 4,
+      "approved_movies": 3,
+      "differences": [],
+      "fixture": "reordered",
+      "matched": true,
+      "missing_movies": [],
+      "unexpected_movies": []
+    }
+  ],
+  "source_sha256": "03df015992ee4e95e175c499b36a7b21d9facc4f391cfd89235ad652d2eb0b11"
+}

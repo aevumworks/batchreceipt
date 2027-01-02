@@ -1,0 +1,17 @@
+[
+  {
+    "movie": "a",
+    "visible_extras": [
+      "a-extra1",
+      "a-extra3"
+    ]
+  },
+  {
+    "movie": "b",
+    "visible_extras": []
+  },
+  {
+    "movie": "empty",
+    "visible_extras": []
+  }
+]
