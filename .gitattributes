@@ -70,3 +70,5 @@ LICENSE text eol=lf
 /examples/immich-sidecar-demo/*.json -text
 /examples/immich-sidecar-demo/*.jpg binary
 /examples/immich-sidecar-demo/*.mp4 binary
+
+/examples/immich-media-delivery-demo/* binary

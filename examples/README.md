@@ -1,5 +1,6 @@
 # Choose the delivery check that matches your problem
 
+[Immich media delivery receipt](IMMICH-MEDIA-DELIVERY.md) checks actual media and sidecar bytes plus the supplied catalog association, with legacy-path warnings.
 [Immich sidecar catalog receipt](IMMICH-SIDECAR-RECEIPT.md) distinguishes existing linked paths from the preferred on-disk file using real filesystem checks and simulated catalog records.
 [PDF heading stage](PDF-HEADING-STAGE.md) extracts all explicitly approved pages into a new verified JSON file without overwriting existing output.
 [PDF heading line receipt](PDF-HEADING-RECEIPT.md) checks approved line boundaries even when plain extraction returns merged words.

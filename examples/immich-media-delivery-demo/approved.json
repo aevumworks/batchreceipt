@@ -1,0 +1,16 @@
+[
+  {
+    "asset": "moon.jpg",
+    "media": "moon.jpg",
+    "media_sha256": "e87b656c9c841fa5bdf9a9b1944d39fbaead6cecc0407b0f3d75227a994d2cce",
+    "sidecar": "moon.jpg.xmp",
+    "sidecar_sha256": "0130093c7ce520f71daa33c31c9ea5d6888cc85629e7afcbfb16664e81104c62"
+  },
+  {
+    "asset": "moon.mp4",
+    "media": "moon.mp4",
+    "media_sha256": "e94cbe6759339d5c9b586433ac2cb341999f5e33e612778a34c4a8c7fb531a51",
+    "sidecar": "moon.mp4.xmp",
+    "sidecar_sha256": "e8006f2a7b794fa33d537e6e425c11ffa9ebec84305e608b7593a6698ccafbb0"
+  }
+]
