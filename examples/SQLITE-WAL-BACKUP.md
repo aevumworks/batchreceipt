@@ -51,3 +51,12 @@ external assets or application restore. Do not use on a live database.
 
 [Receipt observations](sqlite-wal-backup-receipts-observed.json) contain
 all 48 checks: 24 stale copies refused and 24 online backups accepted.
+
+### Try the actual files offline
+
+[Download the standalone kit](sqlite-backup-kit.zip) (Python 3.10+, no
+dependencies), extract it and run `python -I -S sqlite_backup_demo.py`.
+All four database files have two rows and pass integrity checks. The
+approved rosters distinguish two stale copies from two correct backups:
+one wrong payload and one missing/extra identity. The manifest pins each
+bundled file and the CLI verifies the expected roster separately.

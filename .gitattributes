@@ -80,3 +80,7 @@ examples/mux-role-stage-observed.json -text
 /examples/bookmark-backup-metadata-observed.json -text
 /examples/bookmark-backup-kit.zip binary
 /examples/bookmark_backup_receipt.py text eol=lf
+
+/examples/sqlite-backup-kit.zip binary
+/examples/sqlite_backup_receipt.py text eol=lf
+/examples/sqlite_backup_demo.py text eol=lf

@@ -33,3 +33,19 @@ class BackupReceipt(unittest.TestCase):
             r=subprocess.run(cmd,capture_output=True)
             self.assertEqual(r.returncode,1);self.assertEqual(json.loads(r.stdout)["changed"],1)
             with self.assertRaises(ValueError):roster(b'{"records":[[1,"x"],[1,"y"]]}')
+
+    def test_portable_fixed_fixtures(self):
+        from zipfile import ZipFile
+        root=Path(__file__).resolve().parent
+        with tempfile.TemporaryDirectory() as folder:
+            d=Path(folder)
+            with ZipFile(root/"sqlite-backup-kit.zip") as z:
+                self.assertEqual(z.read("sqlite_backup_receipt.py"),(root/"sqlite_backup_receipt.py").read_bytes())
+                self.assertEqual(z.read("sqlite_backup_demo.py"),(root/"sqlite_backup_demo.py").read_bytes())
+                z.extractall(d)
+            proc=subprocess.run([sys.executable,"-I","-S",str(d/"sqlite_backup_demo.py")],capture_output=True)
+            self.assertEqual(proc.returncode,0,proc.stderr)
+            rows=json.loads(proc.stdout)
+            self.assertEqual(len(rows),4)
+            self.assertTrue(all(r["integrity_ok"] and r["actual_rows"]==2 for r in rows))
+            self.assertEqual([r["accepted"] for r in rows],[False,True,False,True])
