@@ -70,7 +70,8 @@ def observe(approved,stage,plan_file,pin,*,schema,scope,compare):
         name=job["approved"]
         if name not in refs:
             data=settled_read(approved/name,min(remaining,MAX_BYTES));remaining-=len(data)
-            compare(data,data,job["approved_sha256"])
+            admission=compare(data,data,job["approved_sha256"])
+            if admission.get("unavailable") or not admission["matched"]:raise ValueError("approved source semantics unavailable")
             refs[name]=data
     output=[]
     for job in jobs:
@@ -84,7 +85,7 @@ def observe(approved,stage,plan_file,pin,*,schema,scope,compare):
             else:
                 try:r=compare(refs[job["approved"]],data,job["approved_sha256"])
                 except UNAVAILABLE:pass
-                else:row.update(status="match" if r["matched"] else "different",receipt=r)
+                else:row.update(status="unavailable" if r.get("unavailable") else "match" if r["matched"] else "different",receipt=r)
         output.append(row)
     statuses={row["status"] for row in output}
     code=2 if "unavailable" in statuses else int(statuses!={"match"})

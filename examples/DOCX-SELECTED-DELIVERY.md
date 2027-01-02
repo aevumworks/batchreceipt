@@ -38,3 +38,34 @@ python -B -m unittest examples.test_docx_selected_delivery
 
 The optional native writer test requires python-docx; the actual combined
 receiver runs without it.
+
+## Apply all four gates to a delivery folder
+
+Use the existing shared batch roster machinery, with a distinct schema
+for these four selected declarations:
+
+```json
+{"schema":"batchreceipt.docx-selected-delivery-batch.v1","jobs":[{"id":"report-A","approved":"A.docx","approved_sha256":"APPROVED_SOURCE_SHA256","file":"delivered-A.docx"}]}
+```
+
+```sh
+python -S -B -m examples.docx_selected_batch_review --approved approved-dir --stage delivered-dir --plan plan.json --require-plan-sha256 APPROVED_PLAN_SHA256
+```
+
+All approved source hashes and semantic self-comparisons must pass before
+any candidate is reviewed. The batch result preserves each job's four
+gate statuses when available, including a visible difference in one
+gate alongside an unavailable other gate. A missing/empty file is a
+difference, and unavailable evidence outranks a difference for the
+whole selected batch. Limits are shared with the existing single-gate
+batch tools: 128 jobs, 128 MiB total source/candidate data, ordinary
+settled local files and separate directories, only declared files.
+
+Both native python-docx versions wrote six invented candidate documents:
+matching, four isolated selected declaration differences and duplicate
+control evidence. Actual batch CLI controls returned 0 for the correct
+delivery, 1 for mixed differences/missing/empty, and 2 when one job also
+had unavailable evidence. Invalid approved source was refused before
+reviewing any candidate. Every input remained byte-identical to its
+pre-review state. Existing content-control and bookmark batch fixtures
+still pass unchanged.
