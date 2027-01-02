@@ -62,3 +62,7 @@ LICENSE text eol=lf
 
 # Independent fixed Office kit input manifest; exact pin.
 /examples/office-kit-inputs.json -text
+
+# PDF xref offsets and pinned text-delivery fixtures depend on exact bytes.
+*.pdf binary
+/examples/pdf-heading-demo/*.json -text
